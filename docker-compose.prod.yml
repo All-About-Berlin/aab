@@ -39,6 +39,7 @@ services:
     volumes: !override
       - "api_db:/var/db"
       - "api_staticfiles:/var/www/api/staticfiles"
+      - "api_cache:/var/cache/forum"
       - "${DB_BACKUPS_PATH:-./db-backups}:/var/db-backups"
       - "${DB_BACKUPS_COPY_PATH:-./db-backups-copy}:/var/db-backups-copy"
       - "static_site:/var/frontend-output:ro"
