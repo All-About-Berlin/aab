@@ -1,12 +1,12 @@
-django-allauth~=65.13
+django-allauth~=65.19
 django_countries~=9.1
 djangorestframework~=3.18
 django~=6.1
 email-validator~=2.4
 gunicorn~=27.0
 Jinja2~=3.1
-Markdown==3.5.2
-meilisearch~=0.36
+Markdown==3.10.3
+meilisearch~=0.43
 nh3==0.3.8
 python-dateutil~=4.0
 requests~=2.34
