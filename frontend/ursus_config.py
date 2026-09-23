@@ -300,6 +300,8 @@ config.context_processors.extend(
     ]
 )
 
+config.git_date_ignore_keyword = "#noupdate"
+
 del config.markdown_extensions["base_url"]
 
 config.markdown_extensions["toc"]["slugify"] = patched_slugify
@@ -322,8 +324,6 @@ config.renderers.extend(
         "extensions.renderers.places_json.PlacesRenderer",
     ]
 )
-
-config.lunr_index_output_path = Path("search-index.json")
 
 config.linters = [
     "extensions.linters.collections.GuideInCollectionsLinter",
