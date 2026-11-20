@@ -414,70 +414,44 @@
           uri: guides/relocation-agency-in-berlin.md
         - title: English-speaking lawyers
           uri: guides/english-speaking-lawyers-berlin.md
-- id: calculators
+- id: tools
   type: tools
-  title: Calculators
-  short_title: Calculators
-  description: German tax calculators, health insurance calculators and more.
+  title: Tools, forms and document templates
+  short_title: Tools
+  description: "Tools for German bureaucracy: translated forms, document templates, tax calculators, Bürgeramt appointment finder and more."
   entries:
-    - uri: tools/health-insurance-calculator.md
-    - uri: tools/pension-refund-calculator.md
-    - uri: tools/tax-calculator.md
-- id: maps
-  type: tools
-  title: Useful maps of Berlin
-  short_title: Maps
-  description: Berlin rent maps, noise maps and other helpful maps for Berliners.
-  entries:
-    - uri: tools/rent-map.md
-    - uri: tools/noise-map.md
-- id: burgeramt
-  type: tools
-  title: Tools and documents for the Bürgeramt
-  short_title: For the Bürgeramt
-  description: Form fillers, form templates and other tools for the Berlin Bürgeramt.
-  entries:
-    - uri: docs/anmeldung.md
-    - uri: docs/abmeldung.md
-    - uri: docs/wohnungsgeberbestatigung.md
-- id: auslanderbehorde
-  type: tools
-  title: Tools and documents for the Ausländerbehörde
-  short_title: For the Ausländerbehörde
-  description: Berlin immigration office tools, translated documents, form templates and examples.
-  entries:
-    - uri: docs/residence-permit-application-form.md
-    - uri: docs/auslanderbehorde-job-change.md
-    - uri: docs/ertragsvorschau.md
-    - uri: docs/financing-plan-template.md
-    - uri: docs/freelance-visa-cover-letter.md
-    - uri: docs/german-freelance-visa-letter-of-intent.md
-- id: finanzamt
-  type: tools
-  title: Tools and documents for the Finanzamt
-  short_title: For the Finanzamt
-  description: Letter templates, translated forms and form fillers for the berlin tax office.
-  entries:
-    - uri: docs/010250-antrag-auf-vergabe-einer-steuerlichen-id.md
-    - uri: docs/fragebogen-zur-steuerlichen-erfassung.md
-- id: agentur-fur-arbeit
-  type: tools
-  title: Tools and documents for the Agentur für Arbeit
-  short_title: For the Agentur für Arbeit
-  description: Letter templates, example documents and form fillers for the Berlin unemployment office.
-  entries:
-    - uri: docs/alg-i-vorlaeufige-entscheidung.md
-- id: employer
-  type: tools
-  title: Tools and documents for employees
-  short_title: For your employer
-  description: Letter templates, example documents and form fillers for employees in Germany.
-  entries:
-    - uri: docs/resignation-letter.md
-- id: landlord
-  type: tools
-  title: Tools and documents for tenants
-  short_title: For your landlord
-  description: Letter templates, example documents and form fillers for renters in Germany.
-  entries:
-    - uri: docs/deposit-return.md
+    - title: Calculators
+      entries:
+        - uri: tools/health-insurance-calculator.md
+        - uri: tools/pension-refund-calculator.md
+        - uri: tools/tax-calculator.md
+    - title: Maps
+      entries:
+        - uri: tools/rent-map.md
+        - uri: tools/noise-map.md
+    - title: For the Bürgeramt
+      entries:
+        - uri: docs/anmeldung.md
+        - uri: docs/abmeldung.md
+        - uri: docs/wohnungsgeberbestatigung.md
+    - title: For the Ausländerbehörde
+      entries:
+        - uri: docs/residence-permit-application-form.md
+        - uri: docs/auslanderbehorde-job-change.md
+        - uri: docs/ertragsvorschau.md
+        - uri: docs/financing-plan-template.md
+        - uri: docs/freelance-visa-cover-letter.md
+        - uri: docs/german-freelance-visa-letter-of-intent.md
+    - title: For the Finanzamt
+      entries:
+        - uri: docs/010250-antrag-auf-vergabe-einer-steuerlichen-id.md
+        - uri: docs/fragebogen-zur-steuerlichen-erfassung.md
+    - title: For the Agentur für Arbeit
+      entries:
+        - uri: docs/alg-i-vorlaeufige-entscheidung.md
+    - title: For your employer
+      entries:
+        - uri: docs/resignation-letter.md
+    - title: For your landlord
+      entries:
+        - uri: docs/deposit-return.md

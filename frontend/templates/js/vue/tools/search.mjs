@@ -65,7 +65,7 @@ export default {
 				},
 				tools: {
 					label: 'Tools',
-					url: '/tools'
+					url: '/collections/tools'
 				},
 				glossary: {
 					label: 'Glossary',

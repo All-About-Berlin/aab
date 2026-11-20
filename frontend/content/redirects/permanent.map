@@ -215,6 +215,15 @@
 /out/wenigermiete-mietpreisbremse-calculator  "/out/conny-mietpreisbremse-calculator"
 /pension-refund "/tools/pension-refund-calculator"
 /support /contact
+/tools /collections/tools
 /tools/null /guides
 /tools/arbeitslosenversicherung-calculator /tools/tax-calculator
 /tools/residence-permit-feedback /guides/immigration-office/wait-times
+/collections/calculators /collections/tools
+/collections/maps /collections/tools
+/collections/burgeramt /collections/tools
+/collections/auslanderbehorde /collections/tools
+/collections/finanzamt /collections/tools
+/collections/agentur-fur-arbeit /collections/tools
+/collections/employer /collections/tools
+/collections/landlord /collections/tools
