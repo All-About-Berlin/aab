@@ -78,7 +78,7 @@ class NewPostView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         if is_user_posting_too_fast(Post, self.request.user):
-            form.add_error(None, "You are posting too fast. Please wait a bit before creating another post.")
+            form.add_error(None, "You are posting too fast. Please wait a minute before creating another post.")
             return self.form_invalid(form)
         form.instance.author = self.request.user
         response = super().form_valid(form)
@@ -218,7 +218,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
 
     def form_valid(self, form):
         if is_user_posting_too_fast(Reply, self.request.user):
-            form.add_error(None, "You are replying too fast. Please wait a bit before replying again.")
+            form.add_error(None, "You are replying too fast. Please wait a minute before replying again.")
             return self.form_invalid(form)
         reply = form.save(commit=False)
         reply.author = self.request.user
