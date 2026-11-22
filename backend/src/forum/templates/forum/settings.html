@@ -22,6 +22,15 @@
 			<p class="notice {{ message.tags }}">{{ message }}</p>
 		{% endfor %}
 		<div class="form-group">
+			<label for="{{ form.email.id_for_label }}">Email address</label>
+			{{ form.email }}
+			{% if form.email.errors %}
+				<span class="input-instructions error">{{ form.email.errors|first }}</span>
+			{% elif pending_email %}
+				<span class="input-instructions error">Email address change not confirmed. To confirm the change, click the link we sent to {{ pending_email.email }}.</span>
+			{% endif %}
+		</div>
+		<div class="form-group">
 			<span class="label">Notifications</span>
 			<label class="checkbox">
 				{{ form.email_notifications }}
