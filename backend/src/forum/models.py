@@ -2,6 +2,7 @@ import re
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MinLengthValidator
 from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
@@ -64,7 +65,7 @@ class PostAndReplyQuerySet(models.QuerySet):
 
 class Post(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_posts")
-    title = models.CharField(max_length=200)
+    title = models.CharField(max_length=100, validators=[MinLengthValidator(10)])
     body = models.TextField()
     category = models.CharField(max_length=32, choices=Category, default=Category.OTHER)
     creation_date = models.DateTimeField(auto_now_add=True)
