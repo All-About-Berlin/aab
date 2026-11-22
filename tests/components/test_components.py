@@ -9,6 +9,7 @@ import pytest
         "eur",
         "glossary",
         "inputs",
+        "notice",
         "recommended",
         "tabs",
     ],

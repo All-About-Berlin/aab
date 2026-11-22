@@ -77,13 +77,9 @@
 		<h2>Reply to this post</h2>
 		<hr>
 		{{ csrf_input }}
-		{% if form.non_field_errors() %}
-			<ul class="form-errors">
-				{% for error in form.non_field_errors() %}
-					<li>{{ error }}</li>
-				{% endfor %}
-			</ul>
-		{% endif %}
+		{% for error in form.non_field_errors() %}
+			<p class="notice error">{{ error }}</p>
+		{% endfor %}
 		<div class="form-group">
 			<label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
 			{{ form.body }}
