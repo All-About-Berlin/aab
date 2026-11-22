@@ -17,7 +17,7 @@
 	</div>
 
 	{% if user_to_unsubscribe.email_notifications %}
-		<p>You receive a daily email when people mention you or reply to posts that you subscribe to.</p>
+		<p>You get a daily email when people mention you or reply to posts that you subscribe to.</p>
 		<form method="post" action="{{ url('forum_turn_off_notifications') }}">
 			{{ csrf_input }}
 			<input type="hidden" name="user" value="{{ user_to_unsubscribe.username }}">
