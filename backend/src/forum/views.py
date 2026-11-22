@@ -2,6 +2,7 @@ import hashlib
 import hmac
 from datetime import datetime, timedelta
 
+from allauth.account.models import EmailAddress
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -20,7 +21,7 @@ from django.utils.decorators import method_decorator
 from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView, View
 from django.views.generic.edit import FormMixin
 
-from forum.forms import PostForm, ReplyForm
+from forum.forms import PostForm, ReplyForm, SettingsForm
 from forum.models import Category, Post, PostSubscription, Reply, User
 
 
@@ -93,16 +94,36 @@ class NewPostView(LoginRequiredMixin, CreateView):
 
 class SettingsView(LoginRequiredMixin, UpdateView):
     model = User
-    fields = ["email_notifications"]
+    form_class = SettingsForm
     template_name = "forum/settings.html"
 
     def get_object(self, queryset=None) -> User:
         return self.request.user
 
     def form_valid(self, form) -> HttpResponse:
+        new_email = form.cleaned_data["email"].lower()
+        email_changed = new_email != self.request.user.email.lower()
         response = super().form_valid(form)
-        messages.success(self.request, "Settings saved.")
+        if email_changed:
+            EmailAddress.objects.add_new_email(self.request, self.request.user, new_email)
+
+            # Helps ForumAccountAdapter decide what page to show after validating the email: rules or settings
+            self.request.session["forum_email_change_pending"] = True
+
+            messages.success(
+                self.request,
+                f"Confirmation email sent to {new_email}. Click the link in the email to update your email address.",
+            )
+        else:
+            messages.success(self.request, "Settings saved.")
         return response
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["pending_email"] = (
+            EmailAddress.objects.filter(user=self.request.user, verified=False).order_by("pk").last()
+        )
+        return context
 
     def get_success_url(self) -> str:
         return reverse("forum_settings")

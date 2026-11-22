@@ -4,7 +4,9 @@ from allauth.account.forms import (
     ResetPasswordKeyForm as BaseResetPasswordKeyForm,
     SignupForm as BaseSignupForm,
 )
+from allauth.account.models import EmailAddress
 from django import forms
+from django.contrib.auth import get_user_model
 
 from forum.models import Post, Reply
 
@@ -47,3 +49,24 @@ class PostForm(forms.ModelForm):
         model = Post
         fields = ["title", "category", "body"]
         labels = {"body": "Message"}
+
+
+class SettingsForm(forms.ModelForm):
+    email = forms.EmailField(required=True)
+
+    class Meta:
+        model = get_user_model()
+        fields = ["email_notifications"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        pending = EmailAddress.objects.filter(user=self.instance, verified=False).order_by("pk").last()
+        self.fields["email"].initial = pending.email if pending else self.instance.email
+
+    def clean_email(self) -> str:
+        email = self.cleaned_data["email"].lower()
+        if email == self.instance.email.lower():
+            return email
+        if EmailAddress.objects.filter(email__iexact=email, verified=True).exclude(user=self.instance).exists():
+            raise forms.ValidationError("This email is already in use.")
+        return email
