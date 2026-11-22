@@ -30,6 +30,7 @@ urlpatterns = [
     path("forum/users/<str:username>/ban", views.BanUserView.as_view(), name="forum_ban_user"),
     path("forum/users/<str:username>/unban", views.UnbanUserView.as_view(), name="forum_unban_user"),
     path("forum/new", views.NewPostView.as_view(), name="forum_new_post"),
+    path("forum/settings", views.SettingsView.as_view(), name="forum_settings"),
     path("forum/unsubscribe/all", views.TurnOffNotificationsView.as_view(), name="forum_turn_off_notifications"),
     path(
         "forum/unsubscribe/post/<int:pk>",

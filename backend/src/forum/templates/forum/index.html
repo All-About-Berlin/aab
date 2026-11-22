@@ -90,6 +90,7 @@
 					{% if user.is_authenticated %}
 						<div class="buttons">
 							<a class="button primary" href="{{ url('forum_new_post') }}">New post</a>
+							<a class="button" href="{{ url('forum_settings') }}">Settings</a>
 							<a class="button" href="{{ url('account_logout') }}">Log out</a>
 						</div>
 					{% endif %}
