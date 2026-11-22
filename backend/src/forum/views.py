@@ -3,6 +3,7 @@ import hmac
 from datetime import datetime, timedelta
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -16,7 +17,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
-from django.views.generic import CreateView, DetailView, ListView, TemplateView, View
+from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView, View
 from django.views.generic.edit import FormMixin
 
 from forum.forms import PostForm, ReplyForm
@@ -88,6 +89,23 @@ class NewPostView(LoginRequiredMixin, CreateView):
 
     def get_success_url(self):
         return reverse("forum_post", args=[self.object.pk])
+
+
+class SettingsView(LoginRequiredMixin, UpdateView):
+    model = User
+    fields = ["email_notifications"]
+    template_name = "forum/settings.html"
+
+    def get_object(self, queryset=None) -> User:
+        return self.request.user
+
+    def form_valid(self, form) -> HttpResponse:
+        response = super().form_valid(form)
+        messages.success(self.request, "Settings saved.")
+        return response
+
+    def get_success_url(self) -> str:
+        return reverse("forum_settings")
 
 
 class IndexView(VersionedCacheMixin, ListView):

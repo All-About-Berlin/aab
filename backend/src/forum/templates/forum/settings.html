@@ -1,0 +1,39 @@
+{% extends "forum/layout.html" %}
+
+{% block page_title %}Settings - All About Berlin forum{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<article class="section">
+	<h1>Forum settings</h1>
+	<div class="post-meta">
+		<nav class="breadcrumbs" aria-label="Breadcrumbs">
+			<i class="icon folder" aria-hidden="true"></i>
+			<ol>
+				<li><a href="{{ url('forum_index') }}">Forum</a></li>
+				<li>Settings</li>
+			</ol>
+		</nav>
+	</div>
+
+	<form method="post" action="{{ url('forum_settings') }}">
+		{{ csrf_input }}
+		{% for message in messages %}
+			<p class="notice {{ message.tags }}">{{ message }}</p>
+		{% endfor %}
+		<div class="form-group">
+			<span class="label">Notifications</span>
+			<label class="checkbox">
+				{{ form.email_notifications }}
+				<div class="article-body">
+					Receive email notifications
+				</div>
+			</label>
+			<span class="input-instructions">Get a daily email when people mention you or reply to posts that you subscribe to.</span>
+		</div>
+		<div class="buttons bar">
+			<button type="submit" class="button primary">Save settings</button>
+		</div>
+	</form>
+</article>
+{% endblock %}
