@@ -25,8 +25,11 @@ from forum.forms import PostForm, ReplyForm, SettingsForm
 from forum.models import Category, Post, PostSubscription, Reply, User
 
 
-def is_user_posting_too_fast(model, user):
-    cutoff = timezone.now() - timedelta(minutes=1)
+RATE_LIMIT_INTERVAL = timedelta(minutes=1)
+
+
+def is_user_posting_too_fast(model, user) -> bool:
+    cutoff = timezone.now() - RATE_LIMIT_INTERVAL
     return model.objects.filter(author=user, creation_date__gte=cutoff).exists()
 
 
@@ -80,7 +83,9 @@ class NewPostView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         if is_user_posting_too_fast(Post, self.request.user):
-            form.add_error(None, "You are posting too fast. Please wait a minute before creating another post.")
+            form.add_error(
+                None, f"You are posting too fast. Please wait {RATE_LIMIT_INTERVAL.seconds} seconds between posts."
+            )
             return self.form_invalid(form)
         form.instance.author = self.request.user
         response = super().form_valid(form)
@@ -257,7 +262,9 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
 
     def form_valid(self, form):
         if is_user_posting_too_fast(Reply, self.request.user):
-            form.add_error(None, "You are replying too fast. Please wait a minute before replying again.")
+            form.add_error(
+                None, f"You are replying too fast. Please wait {RATE_LIMIT_INTERVAL.seconds} seconds between replies."
+            )
             return self.form_invalid(form)
         reply = form.save(commit=False)
         reply.author = self.request.user
