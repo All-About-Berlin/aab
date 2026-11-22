@@ -1,4 +1,4 @@
-::selection, mark{background:var(--c-text-selection)}
+::selection, mark{background:var(--c-text-selection); color: inherit;}
 
 :is(h1, h2, h3){
     @include heading;
