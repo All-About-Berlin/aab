@@ -1,0 +1,9 @@
+{% extends "tests/components/entry.html.jinja" %}
+
+{% block component %}
+	<p>Paragraph before a stack of <code>.notice</code> elements. Shows the spacing between surrounding text and the first notice.</p>
+	<p class="notice error">Another error notice.</p>
+	<p class="notice warning">Another warning notice.</p>
+	<p class="notice success">Another success notice.</p>
+	<p>Paragraph after a stack of <code>.notice</code> elements. Shows the spacing between surrounding text and the first notice.</p>
+{% endblock %}

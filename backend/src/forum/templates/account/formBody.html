@@ -1,10 +1,6 @@
-{% if form.non_field_errors() %}
-	<ul class="form-errors">
-		{% for error in form.non_field_errors() %}
-			<li>{{ error }}</li>
-		{% endfor %}
-	</ul>
-{% endif %}
+{% for error in form.non_field_errors() %}
+	<p class="notice error">{{ error }}</p>
+{% endfor %}
 {% for field in form %}
 	<div class="form-group">
 		{% if field.field.widget.input_type == "checkbox" %}

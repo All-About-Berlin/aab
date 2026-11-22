@@ -473,12 +473,22 @@ input[type=range] {
     }
 }
 
-.form-errors{
+.notice{
+    @include text-block;
     border-radius: var(--b-radius);
-    color: var(--c-text-error);
-    background-color: var(--c-bg-error);
-    li{
-        padding: var(--xs) var(--s);
+    padding: var(--s) var(--m);
+
+    &.error{
+        color: var(--c-text-error);
+        background-color: var(--c-bg-error);
+    }
+    &.success{
+        color: var(--c-text-success);
+        background-color: var(--c-bg-success);
+    }
+    &.warning{
+        color: var(--c-text-warning);
+        background-color: var(--c-bg-warning);
     }
 }
 
@@ -522,7 +532,7 @@ output.placeholder, .recommended:before, .pill{
             text-align: center;
         }
         color: #fff!important;
-        background: var(--c-highlight-green);   
+        background: var(--c-success);
     }
 }
 
