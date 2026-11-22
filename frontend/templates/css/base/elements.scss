@@ -423,7 +423,7 @@ li.yes, li.no{
 }
 li.yes:before{
     color: #fff;
-    background: var(--c-highlight-green);
+    background: var(--c-success);
     content: '✓'!important;
 }
 

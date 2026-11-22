@@ -17,13 +17,9 @@
 
 	<form method="post" action="{{ url('forum_new_post') }}">
 		{{ csrf_input }}
-		{% if form.non_field_errors() %}
-			<ul class="form-errors">
-				{% for error in form.non_field_errors() %}
-					<li>{{ error }}</li>
-				{% endfor %}
-			</ul>
-		{% endif %}
+		{% for error in form.non_field_errors() %}
+			<p class="notice error">{{ error }}</p>
+		{% endfor %}
 		<div class="form-group">
 			<label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
 			{{ form.title }}
