@@ -195,6 +195,9 @@ class UserProfileView(LoginRequiredMixin, DetailView):
         context["replies"] = replies[: settings.RESULTS_PER_PAGE]
         context["post_count"] = posts.count()
         context["reply_count"] = replies.count()
+        context["usernames_to_highlight"] = frozenset(
+            get_user_model().objects.filter(is_active=True).values_list("username", flat=True)
+        )
         return context
 
 
@@ -250,6 +253,9 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
             context["page_obj"] = paginator.page(self.kwargs.get("page", 1))
         except EmptyPage:
             raise Http404
+        context["usernames_to_highlight"] = frozenset(
+            get_user_model().objects.filter(is_active=True).values_list("username", flat=True)
+        )
         return context
 
     @method_decorator(login_required)

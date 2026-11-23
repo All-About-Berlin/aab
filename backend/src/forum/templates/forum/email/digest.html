@@ -1,4 +1,4 @@
-<p>Hi {{ user.username }},</p>
+<p>Hi {{ user.display_username }},</p>
 
 <p>This is what happened on the <a href="{{ SITE_URL }}{{ url('forum_index') }}">All About Berlin forum</a> since the last email summary:</p>
 
@@ -6,7 +6,7 @@
 	<h2>Mentions</h2>
 	<ul>
 		{% for mention in new_mentions %}
-			<li>{{ mention.author.username }} mentioned you in <a href="{{ SITE_URL }}{{ mention.get_absolute_url() }}">{{ mention.post.title }}</a>.</li>
+			<li>{{ mention.author.display_username }} mentioned you in <a href="{{ SITE_URL }}{{ mention.get_absolute_url() }}">{{ mention.post.title }}</a>.</li>
 		{% endfor %}
 	</ul>
 {% endif %}

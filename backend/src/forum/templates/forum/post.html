@@ -1,7 +1,7 @@
 {% extends "forum/layout.html" %}
 
 {% block page_title %}{% if page_obj.number > 1 %}Page {{ page_obj.number }} - {% endif %}{{ post.title }}{% endblock %}
-{% block page_description %}A post by {{ post.author.username }} on the All About Berlin forum.{% endblock %}
+{% block page_description %}A post by {{ post.author.display_username }} on the All About Berlin forum.{% endblock %}
 
 {% block postHead %}
 	<link rel="canonical" href="{{ SITE_URL }}{{ url('forum_post', post.pk) }}">
@@ -31,13 +31,16 @@
 				{% endif %}
 			</ol>
 		</nav>
-		{% with user = post.author %}{% include "forum/_username.html" %}{% endwith %}
+		<span>
+			<i class="icon person" aria-hidden="true"></i>
+			By {% with user = post.author %}{% include "forum/_username.html" %}{% endwith %}
+		</span>
 		<div class="date">
 			<i class="icon calendar" aria-hidden="true"></i>
 			<time class="dt-published" itemprop="datePublished" datetime="{{ post.creation_date.isoformat() }}">{{ post.creation_date|short_datetime }}</time>
 		</div>
 	</div>
-	<div class="article-body e-content" itemprop="articleBody">{{ post.body|safe_markdown }}</div>
+	<div class="article-body e-content" itemprop="articleBody">{{ post.body|safe_markdown(usernames_to_highlight) }}</div>
 	{% if user.is_authenticated %}
 		{% if page_obj.object_list %}
 			<hr>

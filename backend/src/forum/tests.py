@@ -20,94 +20,123 @@ from forum.views import IndexView, get_unsubscribe_url_token
 @override_settings(ALLOWED_HOSTS=["allaboutberlin.com", "services.allaboutberlin.com"])
 class SafeMarkdownTests(SimpleTestCase):
     def test_empty(self):
-        self.assertEqual(safe_markdown(""), "")
+        self.assertEqual(safe_markdown("", frozenset()), "")
 
     def test_paragraph(self):
         self.assertEqual(
-            safe_markdown("Paragraph one.\n\nParagraph two."),
+            safe_markdown("Paragraph one.\n\nParagraph two.", frozenset()),
             "<p>Paragraph one.</p>\n<p>Paragraph two.</p>",
         )
 
     def test_bold_italic_inline_code(self):
         self.assertEqual(
-            safe_markdown("**bold**, *italic*, `code`"),
+            safe_markdown("**bold**, *italic*, `code`", frozenset()),
             "<p><strong>bold</strong>, <em>italic</em>, <code>code</code></p>",
         )
 
     def test_unordered_list(self):
         self.assertEqual(
-            safe_markdown("- one\n- two"),
+            safe_markdown("- one\n- two", frozenset()),
             "<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
         )
 
     def test_ordered_list(self):
         self.assertEqual(
-            safe_markdown("1. first\n2. second"),
+            safe_markdown("1. first\n2. second", frozenset()),
             "<ol>\n<li>first</li>\n<li>second</li>\n</ol>",
         )
 
     def test_blockquote(self):
         self.assertEqual(
-            safe_markdown("> quoted line"),
+            safe_markdown("> quoted line", frozenset()),
             "<blockquote>\n<p>quoted line</p>\n</blockquote>",
         )
 
     def test_fenced_code_block(self):
         self.assertEqual(
-            safe_markdown("```\nline one\nline two\n```"),
+            safe_markdown("```\nline one\nline two\n```", frozenset()),
             "<pre><code>line one\nline two\n</code></pre>",
         )
 
     def test_image(self):
         self.assertEqual(
-            safe_markdown("![caption](/images/foo.png)"),
+            safe_markdown("![caption](/images/foo.png)", frozenset()),
             '<p><img alt="caption" src="/images/foo.png"></p>',
         )
 
     def test_external_link_gets_rel(self):
         self.assertEqual(
-            safe_markdown("[external](https://example.com/page)"),
+            safe_markdown("[external](https://example.com/page)", frozenset()),
             '<p><a href="https://example.com/page" rel="nofollow ugc noopener">external</a></p>',
         )
 
     def test_relative_link_has_no_rel(self):
         self.assertEqual(
-            safe_markdown("[guide](/guides/foo)"),
+            safe_markdown("[guide](/guides/foo)", frozenset()),
             '<p><a href="/guides/foo">guide</a></p>',
         )
 
     def test_same_domain_link_has_no_rel(self):
         self.assertEqual(
-            safe_markdown("[home](https://allaboutberlin.com/guides/foo)"),
+            safe_markdown("[home](https://allaboutberlin.com/guides/foo)", frozenset()),
             '<p><a href="https://allaboutberlin.com/guides/foo">home</a></p>',
         )
 
     def test_services_subdomain_has_no_rel(self):
         self.assertEqual(
-            safe_markdown("[services](https://services.allaboutberlin.com/x)"),
+            safe_markdown("[services](https://services.allaboutberlin.com/x)", frozenset()),
             '<p><a href="https://services.allaboutberlin.com/x">services</a></p>',
         )
 
     def test_script_tag_stripped(self):
         self.assertEqual(
-            safe_markdown("hello <script>alert(1)</script> world"),
+            safe_markdown("hello <script>alert(1)</script> world", frozenset()),
             "<p>hello  world</p>",
         )
 
     def test_event_handler_stripped(self):
         self.assertEqual(
-            safe_markdown('<a href="https://example.com" onclick="steal()">x</a>'),
+            safe_markdown('<a href="https://example.com" onclick="steal()">x</a>', frozenset()),
             '<p><a href="https://example.com" rel="nofollow ugc noopener">x</a></p>',
         )
 
     def test_iframe_stripped(self):
-        self.assertEqual(safe_markdown('<iframe src="https://evil.example.com"></iframe>'), "")
+        self.assertEqual(safe_markdown('<iframe src="https://evil.example.com"></iframe>', frozenset()), "")
 
     def test_javascript_href_stripped(self):
         self.assertEqual(
-            safe_markdown("[click](javascript:alert(1))"),
+            safe_markdown("[click](javascript:alert(1))", frozenset()),
             "<p><a>click</a></p>",
         )
+
+
+class MentionHighlightingTests(SimpleTestCase):
+    def test_rendered_body(self):
+        usernames = frozenset({"alice", "bob"})
+        cases = [
+            ("hi @alice", '<p>hi <a href="/forum/users/alice">@alice</a></p>'),
+            ("hi @nobody", "<p>hi @nobody</p>"),
+            ("hi @banned", "<p>hi @banned</p>"),
+            (
+                "hey @alice and @bob",
+                '<p>hey <a href="/forum/users/alice">@alice</a> and <a href="/forum/users/bob">@bob</a></p>',
+            ),
+            ("![caption @alice](/img.png)", '<p><img alt="caption @alice" src="/img.png"></p>'),
+            ("`@alice`", "<p><code>@alice</code></p>"),
+            ("```\n@alice\n```", "<pre><code>@alice\n</code></pre>"),
+            ("contact me at bob@example.com", "<p>contact me at bob@example.com</p>"),
+            ("**@alice**", '<p><strong><a href="/forum/users/alice">@alice</a></strong></p>'),
+            ("*@alice*", '<p><em><a href="/forum/users/alice">@alice</a></em></p>'),
+            ("_@alice_", '<p><em><a href="/forum/users/alice">@alice</a></em></p>'),
+            ("***@alice***", '<p><strong><em><a href="/forum/users/alice">@alice</a></em></strong></p>'),
+            ("[@alice](/foo)", '<p><a href="/foo">@alice</a></p>'),
+            ("[test](/foo/@alice)", '<p><a href="/foo/@alice">test</a></p>'),
+            ("[hi @alice](/foo)", '<p><a href="/foo">hi @alice</a></p>'),
+            ("look at /users/@alice here", '<p>look at /users/<a href="/forum/users/alice">@alice</a> here</p>'),
+        ]
+        for body, expected in cases:
+            with self.subTest(body=body):
+                self.assertEqual(safe_markdown(body, usernames), expected)
 
 
 class UserMentionsTests(SimpleTestCase):
