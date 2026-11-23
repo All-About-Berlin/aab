@@ -23,7 +23,8 @@
 			<input type="hidden" name="user" value="{{ token_user.username }}">
 			<input type="hidden" name="token" value="{{ token }}">
 			<div class="buttons bar">
-				<button type="submit" class="button primary">Stop following post</button>
+				<button type="submit" class="button primary">Unfollow this post</button>
+				<a href="{{ url('forum_settings') }}#notifications">Notification settings</a>
 			</div>
 		</form>
 	{% else %}
