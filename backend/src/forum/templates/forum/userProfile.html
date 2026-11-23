@@ -1,12 +1,21 @@
 {% extends "forum/layout.html" %}
 
-{% block page_title %}User {{ profile_user.username }} - All About Berlin forum{% endblock %}
-{% block page_description %}Posts and replies by {{ profile_user.username }} on the All About Berlin forum.{% endblock %}
+{% block page_title %}User {{ profile_user.display_username }} - All About Berlin forum{% endblock %}
+{% block page_description %}Posts and replies by {{ profile_user.display_username }} on the All About Berlin forum.{% endblock %}
 {% block postHead %}<link rel="canonical" href="{{ SITE_URL }}{{ url('forum_user', profile_user.username) }}">{% endblock %}
 
 {% block content %}
 <article class="section h-card">
-	<h1 class="p-name">{{ profile_user.username }}</h1>
+	<h1 class="username p-name">
+		User {{ profile_user.display_username }}
+		{% if profile_user.is_superuser %}
+			<span class="pill flair-admin">Admin</span>
+		{% elif profile_user.is_staff %}
+			<span class="pill flair-moderator">Moderator</span>
+		{% elif not profile_user.is_active %}
+			<span class="pill flair-banned">Banned</span>
+		{% endif %}
+	</h1>
 	<div class="post-meta">
 		<nav class="breadcrumbs" aria-label="Breadcrumbs">
 			<i class="icon folder" aria-hidden="true"></i>
@@ -26,7 +35,7 @@
 	</div>
 	{% if request.user.is_staff and request.user != profile_user %}
 		{% if profile_user.is_active %}
-			<form method="post" action="{{ url('forum_ban_user', profile_user.username) }}" class="buttons bar">
+			<form method="post" action="{{ url('forum_ban_user', profile_user.username) }}" class="buttons bar left admin-actions">
 				{{ csrf_input }}
 				<button type="submit" class="button primary">Ban user</button>
 				<label class="checkbox">
@@ -35,7 +44,7 @@
 				</label>
 			</form>
 		{% else %}
-			<form method="post" action="{{ url('forum_unban_user', profile_user.username) }}" class="buttons bar">
+			<form method="post" action="{{ url('forum_unban_user', profile_user.username) }}" class="buttons bar left admin-actions">
 				{{ csrf_input }}
 				<button type="submit" class="button primary">Lift ban</button>
 			</form>
@@ -44,7 +53,7 @@
 </article>
 
 <section class="section posts" aria-label="Posts">
-	<h2>Recent posts by {{ profile_user.username }}</h2>
+	<h2>Recent posts by {{ profile_user.display_username }}</h2>
 	{% if posts %}
 		{% include "forum/_postList.html" %}
 	{% else %}
@@ -53,7 +62,7 @@
 </section>
 
 <section class="section replies" aria-label="Replies">
-	<h2>Recent replies by {{ profile_user.username }}</h2>
+	<h2>Recent replies by {{ profile_user.display_username }}</h2>
 	{% if replies %}
 		<ol class="h-feed">
 			{% for reply in replies %}
@@ -66,7 +75,7 @@
 							<a class="u-url" href="{{ SITE_URL }}{{ url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}"><time class="dt-published" itemprop="datePublished" datetime="{{ reply.creation_date.isoformat() }}">{{ reply.creation_date|short_datetime }}</time></a>
 						</div>
 					</div>
-					<div class="article-body e-content" itemprop="text">{{ reply.body|safe_markdown }}</div>
+					<div class="article-body e-content" itemprop="text">{{ reply.body|safe_markdown(usernames_to_highlight) }}</div>
 				</li>
 			{% endfor %}
 		</ol>
