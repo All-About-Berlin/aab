@@ -123,6 +123,20 @@
     }
 }
 
+.posts header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    > *{
+        margin: 0;
+    }
+
+    .buttons{
+        grid-auto-flow: column;
+    }
+}
+
 .username{
     justify-content: space-between;  // Floats the flair to the end on <h1> usernames
     display: flex;
