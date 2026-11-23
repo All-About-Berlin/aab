@@ -72,8 +72,24 @@
 	{% endif %}
 	<article class="section posts">
 		{% if user.is_authenticated or page_obj.number != 1 or category %}
-			<h1>{% if category %}{{ category.label }}{% else %}Forum{% endif %}{% if page_obj.number > 1 %} - page {{ page_obj.number }}{% endif %}</h1>
-			{% if user.is_authenticated or category %}
+			<header>
+				<h1>{% if category %}{{ category.label }}{% else %}Forum{% endif %}{% if page_obj.number > 1 %} - page {{ page_obj.number }}{% endif %}</h1>
+				{% if user.is_authenticated %}
+					<div class="buttons">
+						<a class="button primary" href="{{ url('forum_new_post') }}">New post</a>
+						<button type="button" class="button" popovertarget="user-menu" popovertargetaction="toggle" aria-haspopup="menu">{{ user.username }}</button>
+						<div id="user-menu" popover role="menu">
+							<a href="{{ url('forum_rules') }}" role="menuitem">Forum rules</a>
+							<hr role="separator">
+							<a href="{{ url('forum_user', user.username) }}" role="menuitem">Profile</a>
+							<a href="{{ url('forum_settings') }}" role="menuitem">Settings</a>
+							<a href="{{ url('account_logout') }}" role="menuitem">Log out</a>
+						</div>
+					</div>
+				{% endif %}
+			</header>
+			<hr>
+			{% if category %}
 				<div class="post-meta">
 					<nav class="breadcrumbs" aria-label="Breadcrumbs">
 						<i class="icon folder" aria-hidden="true"></i>
@@ -87,19 +103,6 @@
 							{% endif %}
 						</ol>
 					</nav>
-					{% if user.is_authenticated %}
-						<div class="buttons">
-							<a class="button primary" href="{{ url('forum_new_post') }}">New post</a>
-							<button type="button" class="button" popovertarget="user-menu" popovertargetaction="toggle" aria-haspopup="menu">{{ user.username }}</button>
-							<div id="user-menu" popover role="menu">
-								<a href="{{ url('forum_rules') }}" role="menuitem">Forum rules</a>
-								<hr role="separator">
-								<a href="{{ url('forum_user', user.username) }}" role="menuitem">Profile</a>
-								<a href="{{ url('forum_settings') }}" role="menuitem">Settings</a>
-								<a href="{{ url('account_logout') }}" role="menuitem">Log out</a>
-							</div>
-						</div>
-					{% endif %}
 				</div>
 			{% endif %}
 		{% else %}
