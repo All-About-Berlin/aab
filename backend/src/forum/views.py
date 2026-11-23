@@ -128,6 +128,9 @@ class SettingsView(LoginRequiredMixin, UpdateView):
         context["pending_email"] = (
             EmailAddress.objects.filter(user=self.request.user, verified=False).order_by("pk").last()
         )
+        context["followed_posts"] = (
+            Post.objects.visible().filter(followed_posts__user=self.request.user).order_by("-modification_date")
+        )
         return context
 
     def get_success_url(self) -> str:
