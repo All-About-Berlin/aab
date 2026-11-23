@@ -28,7 +28,7 @@
 				<span class="input-instructions error">Email address change not confirmed. To confirm the change, click the link we sent to {{ pending_email.email }}.</span>
 			{% endif %}
 		</div>
-		<div class="form-group">
+		<div class="form-group" id="notifications">
 			<span class="label">Notifications</span>
 			<label class="checkbox">
 				{{ form.email_notifications }}
@@ -37,6 +37,16 @@
 				</div>
 			</label>
 			<span class="input-instructions">Get a daily email when people mention you or reply to posts that you follow.</span>
+			{% if followed_posts %}
+				<details class="input-instructions article-body">
+					<summary>You follow {{ followed_posts|length }} {{ followed_posts|length|pluralize('post,posts') }}</summary>
+					<ul>
+						{% for post in followed_posts %}
+							<li><a href="{{ url('forum_post', post.pk) }}">{{ post.title }}</a></li>
+						{% endfor %}
+					</ul>
+				</details>
+			{% endif %}
 		</div>
 		<div class="buttons bar">
 			<button type="submit" class="button primary">Save settings</button>
