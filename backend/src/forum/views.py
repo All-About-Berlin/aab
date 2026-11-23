@@ -256,6 +256,10 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         context["usernames_to_highlight"] = frozenset(
             get_user_model().objects.filter(is_active=True).values_list("username", flat=True)
         )
+        if self.request.user.is_authenticated:
+            context["is_subscribed"] = PostSubscription.objects.filter(
+                user=self.request.user, post=self.object
+            ).exists()
         return context
 
     @method_decorator(login_required)
@@ -283,6 +287,24 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
             else reverse("forum_post", args=[self.object.pk])
         )
         return redirect(f"{url}#reply-{reply.pk}")
+
+
+class SubscribeToggleView(LoginRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        post = Post.objects.filter(pk=pk, removal_date__isnull=True).first()
+        if post is None:
+            raise Http404
+        subscription = PostSubscription.objects.filter(user=request.user, post=post).first()
+        if subscription:
+            subscription.delete()
+            messages.success(request, "You are unsubscribed. You will not get notifications about this post.")
+        else:
+            PostSubscription.objects.create(user=request.user, post=post)
+            messages.success(
+                request,
+                "You are subscribed to this post. When it gets new replies, you will get a notification.",
+            )
+        return redirect("forum_post", pk=post.pk)
 
 
 class SignupWelcomeView(LoginRequiredMixin, TemplateView):

@@ -39,4 +39,5 @@ urlpatterns = [
     ),
     path("forum/<int:pk>", views.PostView.as_view(), name="forum_post"),
     path("forum/<int:pk>/page-<int:page>", views.PostView.as_view(), name="forum_post_page"),
+    path("forum/<int:pk>/subscribe", views.SubscribeToggleView.as_view(), name="forum_subscribe_toggle"),
 ]
