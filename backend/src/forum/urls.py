@@ -31,13 +31,13 @@ urlpatterns = [
     path("forum/users/<str:username>/unban", views.UnbanUserView.as_view(), name="forum_unban_user"),
     path("forum/new", views.NewPostView.as_view(), name="forum_new_post"),
     path("forum/settings", views.SettingsView.as_view(), name="forum_settings"),
-    path("forum/unsubscribe/all", views.TurnOffNotificationsView.as_view(), name="forum_turn_off_notifications"),
+    path("forum/notifications/off", views.TurnOffNotificationsView.as_view(), name="forum_turn_off_notifications"),
     path(
-        "forum/unsubscribe/post/<int:pk>",
-        views.UnsubscribeFromPostView.as_view(),
-        name="forum_unsubscribe_from_post",
+        "forum/<int:pk>/unfollow",
+        views.UnfollowPostView.as_view(),
+        name="forum_unfollow_post",
     ),
     path("forum/<int:pk>", views.PostView.as_view(), name="forum_post"),
     path("forum/<int:pk>/page-<int:page>", views.PostView.as_view(), name="forum_post_page"),
-    path("forum/<int:pk>/subscribe", views.SubscribeToggleView.as_view(), name="forum_subscribe_toggle"),
+    path("forum/<int:pk>/follow", views.FollowToggleView.as_view(), name="forum_follow_toggle"),
 ]
