@@ -35,6 +35,8 @@ class ResetPasswordKeyForm(StripPlaceholdersMixin, BaseResetPasswordKeyForm):
 
 
 class ReplyForm(forms.ModelForm):
+    follow_post = forms.BooleanField(required=False, initial=True)
+
     class Meta:
         model = Reply
         fields = ["body"]
@@ -43,7 +45,7 @@ class ReplyForm(forms.ModelForm):
 
 
 class PostForm(forms.ModelForm):
-    reply_notifications = forms.BooleanField(required=False, initial=True)
+    follow_post = forms.BooleanField(required=False, initial=True)
 
     class Meta:
         model = Post

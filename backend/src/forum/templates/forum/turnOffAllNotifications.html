@@ -16,11 +16,11 @@
 		</nav>
 	</div>
 
-	{% if user_to_unsubscribe.email_notifications %}
-		<p>You get a daily email when people mention you or reply to posts that you subscribe to.</p>
+	{% if token_user.email_notifications %}
+		<p>You get a daily email when people mention you or reply to posts that you follow.</p>
 		<form method="post" action="{{ url('forum_turn_off_notifications') }}">
 			{{ csrf_input }}
-			<input type="hidden" name="user" value="{{ user_to_unsubscribe.username }}">
+			<input type="hidden" name="user" value="{{ token_user.username }}">
 			<input type="hidden" name="token" value="{{ token }}">
 			<div class="buttons bar">
 				<button type="submit" class="button primary">Turn off notifications</button>

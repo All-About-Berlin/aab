@@ -1,6 +1,6 @@
 {% extends "forum/layout.html" %}
 
-{% block page_title %}Turn off post notifications - All About Berlin forum{% endblock %}
+{% block page_title %}Stop following post - All About Berlin forum{% endblock %}
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
@@ -16,18 +16,18 @@
 		</nav>
 	</div>
 
-	{% if is_subscribed %}
+	{% if is_following %}
 		<p>You receive an email when someone replies to <a href="{{ SITE_URL }}{{ url('forum_post', post.pk) }}">{{ post.title }}</a>.</p>
-		<form method="post" action="{{ url('forum_unsubscribe_from_post', post.pk) }}">
+		<form method="post" action="{{ url('forum_unfollow_post', post.pk) }}">
 			{{ csrf_input }}
-			<input type="hidden" name="user" value="{{ user_to_unsubscribe.username }}">
+			<input type="hidden" name="user" value="{{ token_user.username }}">
 			<input type="hidden" name="token" value="{{ token }}">
 			<div class="buttons bar">
-				<button type="submit" class="button primary">Unsubscribe</button>
+				<button type="submit" class="button primary">Stop following post</button>
 			</div>
 		</form>
 	{% else %}
-		<p>You have unsubscribed from <a href="{{ SITE_URL }}{{ url('forum_post', post.pk) }}">{{ post.title }}</a>.</p>
+		<p>You are no longer following <a href="{{ SITE_URL }}{{ url('forum_post', post.pk) }}">{{ post.title }}</a>.</p>
 		<hr>
 		<nav class="buttons bar previous-next">
 			<a class="next" href="{{ url('forum_index') }}">Go to the forum</a>
