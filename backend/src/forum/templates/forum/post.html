@@ -54,7 +54,7 @@
 				</a>
 			{% endif %}
 			{{ csrf_input }}
-			<button type="submit" class="button"><i class="icon notification"></i>{{ 'Stop following this post' if is_following else 'Follow this post' }}</button>
+			<button type="submit" class="button"><i class="icon notification"></i>{{ 'Unfollow this post' if is_following else 'Follow this post' }}</button>
 		</form>
 	{% else %}
 		<hr>
