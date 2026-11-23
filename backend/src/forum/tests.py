@@ -489,10 +489,10 @@ class NewPostAutoSubscribeTests(TestCase):
 
         self.client.post(
             reverse("forum_new_post"),
-            {"title": "Hello", "category": "other", "body": "body", "reply_notifications": "on"},
+            {"title": "Hello there", "category": "other", "body": "body", "reply_notifications": "on"},
         )
 
-        post = Post.objects.get(title="Hello")
+        post = Post.objects.get(title="Hello there")
         self.assertTrue(PostSubscription.objects.filter(user=user, post=post).exists())
 
     def test_creating_a_post_without_reply_notifications_does_not_subscribe(self):
@@ -501,8 +501,8 @@ class NewPostAutoSubscribeTests(TestCase):
 
         self.client.post(
             reverse("forum_new_post"),
-            {"title": "Hello", "category": "other", "body": "body"},
+            {"title": "Hello there", "category": "other", "body": "body"},
         )
 
-        post = Post.objects.get(title="Hello")
+        post = Post.objects.get(title="Hello there")
         self.assertFalse(PostSubscription.objects.filter(user=user, post=post).exists())
