@@ -13,8 +13,8 @@ from django.utils import timezone
 
 from api.jinja2 import safe_markdown
 from forum.management.commands.send_forum_email_digests import get_digest_email_subject
-from forum.models import Post, PostSubscription, Reply
-from forum.views import IndexView, get_unsubscribe_url_token
+from forum.models import Post, Reply, FollowedPost
+from forum.views import IndexView, get_follow_unfollow_token
 
 
 @override_settings(ALLOWED_HOSTS=["allaboutberlin.com", "services.allaboutberlin.com"])
@@ -283,9 +283,9 @@ class SendForumDigestCommandTests(TestCase):
         self.alice = get_user_model().objects.create_user(username="alice", email="alice@example.com")
         self.bob = get_user_model().objects.create_user(username="bob", email="bob@example.com")
 
-    def test_reply_to_subscribed_topic_triggers_daily_email(self, send_email):
+    def test_reply_to_followed_topic_triggers_daily_email(self, send_email):
         post = Post.objects.create(author=self.alice, title="Hello", body="body")
-        PostSubscription.objects.create(user=self.alice, post=post)
+        FollowedPost.objects.create(user=self.alice, post=post)
         Reply.objects.create(author=self.bob, post=post, body="reply!")
 
         call_command("send_forum_email_digests")
@@ -310,7 +310,7 @@ class SendForumDigestCommandTests(TestCase):
 
     def test_reply_to_own_post_does_not_trigger_email(self, send_email):
         post = Post.objects.create(author=self.alice, title="Hi", body="body")
-        PostSubscription.objects.create(user=self.alice, post=post)
+        FollowedPost.objects.create(user=self.alice, post=post)
         Reply.objects.create(author=self.alice, post=post, body="my own reply")
 
         call_command("send_forum_email_digests")
@@ -318,9 +318,9 @@ class SendForumDigestCommandTests(TestCase):
         send_email.assert_not_called()
 
     def test_removed_posts_or_replies_do_not_trigger_email(self, send_email):
-        subscribed = Post.objects.create(author=self.alice, title="Hi", body="body")
-        PostSubscription.objects.create(user=self.alice, post=subscribed)
-        Reply.objects.create(author=self.bob, post=subscribed, body="reply", removal_date=timezone.now())
+        followed = Post.objects.create(author=self.alice, title="Hi", body="body")
+        FollowedPost.objects.create(user=self.alice, post=followed)
+        Reply.objects.create(author=self.bob, post=followed, body="reply", removal_date=timezone.now())
         Post.objects.create(author=self.bob, title="Mention", body="hey @alice", removal_date=timezone.now())
 
         call_command("send_forum_email_digests")
@@ -338,7 +338,7 @@ class SendForumDigestCommandTests(TestCase):
         self.alice.email_notifications = False
         self.alice.save()
         post = Post.objects.create(author=self.alice, title="Hi", body="body")
-        PostSubscription.objects.create(user=self.alice, post=post)
+        FollowedPost.objects.create(user=self.alice, post=post)
         Reply.objects.create(author=self.bob, post=post, body="reply")
 
         call_command("send_forum_email_digests")
@@ -399,9 +399,9 @@ class SendForumDigestCommandTests(TestCase):
     def test_body_contains_all_three_sections(self, send_email):
         self.alice.last_email_digest_date = timezone.now() - timedelta(days=8)
         self.alice.save()
-        subscribed = Post.objects.create(author=self.alice, title="My thread", body="body")
-        PostSubscription.objects.create(user=self.alice, post=subscribed)
-        Reply.objects.create(author=self.bob, post=subscribed, body="a reply")
+        followed = Post.objects.create(author=self.alice, title="My thread", body="body")
+        FollowedPost.objects.create(user=self.alice, post=followed)
+        Reply.objects.create(author=self.bob, post=followed, body="a reply")
         Post.objects.create(author=self.bob, title="You there?", body="hey @alice")
         Post.objects.create(author=self.bob, title="Fresh thread", body="unrelated")
 
@@ -427,13 +427,13 @@ class SendForumDigestCommandTests(TestCase):
         self.assertIsNotNone(self.alice.last_email_digest_date)
         self.assertGreaterEqual(self.alice.last_email_digest_date, before)
 
-    def test_unsubscribe_url_in_email_disables_notifications(self, send_email):
+    def test_notifications_off_url_in_email_disables_notifications(self, send_email):
         Post.objects.create(author=self.bob, title="Hey", body="hey @alice")
 
         call_command("send_forum_email_digests")
 
         body = send_email.call_args.args[2]
-        match = re.search(r'href="([^"]+/forum/unsubscribe/all[^"]+)"', body)
+        match = re.search(r'href="([^"]+/forum/notifications/off[^"]+)"', body)
         self.assertIsNotNone(match)
         parsed = urlparse(html.unescape(match.group(1)))
         params = {k: v[0] for k, v in parse_qs(parsed.query).items()}
@@ -448,7 +448,7 @@ class SendForumDigestCommandTests(TestCase):
 class TurnOffNotificationsViewTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username="alice", email_notifications=True)
-        self.token = get_unsubscribe_url_token(self.user)
+        self.token = get_follow_unfollow_token(self.user)
         self.url = reverse("forum_turn_off_notifications")
 
     def test_get_renders_confirmation(self):
@@ -469,38 +469,38 @@ class TurnOffNotificationsViewTests(TestCase):
         self.assertTrue(self.user.email_notifications)
 
 
-class UnsubscribeFromPostViewTests(TestCase):
+class UnfollowPostViewTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username="alice")
         self.author = get_user_model().objects.create_user(username="bob")
         self.post = Post.objects.create(author=self.author, title="Hello", body="body")
-        PostSubscription.objects.create(user=self.user, post=self.post)
-        self.token = get_unsubscribe_url_token(self.user, self.post.pk)
-        self.url = reverse("forum_unsubscribe_from_post", args=[self.post.pk])
+        FollowedPost.objects.create(user=self.user, post=self.post)
+        self.token = get_follow_unfollow_token(self.user, self.post.pk)
+        self.url = reverse("forum_unfollow_post", args=[self.post.pk])
 
-    def test_post_with_valid_token_deletes_subscription(self):
+    def test_post_with_valid_token_deletes_follow(self):
         response = self.client.post(self.url, {"user": "alice", "token": self.token})
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(PostSubscription.objects.filter(user=self.user, post=self.post).exists())
+        self.assertFalse(FollowedPost.objects.filter(user=self.user, post=self.post).exists())
 
     def test_post_with_tampered_token_rejected(self):
         response = self.client.post(self.url, {"user": "alice", "token": "wrong"})
         self.assertEqual(response.status_code, 400)
-        self.assertTrue(PostSubscription.objects.filter(user=self.user, post=self.post).exists())
+        self.assertTrue(FollowedPost.objects.filter(user=self.user, post=self.post).exists())
 
     def test_all_scope_token_rejected_on_post_url(self):
-        all_token = get_unsubscribe_url_token(self.user)
+        all_token = get_follow_unfollow_token(self.user)
         response = self.client.post(self.url, {"user": "alice", "token": all_token})
         self.assertEqual(response.status_code, 400)
-        self.assertTrue(PostSubscription.objects.filter(user=self.user, post=self.post).exists())
+        self.assertTrue(FollowedPost.objects.filter(user=self.user, post=self.post).exists())
 
-    def test_unsubscribe_url_in_email_deletes_subscription(self):
+    def test_unfollow_url_in_email_deletes_follow(self):
         with patch("forms.utils.send_email") as send_email:
             Reply.objects.create(author=self.author, post=self.post, body="reply")
             call_command("send_forum_email_digests")
 
         body = send_email.call_args.args[2]
-        match = re.search(r'href="([^"]+/forum/unsubscribe/post/\d+[^"]+)"', body)
+        match = re.search(r'href="([^"]+/forum/\d+/unfollow[^"]+)"', body)
         self.assertIsNotNone(match)
         parsed = urlparse(html.unescape(match.group(1)))
         params = {k: v[0] for k, v in parse_qs(parsed.query).items()}
@@ -508,23 +508,23 @@ class UnsubscribeFromPostViewTests(TestCase):
         response = self.client.post(parsed.path, params)
 
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(PostSubscription.objects.filter(user=self.user, post=self.post).exists())
+        self.assertFalse(FollowedPost.objects.filter(user=self.user, post=self.post).exists())
 
 
-class NewPostAutoSubscribeTests(TestCase):
-    def test_creating_a_post_auto_subscribes_the_author(self):
+class NewPostAutoFollowTests(TestCase):
+    def test_creating_a_post_auto_follows_for_the_author(self):
         user = get_user_model().objects.create_user(username="alice", password="pw")
         self.client.force_login(user)
 
         self.client.post(
             reverse("forum_new_post"),
-            {"title": "Hello there", "category": "other", "body": "body", "reply_notifications": "on"},
+            {"title": "Hello there", "category": "other", "body": "body", "follow_post": "on"},
         )
 
         post = Post.objects.get(title="Hello there")
-        self.assertTrue(PostSubscription.objects.filter(user=user, post=post).exists())
+        self.assertTrue(FollowedPost.objects.filter(user=user, post=post).exists())
 
-    def test_creating_a_post_without_reply_notifications_does_not_subscribe(self):
+    def test_creating_a_post_without_follow_does_not_create_a_follow(self):
         user = get_user_model().objects.create_user(username="alice", password="pw")
         self.client.force_login(user)
 
@@ -534,4 +534,4 @@ class NewPostAutoSubscribeTests(TestCase):
         )
 
         post = Post.objects.get(title="Hello there")
-        self.assertFalse(PostSubscription.objects.filter(user=user, post=post).exists())
+        self.assertFalse(FollowedPost.objects.filter(user=user, post=post).exists())

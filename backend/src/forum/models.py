@@ -124,13 +124,13 @@ class Reply(models.Model):
         ordering = ["creation_date"]
 
 
-class PostSubscription(models.Model):
+class FollowedPost(models.Model):
     """
-    Subscribes a user to notifications when someone replies to a post
+    Tracks that a user follows a post and gets notified about new replies
     """
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="post_subscriptions")
-    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="subscriptions", db_index=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="follows")
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="followed_posts", db_index=True)
     creation_date = models.DateTimeField(auto_now_add=True)
 
     class Meta:

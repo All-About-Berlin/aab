@@ -15,7 +15,7 @@
 	<h2>Replies to posts you follow</h2>
 	<ul>
 		{% for item in new_replies %}
-			<li><a href="{{ SITE_URL }}{{ url('forum_post', item.post.pk) }}">{{ item.post.title }}</a> — {{ item.count }} new {{ 'reply' if item.count == 1 else 'replies' }} (<a href="{{ item.unsubscribe_url }}">unsubscribe</a>).</li>
+			<li><a href="{{ SITE_URL }}{{ url('forum_post', item.post.pk) }}">{{ item.post.title }}</a> — {{ item.count }} new {{ 'reply' if item.count == 1 else 'replies' }} (<a href="{{ item.unfollow_url }}">stop following</a>).</li>
 		{% endfor %}
 	</ul>
 {% endif %}
@@ -29,4 +29,4 @@
 	</ul>
 {% endif %}
 <hr>
-<p><small>To stop receiving these emails, <a href="{{ unsubscribe_url }}">turn off email notifications</a>.</small></p>
+<p><small>To stop receiving these emails, <a href="{{ notifications_off_url }}">turn off email notifications</a>.</small></p>

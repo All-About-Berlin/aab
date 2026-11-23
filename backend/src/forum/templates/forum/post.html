@@ -46,7 +46,7 @@
 	<div class="article-body e-content" itemprop="articleBody">{{ post.body|safe_markdown(usernames_to_highlight) }}</div>
 	{% if user.is_authenticated %}
 		<hr>
-		<form class="buttons bar" method="post" action="{{ url('forum_subscribe_toggle', post.pk) }}">
+		<form class="buttons bar" method="post" action="{{ url('forum_follow_toggle', post.pk) }}">
 			{% if page_obj.object_list %}
 				<a href="#reply" class="button primary">
 					<i class="icon bubble" aria-hidden="true"></i>
@@ -54,7 +54,7 @@
 				</a>
 			{% endif %}
 			{{ csrf_input }}
-			<button type="submit" class="button"><i class="icon notification"></i>{{ 'Stop watching this post' if is_subscribed else 'Watch this post' }}</button>
+			<button type="submit" class="button"><i class="icon notification"></i>{{ 'Stop following this post' if is_following else 'Follow this post' }}</button>
 		</form>
 	{% else %}
 		<hr>
@@ -97,6 +97,21 @@
 				<span class="input-instructions">Be kind, be helpful, and follow <a target="_blank" href="{{ url('forum_rules') }}">the rules</a>. Use <a target="_blank" href="https://www.markdownguide.org/cheat-sheet/" rel="external nofollow">markdown</a> to format text.</span>
 			{% endif %}
 		</div>
+		{% if user.email_notifications %}
+			<div class="form-group">
+				<span class="label">Notifications</span>
+				<label class="checkbox">
+					<input type="checkbox" name="follow_post" {% if form.follow_post.value() %}checked{% endif %}>
+					Follow this post
+				</label>
+				<span class="input-instructions">
+					Get notified when someone replies. See your <a href="{{ url('forum_settings') }}#notifications">notification settings</a>.
+				</span>
+			</div>
+		{% else %}
+			<hr>
+			<p class="input-instructions">You have turned off email notifications. You will not get an email if someone replies to this post.</p>
+		{% endif %}
 		<hr>
 		<div class="buttons bar">
 			<button type="submit" class="button primary">
