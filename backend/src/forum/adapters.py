@@ -15,3 +15,12 @@ class ForumAccountAdapter(DefaultAccountAdapter):
         if self.request.session.pop("forum_email_change_pending", False):
             return "/forum/settings"
         return super().get_email_verification_redirect_url(email_address)
+
+    def add_message(self, request, level, message_template, message_context=None, extra_tags=""):
+        suppressed_messages = {
+            "account/messages/logged_in.txt",
+            "account/messages/logged_out.txt",
+        }
+        if message_template in suppressed_messages:
+            return
+        super().add_message(request, level, message_template, message_context, extra_tags)

@@ -100,6 +100,41 @@
         color: #000!important;
         background: var(--c-bg-page);
     }
+
+    &[popovertarget]{
+        @include expansible;
+
+        &:has(+ [popover]:popover-open){
+            @include collapsible;
+        }
+
+        anchor-name: --user-menu-anchor;
+    }
+    + [popover]{
+        @include box;
+
+        background: var(--c-bg-page);
+        position-anchor: --user-menu-anchor;
+        inset: auto;
+        top: calc(anchor(bottom) + var(--s));
+        right: anchor(right);
+        font-size: var(--m)!important;
+
+        a{
+            padding: var(--xs) var(--m);
+            color: var(--c-text);
+            &:hover{
+                text-decoration: none;
+                background: var(--c-bg-widget);
+            }
+        }
+        hr{margin: 0;}
+
+        &:popover-open{
+            display: grid;
+            box-shadow: var(--shadow-s);
+        }
+    }
 }
 
 .button.add:before{
