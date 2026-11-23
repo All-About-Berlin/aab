@@ -80,12 +80,7 @@
         }
 
         .username{
-            .icon{
-                display: none;
-            }
-            a{
-                font-weight: 600;
-            }
+            font-weight: 600;
         }
     }
 
@@ -129,26 +124,49 @@
 }
 
 .username{
-    &.admin{
-        font-weight: bold;
-        color: var(--c-highlight);
+    justify-content: space-between;  // Floats the flair to the end on <h1> usernames
+    display: flex;
+    align-items: baseline;
+    gap: var(--xs);
+
+    &:after{
+        font-weight: normal;
     }
 
-    .flair-banned{
-        &:before{
-            content: '⃠';
-            text-align: center;
+    &.pill a{color: inherit;}
+
+    &.banned{
+        &:after{
+            content: ' (banned)';
         }
+        color: var(--c-text-light)!important;
+    }
+
+    &.admin:after{
+        content: ' | Admin';
+        opacity: 0.7;
+    }
+    &.moderator:after{
+        content: ' | Moderator';
+        opacity: 0.7;
+    }
+
+    &.staff{
         color: var(--c-text-error)!important;
-        background: var(--c-bg-error);  
+        background: var(--c-bg-error);
     }
 
-    .flair-moderator{
-        &:before{
-            content: '⚖';
-            text-align: center;
-        }
+    // h1 username
+    .pill{
+        font-size: var(--m);
+        align-self: center;
     }
+}
+
+.admin-actions{
+    background-color: var(--c-bg-error);
+    border-radius: var(--b-radius);
+    padding: var(--s);
 }
 
 .login-paragraph{

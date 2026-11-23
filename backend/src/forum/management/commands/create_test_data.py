@@ -38,7 +38,8 @@ class Command(BaseCommand):
                 defaults={"email": u["email"]},
             )
             user.set_password(u["username"])
-            user.is_staff = u["username"] == "aylin_t"
+            user.is_superuser = u["username"] == "superchief"
+            user.is_staff = u["username"] in {"aylin_t", "superchief"}
             user.is_active = u["username"] != "noor_farsi"
             user.save()
             EmailAddress.objects.update_or_create(

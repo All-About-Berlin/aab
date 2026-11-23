@@ -6,6 +6,7 @@ empty strings, and registers the filters and globals the templates need.
 
 import re
 from urllib.parse import urlparse
+from xml.etree.ElementTree import Element
 
 import markdown
 import nh3
@@ -18,6 +19,10 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PrefixLoader, StrictUndefined
+from markdown.extensions import Extension
+from markdown.inlinepatterns import InlineProcessor
+
+from forum.models import MENTION_REGEX
 
 
 class Jinja2Templates(Jinja2):
@@ -28,6 +33,34 @@ class Jinja2Templates(Jinja2):
 
 SAFE_MARKDOWN_TAGS = {"p", "br", "strong", "em", "a", "ul", "ol", "li", "blockquote", "code", "pre", "img"}
 SAFE_MARKDOWN_ATTRIBUTES = {"a": {"href", "rel"}, "img": {"alt", "src"}}
+
+
+class MentionProcessor(InlineProcessor):
+    """
+    Highlights username mentions
+    """
+
+    def __init__(self, pattern: str, usernames: frozenset[str]):
+        super().__init__(pattern)
+        self.usernames = usernames
+
+    def handleMatch(self, m: re.Match, data: str) -> tuple[Element | None, int | None, int | None]:
+        username = m.group(1)
+        if username not in self.usernames:
+            return None, None, None
+        element = Element("a")
+        element.set("href", reverse("forum_user", args=[username]))
+        element.text = f"@{username}"
+        return element, m.start(0), m.end(0)
+
+
+class MentionHighlightingExtension(Extension):
+    def __init__(self, usernames_to_highlight: frozenset[str]):
+        super().__init__()
+        self.usernames_to_highlight = usernames_to_highlight
+
+    def extendMarkdown(self, md: markdown.Markdown) -> None:
+        md.inlinePatterns.register(MentionProcessor(MENTION_REGEX, self.usernames_to_highlight), "forum_mention", 70)
 
 
 def is_external_href(href: str) -> bool:
@@ -50,10 +83,19 @@ def add_external_link_rel(html: str) -> str:
     return re.sub(r"<a\b([^>]*)>", replace, html)
 
 
-def safe_markdown(value: str):
+def safe_markdown(value: str, usernames_to_highlight: frozenset[str]) -> str:
     if not value:
         return mark_safe("")
-    html = markdown.markdown(value, extensions=["fenced_code", "nl2br", "sane_lists"])
+
+    html = markdown.markdown(
+        value,
+        extensions=[
+            "fenced_code",
+            "nl2br",
+            "sane_lists",
+            MentionHighlightingExtension(usernames_to_highlight=usernames_to_highlight),
+        ],
+    )
     cleaned = nh3.clean(
         html,
         tags=SAFE_MARKDOWN_TAGS,

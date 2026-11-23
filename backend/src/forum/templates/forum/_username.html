@@ -1,11 +1,20 @@
-<div class="username p-author h-card" itemprop="author" itemscope itemtype="https://schema.org/Person">
-	<i class="icon person" aria-hidden="true"></i>
-	<a rel="author" class="p-name u-url" itemprop="url" href="{{ SITE_URL }}{{ url('forum_user', user.username) }}"><span itemprop="name">{{ user.username }}</span></a>
-	{% if user.is_superuser %}
-		<span class="pill flair-moderator">Admin</span>
-	{% elif user.is_staff %}
-		<span class="pill flair-moderator">Moderator</span>
-	{% elif not user.is_active %}
-		<span class="pill flair-banned">Banned</span>
+<span
+	itemprop="author"
+	itemscope
+	itemtype="https://schema.org/Person"
+	class="username p-author h-card 
+	{% if user.is_superuser -%}
+		pill staff admin
+	{%- elif user.is_staff -%}
+		pill staff moderator
+	{%- elif not user.is_active -%}
+		banned
+	{%- endif -%}">
+	{% if user.is_active %}
+		<a title="View {{ user.display_username }}'s profile" href="{{ SITE_URL }}{{ url('forum_user', user.username) }}" title="View {{ user.display_username }}'s profile" itemprop="p-name u-url name">
+			{{ user.display_username }}
+		</a>
+	{% else %}
+		{{ user.display_username }}
 	{% endif %}
-</div>
+</span>

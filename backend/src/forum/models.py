@@ -17,6 +17,10 @@ class User(AbstractUser):
     email_notifications = models.BooleanField(default=True)
     last_email_digest_date = models.DateTimeField(null=True, blank=True)
 
+    @property
+    def display_username(self) -> str:
+        return f"@{self.username}"
+
     @transaction.atomic
     def ban(self, delete_posts: bool) -> None:
         self.is_active = False
