@@ -199,6 +199,10 @@
     {
       "username": "laila_b",
       "email": "laila_b@example.com"
+    },
+    {
+      "username": "superchief",
+      "email": "superchief@example.com"
     }
   ],
   "posts": [
@@ -3395,6 +3399,42 @@
       "body": "Doing it since March. Making decent money. Just wondering how many of you are also flouting the Zweckentfremdungsverbot and how you handle it if the neighbours start asking questions.",
       "removed": true,
       "removal_reason": "deleted_by_moderator"
+    },
+    {
+      "author": "superchief",
+      "title": "Forum rules refresh and new moderation team",
+      "category": "other",
+      "body": "A few updates for the community.\n\n- We have added two new moderators to help keep threads on topic.\n- Please re-read the [forum rules](/forum/rules) before posting. The guidelines around personal attacks and off-topic self-promotion have been tightened.\n- Report buttons now go straight to the mod queue. Expect a reply within 24 hours.\n\nThanks for keeping this forum useful. If you have feedback on the rules, reply below.",
+      "replies": [
+        {
+          "author": "aylin_t",
+          "body": "Happy to answer any questions about the new reporting flow. If something feels inconsistent with how we moderated before, flag it here and we'll look at it together."
+        },
+        {
+          "author": "noor_farsi",
+          "body": "These rules are overreach. You're silencing people who disagree with the mods. I'll be posting about this elsewhere."
+        },
+        {
+          "author": "julien_p",
+          "body": "Thanks @superchief. Quick question: does the new self-promotion rule apply to linking your own blog posts in a reply when they actually answer the question? @aylin_t may already have a view on this."
+        },
+        {
+          "author": "sofia_ramos",
+          "body": "Agree with @julien_p. A lot of the most useful answers here come from people linking their own write-ups. Would be a shame to lose that."
+        },
+        {
+          "author": "aylin_t",
+          "body": "@julien_p linking your own write-up is fine if it directly answers the question. What we are tightening is drive-by posts that are just a link with no context. @sofia_ramos your answers are exactly the kind we want to keep."
+        },
+        {
+          "author": "mehmet-y",
+          "body": "I do not agree with @noor_farsi on the 'silencing' framing, but I do think the reporting flow should show the reporter what the outcome was. Right now reports go into a black hole."
+        },
+        {
+          "author": "superchief",
+          "body": "@mehmet-y good point, we'll add a short note back to the reporter when a report is actioned. Logging that as a follow-up."
+        }
+      ]
     }
   ]
 }
