@@ -87,9 +87,6 @@
     --c-border-hint: #0004; // Also update --i-search
     --c-border-hint-hover: var(--c-border-input-focused);
 
-    --c-bg-clickable: transparent;
-    --c-bg-clickable-hover: #fff1;
-
     // Borders
     --b-box: 1px solid var(--c-border-box);
     --b-box-hover: 1px solid var(--c-border-box);
@@ -141,9 +138,6 @@
         --c-text-selection: #550;
 
         --c-border-hint: #fff6;
-
-        --c-bg-clickable: transparent;
-        --c-bg-clickable-hover: #0001;
 
         --i-expand: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><g><path fill='%23ffffff' d='M16,23.5a1.51,1.51,0,0,1-1.06-.44l-12-12A1.5,1.5,0,0,1,5.06,8.94L16,19.88,26.94,8.94a1.5,1.5,0,0,1,2.12,2.12l-12,12A1.51,1.51,0,0,1,16,23.5Z'/></g></svg>");
         --i-search: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 13'><g stroke-width='1.5' stroke='%23999' fill='none'><path d='M11.29 11.71l-4-4'/><circle cx='5' cy='5' r='4'/></g></svg>");
