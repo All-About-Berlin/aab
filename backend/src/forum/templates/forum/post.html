@@ -19,6 +19,9 @@
 
 {% block content %}
 <article class="section h-entry" itemscope itemtype="https://schema.org/DiscussionForumPosting"{% if page_obj.object_list %} itemref="{% for reply in page_obj %}reply-{{ reply.pk }}{% if not loop.last %} {% endif %}{% endfor %}"{% endif %}>
+	{% if user.is_authenticated %}
+		{% include "forum/_messages.html" %}
+	{% endif %}
 	<link itemprop="url" href="{{ SITE_URL }}{{ url('forum_post', post.pk) }}">
 	<h1 class="p-name" itemprop="headline">{{ post.title }}</h1>
 	<div class="post-meta" aria-label="Post author, publication date and category">
@@ -42,15 +45,17 @@
 	</div>
 	<div class="article-body e-content" itemprop="articleBody">{{ post.body|safe_markdown(usernames_to_highlight) }}</div>
 	{% if user.is_authenticated %}
-		{% if page_obj.object_list %}
-			<hr>
-			<div class="buttons bar">
+		<hr>
+		<form class="buttons bar" method="post" action="{{ url('forum_subscribe_toggle', post.pk) }}">
+			{% if page_obj.object_list %}
 				<a href="#reply" class="button primary">
 					<i class="icon bubble" aria-hidden="true"></i>
 					Reply
 				</a>
-			</div>
-		{% endif %}
+			{% endif %}
+			{{ csrf_input }}
+			<button type="submit" class="button"><i class="icon notification"></i>{{ 'Stop watching this post' if is_subscribed else 'Watch this post' }}</button>
+		</form>
 	{% else %}
 		<hr>
 		<div class="login-paragraph" data-nosnippet>
