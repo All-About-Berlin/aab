@@ -90,8 +90,14 @@
 					{% if user.is_authenticated %}
 						<div class="buttons">
 							<a class="button primary" href="{{ url('forum_new_post') }}">New post</a>
-							<a class="button" href="{{ url('forum_settings') }}">Settings</a>
-							<a class="button" href="{{ url('account_logout') }}">Log out</a>
+							<button type="button" class="button" popovertarget="user-menu" popovertargetaction="toggle" aria-haspopup="menu">{{ user.username }}</button>
+							<div id="user-menu" popover role="menu">
+								<a href="{{ url('forum_rules') }}" role="menuitem">Forum rules</a>
+								<hr role="separator">
+								<a href="{{ url('forum_user', user.username) }}" role="menuitem">Profile</a>
+								<a href="{{ url('forum_settings') }}" role="menuitem">Settings</a>
+								<a href="{{ url('account_logout') }}" role="menuitem">Log out</a>
+							</div>
 						</div>
 					{% endif %}
 				</div>

@@ -18,9 +18,7 @@
 
 	<form method="post" action="{{ url('forum_settings') }}">
 		{{ csrf_input }}
-		{% for message in messages %}
-			<p class="notice {{ message.tags }}">{{ message }}</p>
-		{% endfor %}
+		{% include "forum/_messages.html" %}
 		<div class="form-group">
 			<label for="{{ form.email.id_for_label }}">Email address</label>
 			{{ form.email }}
