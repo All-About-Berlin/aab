@@ -11,16 +11,16 @@ from django.urls import reverse
 from django.utils import timezone
 
 from forms.utils import send_emails
-from forum.models import Post, PostSubscription, Reply, User
-from forum.views import get_unsubscribe_url_token
+from forum.models import Post, Reply, User, FollowedPost
+from forum.views import get_follow_unfollow_token
 from management.models import update_monitor
 
 logger = logging.getLogger(__name__)
 
 
 def get_new_replies_by_user(since_date: datetime) -> dict[str, list[tuple[Post, list[Reply]]]]:
-    subscriptions_with_updates = (
-        PostSubscription.objects.filter(
+    followed_posts_with_updates = (
+        FollowedPost.objects.filter(
             user__is_active=True,  # Banned users don't get emails
             user__email_notifications=True,
             post__replies__creation_date__gte=since_date,
@@ -30,20 +30,18 @@ def get_new_replies_by_user(since_date: datetime) -> dict[str, list[tuple[Post, 
         .distinct()
     )
 
-    subscribed_post_ids = {subscription.post_id for subscription in subscriptions_with_updates}
+    followed_post_ids = {follow.post_id for follow in followed_posts_with_updates}
     recent_replies_by_post_id: dict[int, list[Reply]] = {}
-    for reply in Reply.objects.visible().filter(creation_date__gte=since_date, post_id__in=subscribed_post_ids):
+    for reply in Reply.objects.visible().filter(creation_date__gte=since_date, post_id__in=followed_post_ids):
         recent_replies_by_post_id.setdefault(reply.post_id, []).append(reply)
 
     new_replies_by_user: dict[str, list[tuple[Post, list[Reply]]]] = {}
-    for subscription in subscriptions_with_updates:
+    for follow in followed_posts_with_updates:
         replies = [
-            reply
-            for reply in recent_replies_by_post_id.get(subscription.post_id, [])
-            if reply.author_id != subscription.user_id
+            reply for reply in recent_replies_by_post_id.get(follow.post_id, []) if reply.author_id != follow.user_id
         ]
         if replies:
-            new_replies_by_user.setdefault(subscription.user.username, []).append((subscription.post, replies))
+            new_replies_by_user.setdefault(follow.user.username, []).append((follow.post, replies))
     return new_replies_by_user
 
 
@@ -82,18 +80,18 @@ def get_digest_email_subject(mention_count: int, reply_count: int, post_count: i
     return "Recently on the All About Berlin forum: " + ", ".join(parts)
 
 
-def get_unsubscribe_url(user: User) -> str:
-    query = urlencode({"user": user.username, "token": get_unsubscribe_url_token(user)})
+def get_notifications_off_url(user: User) -> str:
+    query = urlencode({"user": user.username, "token": get_follow_unfollow_token(user)})
     return f"{settings.BASE_URL}{reverse('forum_turn_off_notifications')}?{query}"
 
 
-def get_post_unsubscribe_url(user: User, post: Post) -> str:
-    query = urlencode({"user": user.username, "token": get_unsubscribe_url_token(user, post.pk)})
-    return f"{settings.BASE_URL}{reverse('forum_unsubscribe_from_post', args=[post.pk])}?{query}"
+def get_unfollow_url(user: User, post: Post) -> str:
+    query = urlencode({"user": user.username, "token": get_follow_unfollow_token(user, post.pk)})
+    return f"{settings.BASE_URL}{reverse('forum_unfollow_post', args=[post.pk])}?{query}"
 
 
 class Command(BaseCommand):
-    help = "Send the forum digest to subscribed users"
+    help = "Send the forum digest to all users with notifications turned on"
 
     def get_user_digest_email(
         self,
@@ -115,7 +113,7 @@ class Command(BaseCommand):
                     {
                         "post": post,
                         "count": count,
-                        "unsubscribe_url": get_post_unsubscribe_url(user, post),
+                        "unfollow_url": get_unfollow_url(user, post),
                     }
                 )
         user_new_posts = [post for post in new_posts if post.creation_date >= since]
@@ -129,7 +127,7 @@ class Command(BaseCommand):
             "new_mentions": user_mentions,
             "new_replies": user_replies,
             "new_posts": user_new_posts,
-            "unsubscribe_url": get_unsubscribe_url(user),
+            "notifications_off_url": get_notifications_off_url(user),
         }
         reply_count = sum(item["count"] for item in user_replies)
         subject = get_digest_email_subject(len(user_mentions), reply_count, len(user_new_posts))

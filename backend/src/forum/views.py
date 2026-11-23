@@ -22,7 +22,7 @@ from django.views.generic import CreateView, DetailView, ListView, TemplateView,
 from django.views.generic.edit import FormMixin
 
 from forum.forms import PostForm, ReplyForm, SettingsForm
-from forum.models import Category, Post, PostSubscription, Reply, User
+from forum.models import Category, Post, Reply, User, FollowedPost
 
 
 RATE_LIMIT_INTERVAL = timedelta(minutes=1)
@@ -33,7 +33,7 @@ def is_user_posting_too_fast(model, user) -> bool:
     return model.objects.filter(author=user, creation_date__gte=cutoff).exists()
 
 
-def get_unsubscribe_url_token(user: User, post_id: int | None = None) -> str:
+def get_follow_unfollow_token(user: User, post_id: int | None = None) -> str:
     message = f"{user.pk}:{user.date_joined.isoformat()}"
     if post_id is not None:
         message += f":{post_id}"
@@ -89,8 +89,8 @@ class NewPostView(LoginRequiredMixin, CreateView):
             return self.form_invalid(form)
         form.instance.author = self.request.user
         response = super().form_valid(form)
-        if form.cleaned_data["reply_notifications"]:
-            PostSubscription.objects.create(user=self.request.user, post=self.object)
+        if form.cleaned_data["follow_post"]:
+            FollowedPost.objects.create(user=self.request.user, post=self.object)
         return response
 
     def get_success_url(self):
@@ -257,9 +257,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
             get_user_model().objects.filter(is_active=True).values_list("username", flat=True)
         )
         if self.request.user.is_authenticated:
-            context["is_subscribed"] = PostSubscription.objects.filter(
-                user=self.request.user, post=self.object
-            ).exists()
+            context["is_following"] = FollowedPost.objects.filter(user=self.request.user, post=self.object).exists()
         return context
 
     @method_decorator(login_required)
@@ -280,6 +278,8 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         reply.author = self.request.user
         reply.post = self.object
         reply.save()
+        if form.cleaned_data["follow_post"]:
+            FollowedPost.objects.get_or_create(user=self.request.user, post=self.object)
         last_page = Paginator(self.object.replies.all(), settings.RESULTS_PER_PAGE).num_pages
         url = (
             reverse("forum_post_page", args=[self.object.pk, last_page])
@@ -289,20 +289,22 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         return redirect(f"{url}#reply-{reply.pk}")
 
 
-class SubscribeToggleView(LoginRequiredMixin, View):
+class FollowToggleView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         post = Post.objects.filter(pk=pk, removal_date__isnull=True).first()
         if post is None:
             raise Http404
-        subscription = PostSubscription.objects.filter(user=request.user, post=post).first()
-        if subscription:
-            subscription.delete()
-            messages.success(request, "You are unsubscribed. You will not get notifications about this post.")
+        follow = FollowedPost.objects.filter(user=request.user, post=post).first()
+        if follow:
+            follow.delete()
+            messages.success(
+                request, "You are no longer following this post. You will not get notifications about new replies."
+            )
         else:
-            PostSubscription.objects.create(user=request.user, post=post)
+            FollowedPost.objects.create(user=request.user, post=post)
             messages.success(
                 request,
-                "You are subscribed to this post. When it gets new replies, you will get a notification.",
+                "You are following this post. You will get a notification when someone replies.",
             )
         return redirect("forum_post", pk=post.pk)
 
@@ -323,76 +325,76 @@ class TurnOffNotificationsView(View):
 
     template_name = "forum/turnOffAllNotifications.html"
 
-    def get_user_to_unsubscribe(self, params):
+    def get_user_from_params(self, params):
         user = get_user_model().objects.filter(username=params["user"]).first()
         if user is None:
             raise KeyError
-        if not hmac.compare_digest(get_unsubscribe_url_token(user), params["token"]):
+        if not hmac.compare_digest(get_follow_unfollow_token(user), params["token"]):
             raise KeyError
         return user
 
     def get(self, request, *args, **kwargs):
         try:
-            user = self.get_user_to_unsubscribe(request.GET)
+            user = self.get_user_from_params(request.GET)
         except KeyError:
             return HttpResponseBadRequest()
         return render(
             request,
             self.template_name,
-            {"user_to_unsubscribe": user, "token": request.GET["token"]},
+            {"token_user": user, "token": request.GET["token"]},
         )
 
     def post(self, request, *args, **kwargs):
         try:
-            user = self.get_user_to_unsubscribe(request.POST)
+            user = self.get_user_from_params(request.POST)
         except KeyError:
             return HttpResponseBadRequest()
         user.email_notifications = False
         user.save()
-        return render(request, self.template_name, {"user_to_unsubscribe": user})
+        return render(request, self.template_name, {"token_user": user})
 
 
-class UnsubscribeFromPostView(View):
+class UnfollowPostView(View):
     """
     The URL requires an unguessable HMAC hash to prevent one user from
-    unsubscribing another from a post.
+    unfollowing a post on behalf of another.
     """
 
-    template_name = "forum/unsubscribeFromPost.html"
+    template_name = "forum/unfollowPost.html"
 
-    def get_user_and_post_to_unsubscribe(self, params, pk):
+    def get_user_and_post_from_params(self, params, pk):
         post = Post.objects.filter(pk=pk).first()
         user = get_user_model().objects.filter(username=params["user"]).first()
         if user is None or post is None:
             raise KeyError
-        if not hmac.compare_digest(get_unsubscribe_url_token(user, post.pk), params["token"]):
+        if not hmac.compare_digest(get_follow_unfollow_token(user, post.pk), params["token"]):
             raise KeyError
         return user, post
 
     def get(self, request, pk, *args, **kwargs):
         try:
-            user, post = self.get_user_and_post_to_unsubscribe(request.GET, pk)
+            user, post = self.get_user_and_post_from_params(request.GET, pk)
         except KeyError:
             return HttpResponseBadRequest()
         return render(
             request,
             self.template_name,
             {
-                "user_to_unsubscribe": user,
+                "token_user": user,
                 "post": post,
                 "token": request.GET["token"],
-                "is_subscribed": PostSubscription.objects.filter(user=user, post=post).exists(),
+                "is_following": FollowedPost.objects.filter(user=user, post=post).exists(),
             },
         )
 
     def post(self, request, pk, *args, **kwargs):
         try:
-            user, post = self.get_user_and_post_to_unsubscribe(request.POST, pk)
+            user, post = self.get_user_and_post_from_params(request.POST, pk)
         except KeyError:
             return HttpResponseBadRequest()
-        PostSubscription.objects.filter(user=user, post=post).delete()
+        FollowedPost.objects.filter(user=user, post=post).delete()
         return render(
             request,
             self.template_name,
-            {"user_to_unsubscribe": user, "post": post, "is_subscribed": False},
+            {"token_user": user, "post": post, "is_following": False},
         )

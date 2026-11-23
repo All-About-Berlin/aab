@@ -47,11 +47,11 @@
 			<div class="form-group">
 				<span class="label">Notifications</span>
 				<label class="checkbox">
-					<input type="checkbox" name="reply_notifications" {% if form.reply_notifications.value() %}checked{% endif %}>
-					Email me when someone replies
+					<input type="checkbox" name="follow_post" {% if form.follow_post.value() %}checked{% endif %}>
+					Follow this post
 				</label>
 				<span class="input-instructions">
-					Get a single daily email with all new replies
+					Get notified when someone replies. See your <a href="{{ url('forum_settings') }}#notifications">notification settings</a>.
 				</span>
 			</div>
 		{% else %}
