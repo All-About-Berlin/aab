@@ -123,13 +123,18 @@
     }
 }
 
-.posts header{
+.header-with-buttons{
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: var(--l);
 
     > *{
-        margin: 0;
+        margin: 0 0 var(--m); // Same as h1
+    }
+
+    h1{
+        flex: 1;
     }
 
     .buttons{
@@ -172,8 +177,12 @@
 
     // h1 username
     .pill{
-        font-size: var(--m);
+        font-size: var(--l);
         align-self: center;
+        &.staff{
+            color: var(--c-text-error)!important;
+            background: var(--c-bg-error);
+        }
     }
 }
 

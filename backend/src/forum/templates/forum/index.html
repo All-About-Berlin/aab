@@ -72,7 +72,7 @@
 	{% endif %}
 	<article class="section posts">
 		{% if user.is_authenticated or page_obj.number != 1 or category %}
-			<header>
+			<header class="header-with-buttons">
 				<h1>{% if category %}{{ category.label }}{% else %}Forum{% endif %}{% if page_obj.number > 1 %} - page {{ page_obj.number }}{% endif %}</h1>
 				{% if user.is_authenticated %}
 					<div class="buttons">
