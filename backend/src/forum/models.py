@@ -2,7 +2,7 @@ import re
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
-from django.core.validators import MinLengthValidator
+from django.core.validators import MaxLengthValidator, MinLengthValidator
 from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
@@ -70,7 +70,7 @@ class PostAndReplyQuerySet(models.QuerySet):
 class Post(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_posts")
     title = models.CharField(max_length=100, validators=[MinLengthValidator(10)])
-    body = models.TextField()
+    body = models.TextField(validators=[MinLengthValidator(10), MaxLengthValidator(30000)])
     category = models.CharField(max_length=32, choices=Category, default=Category.OTHER)
     creation_date = models.DateTimeField(auto_now_add=True)
     modification_date = models.DateTimeField(auto_now=True, db_index=True)
@@ -106,7 +106,7 @@ class Post(models.Model):
 class Reply(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_replies")
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="replies")
-    body = models.TextField()
+    body = models.TextField(validators=[MinLengthValidator(10), MaxLengthValidator(30000)])
     creation_date = models.DateTimeField(auto_now_add=True, db_index=True)
     modification_date = models.DateTimeField(auto_now=True)
     removal_date = models.DateTimeField(null=True, blank=True)
