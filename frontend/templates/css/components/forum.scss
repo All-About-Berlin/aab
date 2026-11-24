@@ -139,6 +139,11 @@
 
     .buttons{
         grid-auto-flow: column;
+        display: flex;
+    }
+
+    @include only-phone{
+        display: block;
     }
 }
 

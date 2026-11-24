@@ -38,6 +38,7 @@
 
 .button{
     width: fit-content;
+    box-sizing: border-box;
 }
 
 .button:not(.link){
@@ -179,7 +180,6 @@
             gap: var(--l-relative);
             align-items: center;
 
-            box-sizing: border-box;
             width: 100%;
             height: 100%;
 
