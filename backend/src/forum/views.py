@@ -13,7 +13,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, Paginator
 from django.db.models import Count, F, Max
 from django.db.models.functions import Coalesce
-from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest, HttpResponseGone
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -181,8 +181,6 @@ class UserProfileView(LoginRequiredMixin, DetailView):
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
-        if not self.object.is_active and not request.user.is_staff:
-            return HttpResponseGone()
         context = self.get_context_data(object=self.object)
         return self.render_to_response(context)
 
@@ -218,17 +216,17 @@ class StaffRequiredMixin(LoginRequiredMixin):
 
 
 class BanUserView(StaffRequiredMixin, View):
-    def post(self, request, username):
+    def get(self, request: HttpRequest, username: str) -> HttpResponse:
         user = get_user_model().objects.filter(username=username).first()
         if user is None:
             raise Http404
-        delete_posts = request.POST.get("delete_posts") == "1"
+        delete_posts = request.GET.get("delete_posts") == "1"
         user.ban(delete_posts=delete_posts)
         return redirect("forum_user", username=username)
 
 
 class UnbanUserView(StaffRequiredMixin, View):
-    def post(self, request, username):
+    def get(self, request: HttpRequest, username: str) -> HttpResponse:
         user = get_user_model().objects.filter(username=username).first()
         if user is None:
             raise Http404
