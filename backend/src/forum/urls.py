@@ -40,4 +40,5 @@ urlpatterns = [
     path("forum/<int:pk>", views.PostView.as_view(), name="forum_post"),
     path("forum/<int:pk>/page-<int:page>", views.PostView.as_view(), name="forum_post_page"),
     path("forum/<int:pk>/follow", views.FollowToggleView.as_view(), name="forum_follow_toggle"),
+    path("forum/<int:pk>/lock", views.LockPostView.as_view(), name="forum_lock_post"),
 ]

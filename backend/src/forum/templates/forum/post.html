@@ -46,20 +46,38 @@
 	<div class="article-body e-content" itemprop="articleBody">{{ post.body|safe_markdown(usernames_to_highlight) }}</div>
 	{% if user.is_authenticated %}
 		<hr>
-		<form class="buttons bar" method="post" action="{{ url('forum_follow_toggle', post.pk) }}">
-			{% if page_obj.object_list %}
-				<a href="#reply" class="button primary">
-					<i class="icon bubble" aria-hidden="true"></i>
-					Reply
-				</a>
-			{% endif %}
-			{{ csrf_input }}
-			<button type="submit" class="button"><i class="icon notification"></i>{{ 'Unfollow this post' if is_following else 'Follow this post' }}</button>
-		</form>
+		{% if not post.locked or user.is_staff %}
+			<form class="buttons bar" method="post" action="{{ url('forum_follow_toggle', post.pk) }}">
+				{{ csrf_input }}
+				{% if page_obj.object_list %}
+					{# If there are no posts, the reply form is already onscreen, so no button needed #}
+					{% if not post.locked %}
+						<a href="#reply" class="button primary">
+							<i class="icon bubble" aria-hidden="true"></i>
+							Reply
+						</a>
+					{% endif %}
+				{% endif %}
+				<button type="submit" class="button"><i class="icon notification"></i>{{ 'Unfollow this post' if is_following else 'Follow this post' }}</button>
+				{% if user.is_staff %}
+					<button type="button" class="button" popovertarget="admin-actions" popovertargetaction="toggle" aria-haspopup="menu">Admin actions</button>
+					<div id="admin-actions" popover role="menu">
+						<a href="{{ url('forum_lock_post', post.pk) }}" role="menuitem">{{ 'Unlock post' if post.locked else 'Lock post' }}</a>
+					</div>
+				{% endif %}
+			</form>
+		{% endif %}
+		{% if post.locked %}
+			<p class="login-paragraph">This post is locked. New replies are not allowed.</p>
+		{% endif %}
 	{% else %}
 		<hr>
 		<div class="login-paragraph" data-nosnippet>
-			To reply, <a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}">log in</a> or <a href="{{ url('account_signup') }}">create an account</a>.
+			{% if post.locked %}
+				This post is locked. New replies are not allowed.
+			{% else %}
+				To reply, <a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}">log in</a> or <a href="{{ url('account_signup') }}">create an account</a>.
+			{% endif %}
 		</div>
 	{% endif %}
 	{% if page_obj.object_list %}
@@ -73,14 +91,17 @@
 		{% include "forum/_pagination.html" %}
 		{% if not user.is_authenticated %}
 			<hr>
-			<p class="login-paragraph" data-nosnippet>
-				To reply, <a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}">log in</a> or <a href="{{ url('account_signup') }}">create an account</a>.
-			</p>
+			<div class="login-paragraph" data-nosnippet>
+				{% if post.locked %}
+					This post is locked. New replies are not allowed.
+				{% else %}
+					To reply, <a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}">log in</a> or <a href="{{ url('account_signup') }}">create an account</a>.
+				{% endif %}
+			</div>
 		{% endif %}
 	{% endif %}
 </article>
-
-{% if user.is_authenticated %}
+{% if user.is_authenticated and not post.locked %}
 	<form id="reply" class="section" method="post" action="{{ url('forum_post', post.pk) }}#reply">
 		<h2>Reply to this post</h2>
 		<hr>
