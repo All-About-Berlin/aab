@@ -76,12 +76,17 @@ class Post(models.Model):
     modification_date = models.DateTimeField(auto_now=True, db_index=True)
     removal_date = models.DateTimeField(null=True, blank=True)
     removal_reason = models.CharField(max_length=32, choices=RemovalReason, blank=True)
+    locked_date = models.DateTimeField(null=True, blank=True)
 
     objects = PostAndReplyQuerySet.as_manager()
 
     @property
     def removed(self) -> bool:
         return self.removal_date is not None
+
+    @property
+    def locked(self) -> bool:
+        return self.locked_date is not None
 
     @property
     def user_mentions(self) -> set[str]:
