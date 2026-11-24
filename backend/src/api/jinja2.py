@@ -31,7 +31,25 @@ class Jinja2Templates(Jinja2):
     app_dirname = "templates"
 
 
-SAFE_MARKDOWN_TAGS = {"p", "br", "strong", "em", "a", "ul", "ol", "li", "blockquote", "code", "pre", "img"}
+SAFE_MARKDOWN_TAGS = {
+    "a",
+    "blockquote",
+    "br",
+    "code",
+    "em",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "img",
+    "li",
+    "ol",
+    "p",
+    "pre",
+    "strong",
+    "ul",
+}
 SAFE_MARKDOWN_ATTRIBUTES = {"a": {"href", "rel"}, "img": {"alt", "src"}}
 
 
