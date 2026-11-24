@@ -236,6 +236,16 @@ class UnbanUserView(StaffRequiredMixin, View):
         return redirect("forum_user", username=username)
 
 
+class LockPostView(StaffRequiredMixin, View):
+    def get(self, request: HttpRequest, pk: int) -> HttpResponse:
+        post = Post.objects.filter(pk=pk, removal_date__isnull=True).first()
+        if post is None:
+            raise Http404
+        post.locked_date = None if post.locked else timezone.now()
+        post.save()
+        return redirect("forum_post", pk=post.pk)
+
+
 class PostView(VersionedCacheMixin, FormMixin, DetailView):
     model = Post
     template_name = "forum/post.html"
@@ -266,6 +276,8 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
     @method_decorator(login_required)
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
+        if self.object.locked:
+            raise PermissionDenied
         form = self.get_form()
         if form.is_valid():
             return self.form_valid(form)
