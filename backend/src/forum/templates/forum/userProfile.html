@@ -6,16 +6,29 @@
 
 {% block content %}
 <article class="section h-card">
-	<h1 class="username p-name">
-		User {{ profile_user.display_username }}
-		{% if profile_user.is_superuser %}
-			<span class="pill flair-admin">Admin</span>
-		{% elif profile_user.is_staff %}
-			<span class="pill flair-moderator">Moderator</span>
-		{% elif not profile_user.is_active %}
-			<span class="pill flair-banned">Banned</span>
+	<header class="header-with-buttons">
+		<h1 class="username p-name">
+			User {{ profile_user.display_username }}
+			{% if profile_user.is_superuser %}
+				<span class="pill admin">Admin</span>
+			{% elif profile_user.is_staff %}
+				<span class="pill moderator">Moderator</span>
+			{% endif %}
+		</h1>
+		{% if request.user.is_staff and request.user != profile_user %}
+			<div class="buttons">
+				<button type="button" class="button" popovertarget="moderation-menu" popovertargetaction="toggle" aria-haspopup="menu">Moderation</button>
+				<div id="moderation-menu" popover role="menu">
+					{% if profile_user.is_active %}
+						<a href="{{ url('forum_ban_user', profile_user.username) }}" role="menuitem">Ban user, keep replies</a>
+						<a href="{{ url('forum_ban_user', profile_user.username) }}?delete_posts=1" role="menuitem">Ban user, remove replies</a>
+					{% else %}
+						<a href="{{ url('forum_unban_user', profile_user.username) }}" role="menuitem">Lift ban</a>
+					{% endif %}
+				</div>
+			</div>
 		{% endif %}
-	</h1>
+	</header>
 	<div class="post-meta">
 		<nav class="breadcrumbs" aria-label="Breadcrumbs">
 			<i class="icon folder" aria-hidden="true"></i>
@@ -33,23 +46,9 @@
 			{{ post_count }} post{{ post_count|pluralize }}, {{ reply_count }} repl{{ reply_count|pluralize('y,ies') }}
 		</div>
 	</div>
-	{% if request.user.is_staff and request.user != profile_user %}
-		{% if profile_user.is_active %}
-			<form method="post" action="{{ url('forum_ban_user', profile_user.username) }}" class="buttons bar left admin-actions">
-				{{ csrf_input }}
-				<button type="submit" class="button primary">Ban user</button>
-				<label class="checkbox">
-					<input type="checkbox" name="delete_posts" value="1">
-					Delete posts and comments
-				</label>
-			</form>
-		{% else %}
-			<form method="post" action="{{ url('forum_unban_user', profile_user.username) }}" class="buttons bar left admin-actions">
-				{{ csrf_input }}
-				<button type="submit" class="button primary">Lift ban</button>
-			</form>
-		{% endif %}
-	{% endif %}
+	<p class="notice error">
+		This user is banned.
+	</p>
 </article>
 
 <section class="section posts" aria-label="Posts">
