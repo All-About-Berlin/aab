@@ -129,6 +129,11 @@ if __name__ == "__main__":
     parser.add_argument("slug", help="Newsletter slug, e.g. august-2026")
     args = parser.parse_args()
 
+    url = f"{SITE_URL}/newsletter/{args.slug}"
+    response = requests.head(url, allow_redirects=True)
+    if not response.ok:
+        sys.exit(f"Newsletter is not yet online at {url}")
+
     metadata, body = prepare_newsletter(args.slug)
     date_created = metadata.get("date_created")
     if not date_created:
