@@ -68,8 +68,10 @@
                 flex: unset!important;
             }
 
-            > .username{
+            > .username + *{
+                // Add long space between username and post date + actions
                 flex: 2!important;
+                justify-content: flex-end;
             }
         }
 
