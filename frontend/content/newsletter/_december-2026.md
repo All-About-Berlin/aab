@@ -46,6 +46,7 @@ I have spent the last two weeks working full-time on the All About Berlin forum.
 
 ### Other updates
 
+- I have replaced the list of [businesses that open on Sundays](/guides/open-on-sundays-in-berlin#what-stays-open) with an interactive map.
 - I have extended and simplified my [list of changes happening in 2027](/guides/2027). It covers public transit prices and clarifies how your social contributions will change. I plan to improve it with comparative calculators before the end of the year, but no promise.
 - I have tweaked the design of my [list of public holidays](/guides/public-holidays). It clearly displays which days fall on a weekend.
 

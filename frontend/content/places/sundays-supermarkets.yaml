@@ -1,0 +1,150 @@
+- name: EDEKA
+  description: Inside Friedrichstraße train station.
+  address: Friedrichstraße 142
+  latitude: 52.520101
+  longitude: 13.387334
+  google_place_id: ChIJ8xxleelRqEcRtn5gqyNhHvA
+  last_verified: 2026-11-25
+  borough: Mitte
+  suburb: Mitte
+  quarter: Dorotheenstadt
+- name: go asia
+  description: Inside Friedrichstraße train station.
+  address: Friedrichstraße 140
+  latitude: 52.521412
+  longitude: 13.387709
+  google_place_id: ChIJH3DEQQBRqEcRXQ_HTE_b3z4
+  last_verified: 2026-11-25
+  borough: Mitte
+  suburb: Mitte
+  quarter: Dorotheenstadt
+- name: Vitalia
+  description: Inside Friedrichstraße train station.
+  address: Friedrichstraße 141
+  latitude: 52.519918
+  longitude: 13.388051
+  google_place_id: ChIJcy1JA8NRqEcRxBDpysU39mg
+  last_verified: 2026-11-25
+  borough: Mitte
+  suburb: Mitte
+  quarter: Dorotheenstadt
+- name: Denns BioMarkt
+  description: Inside Gesundbrunnen train station.
+  address: Hanne-Sobek-Platz
+  latitude: 52.548541
+  longitude: 13.389056
+  google_place_id: ChIJBWhx3CFSqEcRF1CAFjN14uM
+  last_verified: 2026-11-25
+  borough: Mitte
+  suburb: Gesundbrunnen
+  quarter: Brunnenviertel
+- name: REWE City
+  description: Inside Berlin Hauptbahnhof.
+  address: Europaplatz 1
+  latitude: 52.52449
+  longitude: 13.369401
+  google_place_id: ChIJD6ha2L1RqEcRXV4VGn1EKKE
+  last_verified: 2026-11-25
+  borough: Mitte
+  suburb: Moabit
+  quarter: Europacity
+- name: Denns BioMarkt
+  description: Inside Berlin Hauptbahnhof.
+  address: Bahnhof Berlin Hauptbahnhof, Europaplatz 1
+  latitude: 52.525711
+  longitude: 13.368465
+  google_place_id: ChIJK4MGWWJRqEcRApaCZlTPM-k
+  last_verified: 2026-11-25
+  borough: Mitte
+  suburb: Moabit
+  quarter: Europacity
+- name: EDEKA
+  description: Inside Lichtenberg train station.
+  address: Weitlingstraße 22
+  latitude: 52.509443
+  longitude: 13.49714
+  google_place_id: ChIJIwKgZ8BOqEcR38x3fVXAZFs
+  last_verified: 2026-11-25
+  borough: Lichtenberg
+  suburb: Rummelsburg
+  quarter: Weitlingkiez
+- name: REWE
+  description: Inside Berlin Ostbahnhof.
+  address: Am Ostbahnhof 9
+  latitude: 52.509604
+  longitude: 13.435201
+  google_place_id: ChIJszR0qEdOqEcR-wk88Z89zM8
+  last_verified: 2026-11-25
+  borough: Friedrichshain-Kreuzberg
+  suburb: Friedrichshain
+  quarter: Andreasviertel
+- name: PENNY
+  description: Inside Berlin Ostbahnhof.
+  address: Am Ostbahnhof 9
+  latitude: 52.509895
+  longitude: 13.434292
+  google_place_id: ChIJ2VLUh_-PqEcRSTjeC7oUDEA
+  last_verified: 2026-11-25
+  borough: Friedrichshain-Kreuzberg
+  suburb: Friedrichshain
+  quarter: Andreasviertel
+- name: Denns BioMarkt
+  description: Inside Ostkreuz train station.
+  address: Sonntagstraße 37
+  latitude: 52.504045
+  longitude: 13.46822
+  google_place_id: ChIJHZwR7ApPqEcRGD4AQqIa2mQ
+  last_verified: 2026-11-25
+  borough: Friedrichshain-Kreuzberg
+  suburb: Friedrichshain
+  quarter: Travekiez
+- name: Spar Express
+  description: Inside Potsdamer Platz train station.
+  address: Potsdamer Platz 2
+  latitude: 52.50974
+  longitude: 13.37509
+  google_place_id: ChIJXST5Ws5RqEcR4w08U_yaLO8
+  last_verified: 2026-11-25
+  borough: Mitte
+  suburb: Tiergarten
+  quarter: null
+- name: go asia
+  description: Inside Potsdamer Platz train station.
+  address: Mittelpassarelle, Bahnhof, Potsdamer Platz
+  latitude: 52.509623
+  longitude: 13.377087
+  google_place_id: ChIJfdlT50FRqEcR9BisVwJMt7Q
+  last_verified: 2026-11-25
+  borough: Mitte
+  suburb: Mitte
+  quarter: Friedrichstadt
+- name: EDEKA
+  description: Inside Südkreuz train station.
+  address: Hildegard-Knef-Platz 1
+  latitude: 52.476443
+  longitude: 13.36496
+  google_place_id: ChIJ_w_XMBFQqEcRcE7IT-rcsE0
+  last_verified: 2026-11-25
+  borough: Tempelhof-Schöneberg
+  suburb: Tempelhof
+  quarter: Gartenstadt Neu-Tempelhof
+- name: HIT Ullrich
+  description: Inside Zoologischer Garten train station.
+  address: Kantstraße 7
+  latitude: 52.506359
+  longitude: 13.331368
+  google_place_id: ChIJpU9lbv5QqEcRi2P-1X1gkno
+  last_verified: 2026-11-25
+  borough: Charlottenburg-Wilmersdorf
+  suburb: Charlottenburg
+  quarter: null
+- name: Denns BioMarkt
+  description: Inside Zoologischer Garten train station.
+  address: Hardenbergpl. 11
+  latitude: 52.507502
+  longitude: 13.332633
+  google_place_id: ChIJA26QQP5QqEcRCmrq2W9sV-Y
+  last_verified: 2026-11-25
+  borough: Charlottenburg-Wilmersdorf
+  suburb: Charlottenburg
+  quarter: null

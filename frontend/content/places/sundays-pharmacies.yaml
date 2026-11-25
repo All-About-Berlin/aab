@@ -1,0 +1,100 @@
+- name: Rossmann
+  description: Inside Alexanderplatz train station.
+  address: Dircksenstraße 2
+  latitude: 52.521388
+  longitude: 13.411718
+  google_place_id: ChIJl1qnCx9OqEcRcj3pRluHlkg
+  last_verified: 2026-11-25
+  borough: Mitte
+  suburb: Mitte
+  quarter: Spandauer Vorstadt
+- name: Rossmann
+  description: Inside Friedrichstraße train station.
+  address: Bahnhof, Friedrichstraße 141a
+  latitude: 52.519751
+  longitude: 13.388113
+  google_place_id: ChIJbRifv9pRqEcR86puO4gjFpU
+  last_verified: 2026-11-25
+  borough: Mitte
+  suburb: Mitte
+  quarter: Dorotheenstadt
+- name: Apotheke Berlin Hauptbahnhof
+  description: Inside Berlin Hauptbahnhof.
+  address: Europaplatz 1
+  latitude: 52.525483
+  longitude: 13.369911
+  google_place_id: ChIJ4UQG3Ey9nkcR1Owo_m7zZrs
+  last_verified: 2026-11-25
+  borough: Mitte
+  suburb: Moabit
+  quarter: Europacity
+- name: Rossmann
+  description: Inside Berlin Hauptbahnhof.
+  address: Europaplatz 1
+  latitude: 52.524435
+  longitude: 13.370087
+  google_place_id: ChIJ_RCb9L1RqEcR8Ei_Hl8QL7U
+  last_verified: 2026-11-25
+  borough: Mitte
+  suburb: Moabit
+  quarter: Europacity
+- name: Lichtenberg Pharmacy
+  description: Inside Lichtenberg train station.
+  address: Weitlingstraße 22
+  latitude: 52.509419
+  longitude: 13.497445
+  google_place_id: ChIJPd61ZcBOqEcRMVn43iy0-j4
+  last_verified: 2026-11-25
+  borough: Lichtenberg
+  suburb: Rummelsburg
+  quarter: Weitlingkiez
+- name: Rossmann
+  description: Inside Lichtenberg train station.
+  address: Weitlingstraße 22
+  latitude: 52.509403
+  longitude: 13.497285
+  google_place_id: ChIJ7ZPnWMBOqEcRLJEKQRwMvKg
+  last_verified: 2026-11-25
+  borough: Lichtenberg
+  suburb: Rummelsburg
+  quarter: Weitlingkiez
+- name: Apotheke im Ostbahnhof
+  description: Inside Berlin Ostbahnhof.
+  address: Am Ostbahnhof, Erdgeschoss, Im Ostbahnhof 5
+  latitude: 52.510011
+  longitude: 13.433849
+  google_place_id: ChIJVxB9nUdOqEcRf5a6Tr1zlMw
+  last_verified: 2026-11-25
+  borough: Friedrichshain-Kreuzberg
+  suburb: Friedrichshain
+  quarter: Andreasviertel
+- name: Rossmann
+  description: Inside Berlin Ostbahnhof.
+  address: Am Ostbahnhof 9
+  latitude: 52.509903
+  longitude: 13.434743
+  google_place_id: ChIJ7VapYkdOqEcReCPsIgQaLFw
+  last_verified: 2026-11-25
+  borough: Friedrichshain-Kreuzberg
+  suburb: Friedrichshain
+  quarter: Andreasviertel
+- name: Apotheke im Bahnhof Südkreuz
+  description: Inside Südkreuz train station.
+  address: Eingang über Westhalle oder Hildegard-Knef Platz, General-Pape-Straße 1
+  latitude: 52.476683
+  longitude: 13.364402
+  google_place_id: ChIJeYezYxBQqEcRaCIKYusg48I
+  last_verified: 2026-11-25
+  borough: Tempelhof-Schöneberg
+  suburb: Schöneberg
+  quarter: Rote Insel
+- name: dm
+  description: Inside Südkreuz train station.
+  address: im Bahnhof Südkreuz, General-Pape-Straße 1
+  latitude: 52.475115
+  longitude: 13.366035
+  google_place_id: ChIJeYezYxBQqEcRZgzranOVC-c
+  last_verified: 2026-11-25
+  borough: Tempelhof-Schöneberg
+  suburb: Tempelhof
+  quarter: Gartenstadt Neu-Tempelhof
