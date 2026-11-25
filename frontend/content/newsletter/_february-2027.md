@@ -8,7 +8,7 @@ date_created: 2026-10-29
 
 ### Berlin events in February
 
-- ...
+- [Berlinale film festival](https://www.berlinale.de/en/home.html) (February 10 to 21)
 
 ![“” by ](/images/.jpg "“” by ")
 

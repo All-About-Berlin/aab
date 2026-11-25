@@ -10,6 +10,7 @@ date_created: 2026-11-02
 
 ### Berlin events in December
 
+- Shops can [open on Sunday](/guides/open-on-sundays-in-berlin#sunday-shopping-days) (December 6 and 20)
 - Christmas (December 25, public holiday)
 - New Year's Day (January 1, public holiday)
 
@@ -17,7 +18,7 @@ date_created: 2026-11-02
 
 ### Online Abmeldung
 
-Berlin now lets you [deregister your address](/guides/abmeldung) online when you [leave Germany](/guides/leaving-germany). It requires you need an *eID*, and I have not verified if it also works with residence permits.
+Berlin now lets you [deregister your address](/guides/abmeldung) online when you [leave Germany](/guides/leaving-germany). It requires you need an *[[eID]]*, and I have not verified if it also works with residence permits.
 
 ## What's new in Germany
 
