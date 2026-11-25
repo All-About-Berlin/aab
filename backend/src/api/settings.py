@@ -56,7 +56,7 @@ APPEND_SLASH = True
 WSGI_APPLICATION = "api.wsgi.application"
 
 DATABASE_BACKUPS_DIR = Path("/var/db-backups")
-REMOTE_DATABASE_BACKUPS_DIR = os.environ.get("REMOTE_DB_BACKUPS_PATH")
+DATABASE_BACKUPS_COPY_DIR = Path("/var/db-backups-copy") if os.environ.get("DB_BACKUPS_COPY_PATH") else None
 DATABASE_PATH = Path("/var/db/api.db")
 DATABASES = {
     "default": {

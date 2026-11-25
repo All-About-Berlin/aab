@@ -5,7 +5,7 @@
 # - Enables log rotation
 # - Enables email sending
 # - Enables SSL certificate generation
-# - Enables local and remote database backups
+# - Enables local database backups with a second on-host copy
 
 services:
   frontend:
@@ -33,14 +33,14 @@ services:
       target: prod
     environment:
       - "MAILGUN_API_KEY"
-      - "REMOTE_DB_BACKUPS_PATH"
+      - "DB_BACKUPS_COPY_PATH"
       - "DOMAIN=allaboutberlin.com"
       - "SERVICES_DOMAIN=agoodstart.de"
     volumes: !override
       - "api_db:/var/db"
       - "api_staticfiles:/var/www/api/staticfiles"
       - "${DB_BACKUPS_PATH:-./db-backups}:/var/db-backups"
-      - "~/.ssh:/root/.ssh:ro"
+      - "${DB_BACKUPS_COPY_PATH:-./db-backups-copy}:/var/db-backups-copy"
     restart: unless-stopped
     logging: *prod-logging
   proxy:
