@@ -430,11 +430,3 @@
           uri: guides/relocation-agency-in-berlin.md
         - title: English-speaking lawyers
           uri: guides/english-speaking-lawyers-berlin.md
-- id: tools
-  title: Tools, forms and document templates
-  short_title: Tools
-  description: "Tools for German bureaucracy: translated forms, document templates, tax calculators, Bürgeramt appointment finder and more."
-  entries:
-    - title: For the Ausländerbehörde
-      entries:
-        - uri: docs/residence-permit-application-form.md
