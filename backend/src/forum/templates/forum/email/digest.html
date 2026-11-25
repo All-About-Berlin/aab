@@ -1,6 +1,6 @@
 <p>Hi {{ user.display_username }},</p>
 
-<p>This is what happened on the <a href="{{ SITE_URL }}{{ url('forum_index') }}">All About Berlin forum</a> since the last email summary:</p>
+<p>This is what happened on the <a href="{{ SITE_URL }}{{ url('forum_index') }}">All About Berlin forum</a> since your last summary on {{ last_summary_date|date('F j') }}:</p>
 
 {% if new_mentions %}
 	<h2>Mentions</h2>

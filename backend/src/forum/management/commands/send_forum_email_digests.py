@@ -101,13 +101,13 @@ class Command(BaseCommand):
         replies_by_user: dict[str, list[tuple[Post, list[Reply]]]],
         new_posts: list[Post],
     ) -> tuple[str, str] | None:
-        since = max(user.last_email_digest_date or user.date_joined, since_date)
-        hit_cap = since == since_date
+        last_summary_date = max(user.last_email_digest_date or user.date_joined, since_date)
+        hit_cap = last_summary_date == since_date
 
-        user_mentions = [m for m in mentions_by_user.get(user.username, []) if m.creation_date >= since]
+        user_mentions = [m for m in mentions_by_user.get(user.username, []) if m.creation_date >= last_summary_date]
         user_replies = []
         for post, replies in replies_by_user.get(user.username, []):
-            count = sum(1 for reply in replies if reply.creation_date >= since)
+            count = sum(1 for reply in replies if reply.creation_date >= last_summary_date)
             if count:
                 user_replies.append(
                     {
@@ -116,7 +116,7 @@ class Command(BaseCommand):
                         "unfollow_url": get_unfollow_url(user, post),
                     }
                 )
-        user_new_posts = [post for post in new_posts if post.creation_date >= since]
+        user_new_posts = [post for post in new_posts if post.creation_date >= last_summary_date]
 
         should_send = bool(user_mentions or user_replies) or (hit_cap and user_new_posts)
         if not should_send:
@@ -124,6 +124,7 @@ class Command(BaseCommand):
 
         context = {
             "user": user,
+            "last_summary_date": last_summary_date,
             "new_mentions": user_mentions,
             "new_replies": user_replies,
             "new_posts": user_new_posts,
