@@ -24,9 +24,10 @@
 /collections/dogs /collections/family-friends-pets
 /collections/moving-to-berlin /collections/living-in-germany
 /collections/driving /collections/getting-around
-/docs /tools
+/docs /guides
 /docs/german-freelance-visa-form /docs/residence-permit-application-form
 /docs/letter-of-intent-example-german-freelance-visa /guides/freelance-visa-letter-of-intent
+/docs/fragebogen-zur-steuerlichen-erfassung /guides/fragebogen-zur-steuerlichen-erfassung
 /documents/Absichtserklärung-Example-English.pdf /documents/freelance-visa-absichtserklarung-example-en.pdf
 /documents/Absichtserklärung-Example-German.pdf /documents/freelance-visa-absichtserklarung-example-de.pdf
 /documents/Absichtserklaerung-Example-English.pdf /documents/freelance-visa-absichtserklarung-example-en.pdf
@@ -215,7 +216,7 @@
 /out/wenigermiete-mietpreisbremse-calculator  "/out/conny-mietpreisbremse-calculator"
 /pension-refund "/tools/pension-refund-calculator"
 /support /contact
-/tools /collections/tools
+/tools /guides
 /tools/null /guides
 /tools/arbeitslosenversicherung-calculator /tools/tax-calculator
 /tools/residence-permit-feedback /guides/immigration-office/wait-times

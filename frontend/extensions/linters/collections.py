@@ -28,5 +28,5 @@ class GuideInCollectionsLinter(Linter):
                 self._collect_uris(entries["entries"])
 
     def lint(self, file_path: Path) -> LinterResult:
-        if file_path.parts[0] == "guides" and str(file_path) not in self.collection_uris:
-            yield None, "Guide is not in collections.yaml", logging.ERROR
+        if file_path.parts[0] in ("guides", "tools", "docs") and str(file_path) not in self.collection_uris:
+            yield None, "Entry is not in collections.yaml", logging.ERROR
