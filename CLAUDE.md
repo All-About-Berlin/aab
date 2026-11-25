@@ -35,20 +35,13 @@ All tasks are run via `mise` (task runner defined in `mise.toml`). Always use th
 - `scripts/` — Utility scripts for content management
 - `output/` — Generated static HTML (do not edit directly)
 
-Ursus processes `content/` + `templates/` → `output/` (static HTML served by Caddy).
+Ursus processes `content/` + `templates/` → `output/`
 
 #### Forms and widgets
 
-Interactive forms, calculators, and letter generators are built with Vue. See `frontend/templates/js/README.md` for the layout of `js/vue/tools`, `js/vue/components`, `js/vue/mixins`, and non-Vue `js/components`.
+Interactive forms, calculators, and letter generators are built with Vue 2. See `frontend/templates/js/README.md` for the layout of `js/vue/tools`, `js/vue/components`, `js/vue/mixins`, and non-Vue `js/components`.
 
-**Tool metadata.** Every tool in `js/vue/tools/` must have a sibling `<tool-name>.metadata.json` with `label` and `description`. These populate `aria-label`, `aria-description`, the SEO-visible placeholder, and the `<noscript>` fallback rendered by the `{% tool %}` Jinja tag.
-
-```json
-{
-    "label": "German health insurance calculator",
-    "description": "Calculate the cost of German health insurance..."
-}
-```
+**Tool metadata.** Every tool in `js/vue/tools/` needs a sibling `<tool-name>.metadata.json` with `label` and `description` attributes. These populate `aria-label`, `aria-description`, the SEO-visible placeholder, and the `<noscript>` fallback rendered by the `{% tool %}` Jinja tag.
 
 **Unique IDs.** A tool can be embedded more than once on a page, so hard-coded `id`/`for` attributes collide. Mix in `uniqueIdsMixin` and wrap every id with `uid(...)`:
 
@@ -107,18 +100,6 @@ Uses SQLite in development. Runs under Gunicorn in Docker.
 
 Playwright tests using `pytest-playwright`. Tests run on three device profiles (mobile/tablet/desktop) defined in `conftest.py`. Visual regression snapshots are in `tests/snapshots/`. Default timeout is 2 seconds.
 
-### Infrastructure
-
-Docker Compose runs four services: `frontend`, `backend`, `proxy`. Caddy routes `/api/*` to Django and everything else to the static frontend.
-
 ## Commit Messages
 
-Format: `scope: Description` (imperative mood, sentence case, no period)
-
-- Use the filename or topic as the scope when the change is localized: `health-insurance-calculator: Mention spam folder`
-- Omit the scope for cross-cutting changes: `Remove noise from daily digest email`
-- Capitalize the description; keep it concise
-
-## Environment Variables
-
-Copy `.env.example` to `.env`. Required external services: Google Maps API (JavaScript, Places, TTS), Buttondown (newsletter), Open Exchange Rates, OpenAI (monitor LLM filtering), GitHub token (monitor PR creation).
+Format: `scope: Description` (imperative mood, sentence case, no period). See previous commit messages.
