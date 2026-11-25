@@ -136,7 +136,7 @@ def short_datetime(value):
     local = timezone.localtime(value)
     today = timezone.localdate()
     if local.date() == today:
-        return local.strftime("%b %-d, %H:%M")
+        return local.strftime("%b %-d, %k:%M")
     if local.year == today.year:
         return local.strftime("%b %-d")
     return local.strftime("%b %-d, %Y")
