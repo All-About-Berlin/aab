@@ -37,11 +37,12 @@ SAFE_MARKDOWN_TAGS = {
     "br",
     "code",
     "em",
-    "h1",
+    # "h1",
     "h2",
     "h3",
     "h4",
     "h5",
+    "hr",
     "img",
     "li",
     "ol",
@@ -49,6 +50,10 @@ SAFE_MARKDOWN_TAGS = {
     "pre",
     "strong",
     "ul",
+    "table",
+    "th",
+    "tr",
+    "td",
 }
 SAFE_MARKDOWN_ATTRIBUTES = {"a": {"href", "rel"}, "img": {"alt", "src"}}
 
@@ -111,6 +116,7 @@ def safe_markdown(value: str, usernames_to_highlight: frozenset[str]) -> str:
             "fenced_code",
             "nl2br",
             "sane_lists",
+            "tables",
             MentionHighlightingExtension(usernames_to_highlight=usernames_to_highlight),
         ],
     )
