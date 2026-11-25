@@ -32,17 +32,22 @@ SAFE_MARKDOWN_TAGS = {
     "br",
     "code",
     "em",
-    "h1",
+    # "h1",
     "h2",
     "h3",
     "h4",
     "h5",
+    "hr",
     "li",
     "ol",
     "p",
     "pre",
     "strong",
     "ul",
+    "table",
+    "th",
+    "tr",
+    "td",
 }
 SAFE_MARKDOWN_ATTRIBUTES = {"a": {"href", "rel"}}
 
@@ -73,7 +78,7 @@ def safe_markdown(value: str) -> str:
 
     html = markdown.markdown(
         value,
-        extensions=["fenced_code", "nl2br", "sane_lists"],
+        extensions=["fenced_code", "nl2br", "sane_lists", "tables"],
     )
     cleaned = nh3.clean(
         html,
