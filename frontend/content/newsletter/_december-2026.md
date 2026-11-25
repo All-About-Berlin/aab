@@ -6,19 +6,32 @@ date_created: 2026-11-02
 
 ## What's new in Berlin
 
+**[What changes in 2027 ➞](/guides/2027)**
+
 ### Berlin events in December
 
-- ...
+- Christmas (December 25, public holiday)
+- New Year's Day (January 1, public holiday)
 
 ![“” by ](/images/.jpg "“” by ")
 
+### Online Abmeldung
+
+Berlin now lets you [deregister your address](/guides/abmeldung) online when you [leave Germany](/guides/leaving-germany). It requires you need an *eID*, and I have not verified if it also works with residence permits.
+
 ## What's new in Germany
 
-### On my radar
-
-- ...
+**[What changes in 2027 ➞](/guides/2027)**
 
 ## What's new on All About Berlin
+
+December is the busiest month of the year for All About Berlin. I must update my income tax, health insurance and pension refund calculators, and a hundred different constants that are in use on the website.
+
+### AI update
+
+Back in May, I wrote about how [AI is killing All About Berlin](/blog/death-by-ai). Last month, it [blew up on Hacker News](https://news.ycombinator.com/item?id=50542705), then everywhere else. Your response was an overwhelming show of support and the most donations I have ever received in a month.
+
+I wrote a short update: **[Where do we go from here?](https://nicolasbouliane.com/blog/life-after-ai)**
 
 ### No more appointment finder
 
@@ -26,10 +39,14 @@ I have taken my Bürgeramt appointment finder offline. Since 2022, that bot help
 
 You can still [learn about this tool](https://nicolasbouliane.com/projects/appointment-finder) and [host it yourself](https://github.com/All-About-Berlin/burgeramt-appointments).
 
+### Forum update
+
+I have spent the last two weeks working full-time on the All About Berlin forum. It now looks and works like a proper forum.
+
 ### Other updates
 
-- I have extended and simplify my [list of changes happening in 2027](/guides/2027). It cover public transit prices, and clarifies how your social contributions will change.
-- I have tweaked the design of my [list of public holidays](/guides/public-holidays).
+- I have extended and simplified my [list of changes happening in 2027](/guides/2027). It covers public transit prices and clarifies how your social contributions will change. I plan to improve it with comparative calculators before the end of the year, but no promise.
+- I have tweaked the design of my [list of public holidays](/guides/public-holidays). It clearly displays which days fall on a weekend.
 
 ## What I learned this month
 
