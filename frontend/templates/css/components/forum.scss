@@ -67,6 +67,10 @@
             > *{
                 flex: unset!important;
             }
+
+            > .username{
+                flex: 2!important;
+            }
         }
 
         &:target{

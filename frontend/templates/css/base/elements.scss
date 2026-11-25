@@ -277,7 +277,7 @@ h1 + .article-body{
         > input[type=checkbox]:first-child{
             position:absolute;
             left: 0;
-            margin-top: calc(((var(--line-height-text) * 1em) - 1.1em) / 2);
+            margin-top: calc((1lh - 1.1em) / 2);
             width: 1.1em;
             height: 1.1em;
             font-size: inherit;

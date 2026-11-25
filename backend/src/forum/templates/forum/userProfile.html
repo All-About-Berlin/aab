@@ -17,8 +17,8 @@
 		</h1>
 		{% if request.user.is_staff and request.user != profile_user %}
 			<div class="buttons">
-				<button type="button" class="button" popovertarget="moderation-menu" popovertargetaction="toggle" aria-haspopup="menu">Moderation</button>
-				<div id="moderation-menu" popover role="menu">
+				<button type="button" class="button" popovertarget="--moderation-menu" popovertargetaction="toggle" aria-haspopup="menu">Moderation</button>
+				<div id="--moderation-menu" popover role="menu">
 					{% if profile_user.is_active %}
 						<a href="{{ url('forum_ban_user', profile_user.username) }}" role="menuitem">Ban user, keep replies</a>
 						<a href="{{ url('forum_ban_user', profile_user.username) }}?delete_posts=1" role="menuitem">Ban user, remove replies</a>

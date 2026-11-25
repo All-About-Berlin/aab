@@ -22,6 +22,19 @@
 							<i class="icon calendar" aria-hidden="true"></i>
 							<a class="u-url" href="{{ SITE_URL }}{{ url('forum_post', post.pk) }}#reply-{{ reply.pk }}"><time class="dt-published" itemprop="datePublished" datetime="{{ reply.creation_date.isoformat() }}">{{ reply.creation_date|short_datetime }}</time></a>
 						</div>
+						<button type="button" class="button link" popovertarget="--reply-menu-{{ reply.pk }}" popovertargetaction="toggle" aria-haspopup="menu">Actions</button>
+						<form id="--reply-menu-{{ reply.pk }}" popover role="menu" method="post">
+							{{ csrf_input }}
+							<a href="#reply" role="menuitem">Reply</a>
+							{% if user.is_authenticated %}
+								<button type="submit" formaction="{{ url('forum_report_reply', reply.pk) }}" role="menuitem">Report</button>
+							{% else %}
+								<a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}" role="menuitem">Report</a>
+							{% endif %}
+							{% if user.is_staff and reply.report_count %}
+								<button type="submit" formaction="{{ url('forum_dismiss_reported_reply', reply.pk) }}" role="menuitem">Dismiss report{{ reply.report_count|pluralize }}</button>
+							{% endif %}
+						</form>
 					</div>
 					<div class="article-body e-content" itemprop="text">{{ reply.body|safe_markdown(usernames_to_highlight) }}</div>
 				</li>
