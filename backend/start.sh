@@ -2,11 +2,12 @@
 set -e
 set -x
 
+python3 manage.py migrate --noinput
 if [ "${DEBUG:-0}" -eq 1 ]; then
     # Do not generate migrations in production
     python3 manage.py makemigrations
+    python3 manage.py migrate --noinput
 fi
-python3 manage.py migrate --noinput
 
 # Prepare static files for Django admin
 python3 manage.py collectstatic --noinput
