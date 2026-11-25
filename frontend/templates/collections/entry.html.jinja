@@ -1,9 +1,5 @@
 {% extends "_layout.html" %}
-{% if entry.type == 'guides' %}
-	{% set metatitle = "Guide collection: " ~ entry.title %}
-{% elif entry.type == 'tools' %}
-	{% set metatitle = "Tool collection: " ~ entry.title %}
-{% endif %}
+{% set metatitle = "Guide collection: " ~ entry.title %}
 {% set metadescription = entry.description %}
 {% set collection = entry %}
 {% set ogtype = 'website' %}
@@ -44,38 +40,25 @@
 		</header>
 		<div class="section" aria-label="Guides and tools in this collection">
 			<div class="article-body">
-			{% if collection.type == 'tools' %}
-				{% for group in collection.entries %}
-					<h2>{{ group.title }}</h2>
-					{% set group_entries = [] %}
-					{% for item in group.entries %}
-						{% set _ = group_entries.append(entries[item.uri]) %}
-					{% endfor %}
-					{% with entries=group_entries, show_description=true %}
-						{% include "_blocks/entryPreviews.html" %}
-					{% endwith %}
-				{% endfor %}
-			{% else %}
-				{% for item in collection.entries %}
-					<h2>
-						{% if item.uri|default %}
-							<a title="{{ entries[item.uri].title }}" href="{{ entries[item.uri].url }}">{{ item.title|default(entries[item.uri].short_title|default(entries[item.uri].title)) }}</a>
-						{% else %}
-							{{ item.title }}
-						{% endif %}
-					</h2>
+			{% for item in collection.entries %}
+				<h2>
 					{% if item.uri|default %}
-						<p>{{ entries[item.uri].description }}</p>
+						<a title="{{ entries[item.uri].title }}" href="{{ entries[item.uri].url }}">{{ item.title|default(entries[item.uri].short_title|default(entries[item.uri].title)) }}</a>
+					{% else %}
+						{{ item.title }}
 					{% endif %}
-					{% if item.entries|default %}
-						<ul>
-							{% for item in item.entries %}
-								{{ collectionItem(item) }}
-							{% endfor %}
-						</ul>
-					{% endif %}
-				{% endfor %}
-			{% endif %}
+				</h2>
+				{% if item.uri|default %}
+					<p>{{ entries[item.uri].description }}</p>
+				{% endif %}
+				{% if item.entries|default %}
+					<ul>
+						{% for item in item.entries %}
+							{{ collectionItem(item) }}
+						{% endfor %}
+					</ul>
+				{% endif %}
+			{% endfor %}
 			</div>
 			<hr>
 			<nav class="buttons bar previous-next">
