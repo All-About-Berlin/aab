@@ -2,7 +2,7 @@
 :is(.next, .internal-link, .external-link, .section-link):after, .previous:before{
     content: '';
     width: 1em;
-    height: calc(1em * var(--line-height-text));
+    height: 1lh;
     display: inline-block;
     mask-position: center;
     mask-repeat: no-repeat;
@@ -39,6 +39,46 @@
 .button{
     width: fit-content;
     box-sizing: border-box;
+
+    &[popovertarget]{
+        @include expansible;
+
+        &:has(+ [popover]:popover-open){
+            @include collapsible;
+        }
+
+        gap: 0!important;
+        anchor-name: #{"attr(popovertarget type(<custom-ident>))"};
+    }
+    + [popover]{
+        @include box;
+
+        background: var(--c-bg-widget-opaque);
+        position-anchor: #{"attr(id type(<custom-ident>))"};
+        inset: auto;
+        top: calc(anchor(bottom) + var(--s));
+        right: anchor(right);
+        font-size: var(--m)!important;
+        display: none!important;
+
+        :is(a, button){
+            padding: var(--xs) var(--m);
+            color: var(--c-text);
+            background: transparent;
+
+            &:hover{
+                cursor: pointer;
+                text-decoration: none;
+                background: var(--c-bg-widget);
+            }
+        }
+        hr{margin: 0;}
+
+        &:popover-open{
+            display: grid!important;
+            box-shadow: var(--shadow-s);
+        }
+    }
 }
 
 .button:not(.link){
@@ -100,41 +140,6 @@
         text-decoration: none;
         color: #000!important;
         background: var(--c-bg-page);
-    }
-
-    &[popovertarget]{
-        @include expansible;
-
-        &:has(+ [popover]:popover-open){
-            @include collapsible;
-        }
-
-        anchor-name: --user-menu-anchor;
-    }
-    + [popover]{
-        @include box;
-
-        background: var(--c-bg-page);
-        position-anchor: --user-menu-anchor;
-        inset: auto;
-        top: calc(anchor(bottom) + var(--s));
-        right: anchor(right);
-        font-size: var(--m)!important;
-
-        a{
-            padding: var(--xs) var(--m);
-            color: var(--c-text);
-            &:hover{
-                text-decoration: none;
-                background: var(--c-bg-widget);
-            }
-        }
-        hr{margin: 0;}
-
-        &:popover-open{
-            display: grid;
-            box-shadow: var(--shadow-s);
-        }
     }
 }
 

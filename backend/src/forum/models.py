@@ -21,6 +21,9 @@ class User(AbstractUser):
     def display_username(self) -> str:
         return f"@{self.username}"
 
+    def get_absolute_url(self) -> str:
+        return reverse("forum_user", args=[self.username])
+
     @transaction.atomic
     def ban(self, delete_posts: bool) -> None:
         self.is_active = False
@@ -140,3 +143,27 @@ class FollowedPost(models.Model):
 
     class Meta:
         unique_together = ("user", "post")
+
+
+class ReportedPost(models.Model):
+    reported_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="forum_reported_posts"
+    )
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="reports")
+    report_date = models.DateTimeField(auto_now_add=True)
+    dismissed_date = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = ("reported_by", "post")
+
+
+class ReportedReply(models.Model):
+    reported_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="forum_reported_replies"
+    )
+    reply = models.ForeignKey(Reply, on_delete=models.CASCADE, related_name="reports")
+    report_date = models.DateTimeField(auto_now_add=True)
+    dismissed_date = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = ("reported_by", "reply")

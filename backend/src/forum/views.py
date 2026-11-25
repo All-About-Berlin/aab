@@ -22,7 +22,7 @@ from django.views.generic import CreateView, DetailView, ListView, TemplateView,
 from django.views.generic.edit import FormMixin
 
 from forum.forms import PostForm, ReplyForm, SettingsForm
-from forum.models import Category, Post, Reply, User, FollowedPost
+from forum.models import Category, FollowedPost, Post, Reply, ReportedPost, ReportedReply, User
 
 
 RATE_LIMIT_INTERVAL = timedelta(minutes=1)
@@ -94,7 +94,7 @@ class NewPostView(LoginRequiredMixin, CreateView):
         return response
 
     def get_success_url(self):
-        return reverse("forum_post", args=[self.object.pk])
+        return self.object.get_absolute_url()
 
 
 class SettingsView(LoginRequiredMixin, UpdateView):
@@ -222,7 +222,7 @@ class BanUserView(StaffRequiredMixin, View):
             raise Http404
         delete_posts = request.GET.get("delete_posts") == "1"
         user.ban(delete_posts=delete_posts)
-        return redirect("forum_user", username=username)
+        return redirect(user)
 
 
 class UnbanUserView(StaffRequiredMixin, View):
@@ -231,7 +231,7 @@ class UnbanUserView(StaffRequiredMixin, View):
         if user is None:
             raise Http404
         user.unban()
-        return redirect("forum_user", username=username)
+        return redirect(user)
 
 
 class LockPostView(StaffRequiredMixin, View):
@@ -241,7 +241,43 @@ class LockPostView(StaffRequiredMixin, View):
             raise Http404
         post.locked_date = None if post.locked else timezone.now()
         post.save()
-        return redirect("forum_post", pk=post.pk)
+        return redirect(post)
+
+
+class ReportPostView(LoginRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        post = Post.objects.filter(pk=pk, removal_date__isnull=True).first()
+        if post is None:
+            raise Http404
+        ReportedPost.objects.get_or_create(reported_by=request.user, post=post)
+        return redirect(post)
+
+
+class ReportReplyView(LoginRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        reply = Reply.objects.filter(pk=pk, removal_date__isnull=True).first()
+        if reply is None:
+            raise Http404
+        ReportedReply.objects.get_or_create(reported_by=request.user, reply=reply)
+        return redirect(reply)
+
+
+class DismissReportedPostView(StaffRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        post = Post.objects.filter(pk=pk).first()
+        if post is None:
+            raise Http404
+        ReportedPost.objects.filter(post=post, dismissed_date__isnull=True).update(dismissed_date=timezone.now())
+        return redirect(post)
+
+
+class DismissReportedReplyView(StaffRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        reply = Reply.objects.filter(pk=pk).first()
+        if reply is None:
+            raise Http404
+        ReportedReply.objects.filter(reply=reply, dismissed_date__isnull=True).update(dismissed_date=timezone.now())
+        return redirect(reply)
 
 
 class PostView(VersionedCacheMixin, FormMixin, DetailView):
@@ -319,7 +355,7 @@ class FollowToggleView(LoginRequiredMixin, View):
                 request,
                 "You are following this post. You will get a notification when someone replies.",
             )
-        return redirect("forum_post", pk=post.pk)
+        return redirect(post)
 
 
 class SignupWelcomeView(LoginRequiredMixin, TemplateView):

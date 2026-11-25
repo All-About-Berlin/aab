@@ -168,6 +168,10 @@ main{
             }
         }
 
+        .button.link{
+            color: inherit;
+        }
+
         @include only-phone{
             > :not(#reviewers){
                 flex: 1 0 100%;
