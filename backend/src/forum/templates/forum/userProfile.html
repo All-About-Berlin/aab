@@ -46,9 +46,11 @@
 			{{ post_count }} post{{ post_count|pluralize }}, {{ reply_count }} repl{{ reply_count|pluralize('y,ies') }}
 		</div>
 	</div>
-	<p class="notice error">
-		This user is banned.
-	</p>
+	{% if not profile_user.is_active %}
+		<p class="notice error">
+			This user is banned.
+		</p>
+	{% endif %}
 </article>
 
 <section class="section posts" aria-label="Posts">
