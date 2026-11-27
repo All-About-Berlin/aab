@@ -406,15 +406,6 @@
   borough: Friedrichshain-Kreuzberg
   suburb: Friedrichshain
   quarter: Boxhagener Kiez
-- name: Amber
-  website: https://www.amber-saloncoiffure.com/
-  address: 32 Rue Greneta, 75002 Paris, France
-  latitude: 48.865327
-  longitude: 2.349591
-  google_place_id: ChIJebN16Rlu5kcRFwINZ8mm2uk
-  last_verified: 2026-10-27
-  suburb: Paris 2e Arrondissement
-  city: Paris
 - name: St Leonard
   description: All barbers speak English. One speaks Polish.
   website: http://stleonard.de/
