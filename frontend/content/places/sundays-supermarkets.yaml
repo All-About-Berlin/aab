@@ -148,3 +148,14 @@
   borough: Charlottenburg-Wilmersdorf
   suburb: Charlottenburg
   quarter: null
+- name: REWE
+  description: Inside the airport.
+  address: Berlin Brandenburg Airport
+  latitude: 52.364301
+  longitude: 13.510303
+  google_place_id: ChIJhRImnkxHqEcR--B7DSzjW5Y
+  last_verified: 2026-11-27
+  borough: null
+  suburb: null
+  quarter: null
+  city: Schönefeld
