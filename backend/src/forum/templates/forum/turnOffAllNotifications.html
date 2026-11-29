@@ -17,7 +17,7 @@
 	</div>
 
 	{% if token_user.email_notifications %}
-		<p>You get a daily email when people mention you or reply to posts that you follow.</p>
+		<p>You get at most one email per day when people mention you or reply to posts that you follow.</p>
 		<form method="post" action="{{ url('forum_turn_off_notifications') }}">
 			{{ csrf_input }}
 			<input type="hidden" name="user" value="{{ token_user.username }}">
