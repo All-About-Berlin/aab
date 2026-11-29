@@ -53,4 +53,14 @@ urlpatterns = [
         views.DismissReportedReplyView.as_view(),
         name="forum_dismiss_reported_reply",
     ),
+    path(
+        "forum/replies/<int:pk>/delete",
+        views.DeleteReplyView.as_view(ban_author=False),
+        name="forum_delete_reply",
+    ),
+    path(
+        "forum/replies/<int:pk>/delete-and-ban",
+        views.DeleteReplyView.as_view(ban_author=True),
+        name="forum_delete_reply_and_ban_user",
+    ),
 ]
