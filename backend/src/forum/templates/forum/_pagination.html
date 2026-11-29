@@ -11,11 +11,18 @@
 		{% else %}
 			<button aria-label="Previous page" class="button previous" disabled></button>
 		{% endif %}
-		<select aria-label="Page" onchange="location.href = this.value">
+		<select aria-label="Navigate to page" onchange="location.href = this.value">
 			{% for n in page_obj.paginator.page_range %}
 				<option value="{% if n == 1 %}{{ base_url }}{% else %}{{ base_url }}/page-{{ n }}{% endif %}{% if qs %}?{{ qs }}{% endif %}"{% if n == page_obj.number %} selected{% endif %}>{{ n }}</option>
 			{% endfor %}
 		</select>
+		<noscript>
+			<ol aria-label="List of pages">
+				{% for n in page_obj.paginator.page_range %}
+					<li>{% if n == page_obj.number %}<span aria-current="page">{{ n }}</span>{% else %}<a href="{% if n == 1 %}{{ base_url }}{% else %}{{ base_url }}/page-{{ n }}{% endif %}{% if qs %}?{{ qs }}{% endif %}">{{ n }}</a>{% endif %}</li>
+				{% endfor %}
+			</ol>
+		</noscript>
 		{% if page_obj.has_next() %}
 			<a rel="next" aria-label="Next page" class="button next" href="{{ base_url }}/page-{{ page_obj.next_page_number() }}{% if qs %}?{{ qs }}{% endif %}"></a>
 		{% else %}
