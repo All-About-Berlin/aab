@@ -84,6 +84,9 @@ LOGIN_REDIRECT_URL = "/forum"
 LOGOUT_REDIRECT_URL = "/forum"
 ACCOUNT_SIGNUP_REDIRECT_URL = "/forum/signup/welcome"
 ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = "/forum/signup/welcome"
+ACCOUNT_RATE_LIMITS = {
+    "signup": "1/h/ip,5/d/ip",
+}
 
 AUTH_USER_MODEL = "forum.User"
 
