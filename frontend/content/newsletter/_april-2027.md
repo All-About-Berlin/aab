@@ -14,6 +14,10 @@ date_created: 2026-11-25
 
 ## What's new in Germany
 
+- BAföG reform:
+    - Sperrkonto gets more expensive
+    - Student public health insurance gets more expensive
+
 ### On my radar
 
 - ...
