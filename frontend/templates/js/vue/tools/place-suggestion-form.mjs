@@ -172,6 +172,10 @@ export default {
 						required
 					/>
 					<span class="input-instructions" v-if="selectedPlace">{{ selectedPlace.formatted_address }}</span>
+					<details class="input-instructions" v-if="!selectedPlace">
+						<summary>The business must be on Google Maps</summary>
+						I use the Google Maps API to know when the business moves or closes. This helps the information stay accurate. Businesses without a public, fixed address can't be listed.
+					</details>
 				</div>
 				<template v-if="selectedPlace || embedded">
 					<hr>
