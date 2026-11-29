@@ -11,7 +11,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, Paginator
-from django.db.models import Count, F, Max, Prefetch
+from django.db.models import Count, F, Max, Prefetch, Q
 from django.db.models.functions import Coalesce
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
@@ -156,11 +156,12 @@ class IndexView(VersionedCacheMixin, ListView):
         )
 
     def get_queryset(self):
+        visible_replies = Q(replies__removal_date__isnull=True)
         return (
             self.get_base_queryset()
             .annotate(
-                last_activity_date=Coalesce(Max("replies__creation_date"), F("creation_date")),
-                reply_count=Count("replies"),
+                last_activity_date=Coalesce(Max("replies__creation_date", filter=visible_replies), F("creation_date")),
+                reply_count=Count("replies", filter=visible_replies),
             )
             .order_by("-last_activity_date")
         )
