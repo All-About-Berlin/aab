@@ -58,10 +58,10 @@ class SafeMarkdownTests(SimpleTestCase):
             "<pre><code>line one\nline two\n</code></pre>",
         )
 
-    def test_image(self):
+    def test_image_stripped(self):
         self.assertEqual(
             safe_markdown("![caption](/images/foo.png)", frozenset()),
-            '<p><img alt="caption" src="/images/foo.png"></p>',
+            "<p></p>",
         )
 
     def test_external_link_gets_rel(self):
@@ -121,7 +121,7 @@ class MentionHighlightingTests(SimpleTestCase):
                 "hey @alice and @bob",
                 '<p>hey <a href="/forum/users/alice">@alice</a> and <a href="/forum/users/bob">@bob</a></p>',
             ),
-            ("![caption @alice](/img.png)", '<p><img alt="caption @alice" src="/img.png"></p>'),
+            ("![caption @alice](/img.png)", "<p></p>"),
             ("`@alice`", "<p><code>@alice</code></p>"),
             ("```\n@alice\n```", "<pre><code>@alice\n</code></pre>"),
             ("contact me at bob@example.com", "<p>contact me at bob@example.com</p>"),

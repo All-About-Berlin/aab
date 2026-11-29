@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('forum', '0008_reportedpost_reportedreply'),
+        ("forum", "0008_reportedpost_reportedreply"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='post',
-            name='creation_date',
+            model_name="post",
+            name="creation_date",
             field=models.DateTimeField(auto_now_add=True, db_index=True),
         ),
     ]
