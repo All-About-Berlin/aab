@@ -142,7 +142,7 @@ class IndexView(VersionedCacheMixin, ListView):
     paginate_by = settings.RESULTS_PER_PAGE
 
     def get_base_queryset(self):
-        queryset = Post.objects.filter(removal_date__isnull=True)
+        queryset = Post.objects.visible()
         category = self.request.GET.get("category")
         if category:
             if category not in Category.values:
@@ -229,7 +229,7 @@ class UnbanUserView(StaffRequiredMixin, View):
 
 class LockPostView(StaffRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        post = Post.objects.filter(pk=pk, removal_date__isnull=True).first()
+        post = Post.objects.visible().filter(pk=pk).first()
         if post is None:
             raise Http404
         post.locked_date = None if post.locked else timezone.now()
@@ -239,7 +239,7 @@ class LockPostView(StaffRequiredMixin, View):
 
 class ReportPostView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        post = Post.objects.filter(pk=pk, removal_date__isnull=True).first()
+        post = Post.objects.visible().filter(pk=pk).first()
         if post is None:
             raise Http404
         ReportedPost.objects.get_or_create(reported_by=request.user, post=post)
@@ -248,7 +248,7 @@ class ReportPostView(LoginRequiredMixin, View):
 
 class ReportReplyView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        reply = Reply.objects.filter(pk=pk, removal_date__isnull=True).first()
+        reply = Reply.objects.visible().filter(pk=pk).first()
         if reply is None:
             raise Http404
         ReportedReply.objects.get_or_create(reported_by=request.user, reply=reply)
@@ -271,7 +271,7 @@ class DeleteReplyView(StaffRequiredMixin, View):
     ban_author = False
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        reply = Reply.objects.filter(pk=pk, removal_date__isnull=True).select_related("author").first()
+        reply = Reply.objects.visible().filter(pk=pk).select_related("author").first()
         if reply is None:
             raise Http404
         if self.ban_author:
@@ -303,7 +303,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
 
     def get_queryset(self):
         return (
-            Post.objects.filter(removal_date__isnull=True)
+            Post.objects.visible()
             .select_related("author")
             .prefetch_related(Prefetch("reports", queryset=ReportedPost.objects.filter(dismissed_date__isnull=True)))
         )
@@ -363,7 +363,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
 
 class FollowToggleView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        post = Post.objects.filter(pk=pk, removal_date__isnull=True).first()
+        post = Post.objects.visible().filter(pk=pk).first()
         if post is None:
             raise Http404
         follow = FollowedPost.objects.filter(user=request.user, post=post).first()
