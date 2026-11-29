@@ -42,7 +42,6 @@ SAFE_MARKDOWN_TAGS = {
     "h3",
     "h4",
     "h5",
-    "img",
     "li",
     "ol",
     "p",
@@ -50,7 +49,7 @@ SAFE_MARKDOWN_TAGS = {
     "strong",
     "ul",
 }
-SAFE_MARKDOWN_ATTRIBUTES = {"a": {"href", "rel"}, "img": {"alt", "src"}}
+SAFE_MARKDOWN_ATTRIBUTES = {"a": {"href", "rel"}}
 
 
 class MentionProcessor(InlineProcessor):
