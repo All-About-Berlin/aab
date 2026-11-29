@@ -1,8 +1,8 @@
-django_countries~=9.0
+django_countries~=9.1
 djangorestframework~=3.18
 django~=6.1
 email-validator~=2.3
 gunicorn~=26.2
-python-dateutil~=2.9
+python-dateutil~=3.0
 requests~=2.34
-websockets~=17.1
+websockets~=17.3
