@@ -36,19 +36,17 @@ December is the busiest month of the year for All About Berlin. I must update my
 
 ### AI update
 
-Back in May, I wrote about how [AI is killing All About Berlin](/blog/death-by-ai). Last month, it [blew up on Hacker News](https://news.ycombinator.com/item?id=50542705), then everywhere else. Your response was an overwhelming show of support and the most donations I have ever received in a month.
+Back in May, I wrote about how [AI is killing All About Berlin](/blog/death-by-ai). Last month, it [blew up on Hacker News](https://news.ycombinator.com/item?id=50542705), then everywhere else. Thank you for your overwhelming show of support, and for [donating](https://allaboutberlin.com/donate) more generously than ever before.
 
-I wrote a short update: **[Where do we go from here?](https://nicolasbouliane.com/blog/life-after-ai)**
+I wrote a short update to this post: **[Where do we go from here?](https://nicolasbouliane.com/blog/life-after-ai)**
 
 ### No more appointment finder
 
-I have taken my Bürgeramt appointment finder offline. Since 2022, that bot helped thousands of Berliners secure an *[[Anmeldung]]* appointment. These days, it's easy to get an appointment, so that tool is no longer needed.
-
-You can still [learn about this tool](https://nicolasbouliane.com/projects/appointment-finder) and [host it yourself](https://github.com/All-About-Berlin/burgeramt-appointments).
+I have taken my [Bürgeramt appointment finder](https://nicolasbouliane.com/projects/appointment-finder) offline. Since 2022, it helped thousands of Berliners secure an *[[Anmeldung]]* appointment. These days, it's easy to get an appointment, so a bot is no longer needed.
 
 ### Forum update
 
-I have spent the last two weeks working full-time on the All About Berlin forum. It now looks and works like a proper forum.
+I have spent the last two weeks working full-time on the All About Berlin forum. It now looks and works like a proper forum. I am aiming for a January public beta to find bugs and gather feedback.
 
 ### Other updates
 
