@@ -43,6 +43,12 @@
 			<time class="dt-published" itemprop="datePublished" datetime="{{ post.creation_date.isoformat() }}">{{ post.creation_date|short_datetime }}</time>
 		</div>
 	</div>
+	{% if post.is_reported_by(user) %}
+		<form class="notice warning" method="post" action="{{ url('forum_dismiss_reported_post', post.pk) }}">
+			{{ csrf_input }}
+			You have reported this post. <button type="submit" class="button link">Undo</button>
+		</form>
+	{% endif %}
 	<div class="article-body e-content" itemprop="articleBody">{{ post.body|safe_markdown(usernames_to_highlight) }}</div>
 	{% if user.is_authenticated %}
 		<hr>
@@ -62,7 +68,7 @@
 				{% if user.is_staff %}
 					<button type="button" class="button" popovertarget="--moderation-menu" popovertargetaction="toggle" aria-haspopup="menu">Moderation</button>
 					<div id="--moderation-menu" popover role="menu">
-						<a href="{{ url('forum_lock_post', post.pk) }}" role="menuitem">{{ 'Unlock post' if post.locked else 'Lock post' }}</a>
+						<button type="submit" formaction="{{ url('forum_lock_post', post.pk) }}" role="menuitem">{{ 'Unlock post' if post.locked else 'Lock post' }}</button>
 					</div>
 				{% endif %}
 			</form>
