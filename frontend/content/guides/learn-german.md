@@ -96,8 +96,8 @@ Private language schools have smaller group sizes: 7 to 15 people. They sometime
 
 Most private schools also offer online classes.
 
-- **[Deutsche Akademie für Sprachen](https://www.das-akademie.de/en/)**  
-    Regular and intensive classes in Prenzlauer Berg. Private lessons are available.
+- **[Deutsche Akademie für Sprachen](https://dasakademie.com/learn-german/)**  
+    Live online classes in small groups from A1 to C1. Private lessons are available.
 - **[DeutSCHule](https://www.die-deutschule.de/en/german-course-berlin/)**  
     Intensive classes in Neukölln.
 - **[GLS Language School](https://www.gls-german-courses.de/index.html)**  
