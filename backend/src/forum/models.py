@@ -1,7 +1,7 @@
 import re
 
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractBaseUser, AbstractUser, AnonymousUser
 from django.core.validators import MaxLengthValidator, MinLengthValidator
 from django.db import models, transaction
 from django.urls import reverse
@@ -99,6 +99,15 @@ class Post(models.Model):
     def post(self) -> "Post":
         return self
 
+    @property
+    def report_count(self) -> int:
+        return len(self.reports.all())
+
+    def is_reported_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        if not user.is_authenticated:
+            return False
+        return any(report.reported_by_id == user.pk for report in self.reports.all())
+
     def get_absolute_url(self) -> str:
         return reverse("forum_post", args=[self.pk])
 
@@ -124,6 +133,15 @@ class Reply(models.Model):
     @property
     def user_mentions(self) -> set[str]:
         return set(re.findall(MENTION_REGEX, self.body))
+
+    @property
+    def report_count(self) -> int:
+        return len(self.reports.all())
+
+    def is_reported_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        if not user.is_authenticated:
+            return False
+        return any(report.reported_by_id == user.pk for report in self.reports.all())
 
     def get_absolute_url(self) -> str:
         return f"{reverse('forum_post', args=[self.post.pk])}#reply-{self.pk}"

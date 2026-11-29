@@ -26,17 +26,32 @@
 						<form id="--reply-menu-{{ reply.pk }}" popover role="menu" method="post">
 							{{ csrf_input }}
 							<a href="#reply" role="menuitem">Reply</a>
-							{% if user.is_authenticated %}
-								<button type="submit" formaction="{{ url('forum_report_reply', reply.pk) }}" role="menuitem">Report</button>
-							{% else %}
+							{% if not user.is_authenticated %}
 								<a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}" role="menuitem">Report</a>
+							{% elif reply.is_reported_by(user) and not user.is_staff %}
+								<button type="submit" formaction="{{ url('forum_dismiss_reported_reply', reply.pk) }}" role="menuitem">Cancel report</button>
+							{% elif not reply.is_reported_by(user) %}
+								<button type="submit" formaction="{{ url('forum_report_reply', reply.pk) }}" role="menuitem">Report</button>
 							{% endif %}
-							{% if user.is_staff and reply.report_count %}
-								<button type="submit" formaction="{{ url('forum_dismiss_reported_reply', reply.pk) }}" role="menuitem">Dismiss report{{ reply.report_count|pluralize }}</button>
+							{% if user.is_staff %}
+								<hr role="separator">
+								{% if reply.report_count %}
+									<button type="submit" formaction="{{ url('forum_dismiss_reported_reply', reply.pk) }}" role="menuitem">Dismiss {{ reply.report_count }} report{{ reply.report_count|pluralize }}</button>
+								{% endif %}
+								<button type="submit" formaction="{{ url('forum_delete_reply', reply.pk) }}" role="menuitem">Delete</button>
+								<button type="submit" formaction="{{ url('forum_delete_reply_and_ban_user', reply.pk) }}" role="menuitem">Delete and ban user</button>
 							{% endif %}
 						</form>
 					</div>
-					<div class="article-body e-content" itemprop="text">{{ reply.body|safe_markdown(usernames_to_highlight) }}</div>
+					<div class="article-body e-content" itemprop="text">
+						{% if reply.is_reported_by(user) %}
+							<form class="notice warning" method="post" action="{{ url('forum_dismiss_reported_reply', reply.pk) }}">
+								{{ csrf_input }}
+								You have reported this reply. <button type="submit" class="button link">Undo</button>
+							</form>
+						{% endif %}
+						{{ reply.body|safe_markdown(usernames_to_highlight) }}
+					</div>
 				</li>
 			{% endif %}
 		{% endfor %}

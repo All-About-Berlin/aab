@@ -11,7 +11,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, Paginator
-from django.db.models import Count, F, Max
+from django.db.models import Count, F, Max, Prefetch
 from django.db.models.functions import Coalesce
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
@@ -22,7 +22,7 @@ from django.views.generic import CreateView, DetailView, ListView, TemplateView,
 from django.views.generic.edit import FormMixin
 
 from forum.forms import PostForm, ReplyForm, SettingsForm
-from forum.models import Category, FollowedPost, Post, Reply, ReportedPost, ReportedReply, User
+from forum.models import Category, FollowedPost, Post, RemovalReason, Reply, ReportedPost, ReportedReply, User
 
 
 RATE_LIMIT_INTERVAL = timedelta(minutes=1)
@@ -216,7 +216,7 @@ class StaffRequiredMixin(LoginRequiredMixin):
 
 
 class BanUserView(StaffRequiredMixin, View):
-    def get(self, request: HttpRequest, username: str) -> HttpResponse:
+    def post(self, request: HttpRequest, username: str) -> HttpResponse:
         user = get_user_model().objects.filter(username=username).first()
         if user is None:
             raise Http404
@@ -226,7 +226,7 @@ class BanUserView(StaffRequiredMixin, View):
 
 
 class UnbanUserView(StaffRequiredMixin, View):
-    def get(self, request: HttpRequest, username: str) -> HttpResponse:
+    def post(self, request: HttpRequest, username: str) -> HttpResponse:
         user = get_user_model().objects.filter(username=username).first()
         if user is None:
             raise Http404
@@ -235,7 +235,7 @@ class UnbanUserView(StaffRequiredMixin, View):
 
 
 class LockPostView(StaffRequiredMixin, View):
-    def get(self, request: HttpRequest, pk: int) -> HttpResponse:
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         post = Post.objects.filter(pk=pk, removal_date__isnull=True).first()
         if post is None:
             raise Http404
@@ -262,21 +262,43 @@ class ReportReplyView(LoginRequiredMixin, View):
         return redirect(reply)
 
 
-class DismissReportedPostView(StaffRequiredMixin, View):
+class DismissReportedPostView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         post = Post.objects.filter(pk=pk).first()
         if post is None:
             raise Http404
-        ReportedPost.objects.filter(post=post, dismissed_date__isnull=True).update(dismissed_date=timezone.now())
+        if request.user.is_staff:
+            ReportedPost.objects.filter(post=post, dismissed_date__isnull=True).update(dismissed_date=timezone.now())
+        else:
+            ReportedPost.objects.filter(post=post, reported_by=request.user).delete()
         return redirect(post)
 
 
-class DismissReportedReplyView(StaffRequiredMixin, View):
+class DeleteReplyView(StaffRequiredMixin, View):
+    ban_author = False
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        reply = Reply.objects.filter(pk=pk, removal_date__isnull=True).select_related("author").first()
+        if reply is None:
+            raise Http404
+        if self.ban_author:
+            reply.author.ban(delete_posts=True)
+        else:
+            reply.removal_date = timezone.now()
+            reply.removal_reason = RemovalReason.DELETED_BY_MODERATOR
+            reply.save()
+        return redirect(reply)
+
+
+class DismissReportedReplyView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         reply = Reply.objects.filter(pk=pk).first()
         if reply is None:
             raise Http404
-        ReportedReply.objects.filter(reply=reply, dismissed_date__isnull=True).update(dismissed_date=timezone.now())
+        if request.user.is_staff:
+            ReportedReply.objects.filter(reply=reply, dismissed_date__isnull=True).update(dismissed_date=timezone.now())
+        else:
+            ReportedReply.objects.filter(reply=reply, reported_by=request.user).delete()
         return redirect(reply)
 
 
@@ -287,14 +309,22 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
     context_object_name = "post"
 
     def get_queryset(self):
-        return Post.objects.filter(removal_date__isnull=True).select_related("author")
+        return (
+            Post.objects.filter(removal_date__isnull=True)
+            .select_related("author")
+            .prefetch_related(Prefetch("reports", queryset=ReportedPost.objects.filter(dismissed_date__isnull=True)))
+        )
 
     def get_content_modification_date(self, request: HttpRequest) -> datetime | None:
         return self.get_queryset().filter(pk=self.kwargs["pk"]).values_list("modification_date", flat=True).first()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        replies = self.object.replies.select_related("author").order_by("creation_date")
+        replies = (
+            self.object.replies.select_related("author")
+            .prefetch_related(Prefetch("reports", queryset=ReportedReply.objects.filter(dismissed_date__isnull=True)))
+            .order_by("creation_date")
+        )
         paginator = Paginator(replies, settings.RESULTS_PER_PAGE)
         try:
             context["page_obj"] = paginator.page(self.kwargs.get("page", 1))
