@@ -75,7 +75,7 @@ class Post(models.Model):
     title = models.CharField(max_length=100, validators=[MinLengthValidator(10)])
     body = models.TextField(validators=[MinLengthValidator(10), MaxLengthValidator(30000)])
     category = models.CharField(max_length=32, choices=Category, default=Category.OTHER)
-    creation_date = models.DateTimeField(auto_now_add=True)
+    creation_date = models.DateTimeField(auto_now_add=True, db_index=True)
     modification_date = models.DateTimeField(auto_now=True, db_index=True)
     removal_date = models.DateTimeField(null=True, blank=True)
     removal_reason = models.CharField(max_length=32, choices=RemovalReason, blank=True)
