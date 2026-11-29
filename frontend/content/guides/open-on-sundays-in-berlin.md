@@ -23,6 +23,7 @@ These businesses can open on Sundays:[^3]
 - Tourist attractions and souvenir shops
 - Flea markets and art markets
 - Museums
+- Gardening stores[^6]
 
 ### Supermarkets
 
@@ -80,3 +81,4 @@ These shops usually open on Sunday shopping days:
 [^3]: [BerlLadÖffG](https://gesetze.berlin.de/bsbe/document/jlr-L%C3%96GBErahmen), [berlin.de](https://www.berlin.de/sen/wirtschaft/branchen/handel/ladenoeffnungszeiten/ladenoeffnungszeiten-in-berlin-152543.php)
 [^4]: [rbb24.de](https://web.archive.org/web/20221227060712/https://www.rbb24.de/wirtschaft/beitrag/2022/08/berliner-spaetis-spaetverkaufsstellen-oeffnungszeiten-sonntag-ruhetag-gesetz-verkauf.html) (2022), [rbb24.de](https://www.rbb24.de/panorama/beitrag/2026/05/berlin-spaeti-spaetverkauf-volksbegehren.html) (2026)
 [^5]: [S-Bahn Berlin](https://sbahn.berlin/fileadmin/user_upload/Linien/Regelfahrplaene/Fahrplantabellen_aller_S-Bahn-Linien.pdf) (March 2026)
+[^6]: [§ 4 BerlLadÖffG](https://www.landesrecht.online/BE/BerlLad%C3%96ffG/4) (November 2026)
