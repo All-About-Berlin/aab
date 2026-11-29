@@ -20,6 +20,12 @@ date_created: 2026-11-02
 
 Berlin now lets you [deregister your address](/guides/abmeldung) online when you [leave Germany](/guides/leaving-germany). It requires you need an *[[eID]]*, and I have not verified if it also works with residence permits.
 
+### 48 Stunden Neukölln
+
+Every July, Neukölln turns hundreds of spaces into free art galleries for the 48 hours of Neukölln. Submissions are now open. The theme for 2027 is "soft rituals". Artists have until January 10 to submit their application. I will apply with friends. I will share more if we make the cut.
+
+**[48 hours of Neukölln ➞](https://48-stunden-neukoelln.de/en/festival)**
+
 ## What's new in Germany
 
 **[What changes in 2027 ➞](/guides/2027)**
