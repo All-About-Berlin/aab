@@ -30,7 +30,9 @@ Here is the briefest overview:
 - Higher minimum salary to get [private health insurance](/glossary/private%20Krankenversicherung): previously €77,400, now €84,150 per year
 - Higher tobacco tax: cigarettes will be more expensive
 
-My [tax calculator](/tools/tax-calculator) and my [health insurance calculator](/tools/health-insurance-calculator) will show the 2027 prices on January 1. If you are trying to save money on health insurance, [read my guide](/guides/german-health-insurance) and [ask an expert](https://agoodstart.de) first. There are *so many ways* this can go wrong.
+Public health insurers decide their new *[[Zusatzbeitrag]]* in December. With that information, we can calculate health insurance costs for 2027.
+
+My [tax calculator](/tools/tax-calculator) and my [health insurance calculator](/tools/health-insurance-calculator) will show the 2027 prices on January 1. If you want to save money on health insurance, [read my guide](/guides/german-health-insurance). [Ask an expert](https://agoodstart.de) before switching. There are *so many ways* to do it wrong.
 
 ## What's new in Berlin
 
@@ -63,7 +65,7 @@ This year, I'm working on allowing historical data. This will allow my calculato
 
 ### AI update
 
-Back in May, I wrote about how [AI is killing All About Berlin](/blog/death-by-ai). Last month, it [blew up on Hacker News](https://news.ycombinator.com/item?id=50542705), then everywhere else. Thank you for your overwhelming show of support, and for [donating](https://allaboutberlin.com/donate) more generously than ever before.
+Back in May, I wrote about how [AI is killing All About Berlin](https://nicolasbouliane.com/blog/death-by-ai). Last month, it [blew up on Hacker News](https://news.ycombinator.com/item?id=50542705), then everywhere else. Thank you for your overwhelming show of support, and for [donating](https://allaboutberlin.com/donate) more generously than ever before.
 
 I wrote a short update to this post: **[Where do we go from here?](https://nicolasbouliane.com/blog/life-after-ai)**
 
