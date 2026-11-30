@@ -6,10 +6,12 @@ Prepare a newsletter markdown file and upload it to Buttondown as a draft.
 import argparse
 import os
 import re
+import subprocess
 import sys
 import urllib.parse
 from datetime import datetime, time
 from pathlib import Path
+from time import sleep
 from zoneinfo import ZoneInfo
 
 import requests
@@ -17,10 +19,7 @@ import yaml
 
 
 SITE_URL = "https://allaboutberlin.com"
-IMAGE_SIZE = "content1x"
-NEWSLETTER_DIR = Path(__file__).parent.parent / "content" / "newsletter"
 BUTTONDOWN_EMAILS_URL = "https://api.buttondown.com/v1/emails"
-BUTTONDOWN_ADMIN_URL = "https://buttondown.com/emails"
 PUBLISH_TIME = time(8, 45, tzinfo=ZoneInfo("Europe/Berlin"))
 
 
@@ -44,7 +43,7 @@ def rewrite_images(text: str) -> str:
 
     def replace(match: re.Match) -> str:
         prefix, folder, path, title, suffix = match.groups()
-        return f"{prefix}{SITE_URL}/{folder}/{IMAGE_SIZE}/{path}{title or ''}{suffix}"
+        return f"{prefix}{SITE_URL}/{folder}/content1x/{path}{title or ''}{suffix}"
 
     return pattern.sub(replace, text)
 
@@ -79,14 +78,18 @@ def remove_footnotes(text: str) -> str:
 
 
 def prepare_newsletter(slug: str) -> tuple[dict, str]:
-    source = NEWSLETTER_DIR / f"{slug}.md"
+    source = Path(__file__).parent.parent / "content" / "newsletter" / f"{slug}.md"
     if not source.exists():
         sys.exit(f"Newsletter not found: {source}")
 
     metadata, body = split_frontmatter(source.read_text())
+    print("Replacing image URLs...")
     body = rewrite_images(body)
+    print("Replacing wikilinks...")
     body = rewrite_wikilinks(body)
+    print("Replacing relative links...")
     body = rewrite_relative_links(body)
+    print("Removing footnotes...")
     body = remove_footnotes(body)
     return metadata, body.lstrip("\n")
 
@@ -129,10 +132,30 @@ if __name__ == "__main__":
     parser.add_argument("slug", help="Newsletter slug, e.g. august-2026")
     args = parser.parse_args()
 
+    content_dir = Path(__file__).parent.parent / "content" / "newsletter"
+    draft = content_dir / f"_{args.slug}.md"
+    final = content_dir / f"{args.slug}.md"
+
+    if draft.exists():
+        print(f"Renaming {draft.name} to {final.name}...")
+        subprocess.run(["git", "mv", str(draft), str(final)], check=True)
+        print("Committing rename...")
+        subprocess.run(["git", "commit", "-m", f"{args.slug}: Rename for publication"], check=True)
+
     url = f"{SITE_URL}/newsletter/{args.slug}"
-    response = requests.head(url, allow_redirects=True)
-    if not response.ok:
-        sys.exit(f"Newsletter is not yet online at {url}")
+    if not requests.head(url, allow_redirects=True).ok:
+        answer = input(f"Newsletter is not yet online at {url}. Deploy now? (y/n) ")
+        if answer.strip().lower() != "y":
+            sys.exit("Aborted.")
+
+        print("Pushing to git...")
+        subprocess.run(["git", "push"], check=True)
+
+        print(f"Waiting for {url} to go live...")
+        while not requests.head(url, allow_redirects=True).ok:
+            sleep(10)
+            print("Still waiting...")
+        print(f"Newsletter is live at {url}")
 
     metadata, body = prepare_newsletter(args.slug)
     date_created = metadata.get("date_created")
@@ -140,6 +163,7 @@ if __name__ == "__main__":
         sys.exit("Newsletter is missing date_created in its frontmatter")
 
     publish_date = datetime.combine(date_created, PUBLISH_TIME)
+    print("Publishing to Buttondown...")
     email = publish_to_buttondown(
         slug=args.slug,
         subject=metadata.get("title", args.slug),
@@ -148,4 +172,4 @@ if __name__ == "__main__":
         publish_date=publish_date,
         canonical_url=f"{SITE_URL}/newsletter/{args.slug}",
     )
-    print(f"Scheduled for {publish_date.isoformat()}: {BUTTONDOWN_ADMIN_URL}/{email['id']}")
+    print(f"Scheduled for {publish_date.isoformat()}: https://buttondown.com/emails/{email['id']}")
