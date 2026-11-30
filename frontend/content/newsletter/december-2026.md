@@ -1,7 +1,7 @@
 ---
 title: What's new in December 2026
 description: Christmas markets, Sunday shopping, online Abmeldung, AI update, and what's coming in 2027.
-date_created: 2026-11-02
+date_created: 2026-11-30
 ---
 
 Good grief, is the year already over? What a ride it was! I am hard at work preparing All About Berlin for 2027. There are so many little things to update, and so little time!
