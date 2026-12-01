@@ -211,6 +211,10 @@
         &.previous-next{
             justify-content: space-between;
             font-weight: 600;
+            > *{
+                max-width: none;
+                text-align: center;
+            }
         }
 
         > *{
