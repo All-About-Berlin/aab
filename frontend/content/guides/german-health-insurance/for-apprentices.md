@@ -28,7 +28,7 @@ Use my [health insurance calculator](/tools/health-insurance-calculator) to see 
 
 ## How to get insured
 
-You must choose a [public health insurer](/glossary/Krankenkasse). There are dozens of options, but their price and coverage are almost the same. [Barmer](/out/barmer) and [Techniker Krankenkasse](/out/feather-tk) are English-speaking options. [Ask my insurance expert](/guides/german-health-insurance#need-help) to help you choose.
+You must choose a [public health insurer](/glossary/Krankenkasse). There are dozens of options, but their price and coverage are almost the same. [Barmer](/out/barmer) and [Techniker Krankenkasse](/out/tk) are English-speaking options. [Ask my insurance expert](/guides/german-health-insurance#need-help) to help you choose.
 
 **[How to get insured ➞](/guides/german-health-insurance#how-to-get-insured)**
 

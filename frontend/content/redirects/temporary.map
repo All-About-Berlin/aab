@@ -1,8 +1,6 @@
 # Standard redirects
 /google-maps                                  "https://maps.app.goo.gl/9JPTZeCRpkcxgqqp6"
 /donate                                       "https://buymeacoffee.com/allaboutberlin"
-/suggest-business                             "https://forms.gle/dapLoLNQC8xgDn5M7"
-/suggest-therapist                            "https://forms.gle/PfFQudSndk2A4vja8"
 
 # /out pages
 /out/1822direkt                               "https://www.awin1.com/awclick.php?gid=365435&mid=10114&awinaffid=559395&linkid=2406435&clickref="
@@ -12,7 +10,6 @@
 /out/anmeldung-online                         "https://serviceportal.gemeinsamonline.de/Onlinedienste/Service/Entry/EWA"
 /out/appointment-abmeldung                    "https://service.berlin.de/terminvereinbarung/termin/all/120335/"
 /out/appointment-anmeldung                    "https://service.berlin.de/terminvereinbarung/termin/all/120686/"
-/out/appointment-convert-driving-licence      "https://service.berlin.de/terminvereinbarung/termin/all/327537/"
 /out/appointment-convert-driving-licence-eu   "https://service.berlin.de/terminvereinbarung/termin/all/121598/"
 /out/appointment-driving-licence              "https://service.berlin.de/terminvereinbarung/termin/all/121627/"
 /out/appointment-international-driving-permit "https://service.berlin.de/terminvereinbarung/termin/all/121591/"
@@ -96,7 +93,7 @@
 /out/feather-private-direct                   "https://app.feather-insurance.com/policies/private-health/signup/welcome?utm_source=allaboutberlin"
 /out/feather-rechtsschutz                     "https://feather-insurance.com/legal-insurance?utm_source=allaboutberlin"
 /out/feather-students                         "https://feather-insurance.com/health-insurance/public/students?utm_source=allaboutberlin"
-/out/feather-tk                               "https://feather-insurance.com/en/public-health-insurance/tk?utm_source=allaboutberlin"
+/out/feather-tk                               "/out/tk"
 /out/feather-travel                           "https://feather-insurance.com/travel-insurance?utm_source=allaboutberlin"
 /out/finanzamt-finder                         "https://www.bzst.de/DE/Service/Behoerdenwegweiser/Finanzamtsuche/GemFa/finanzamtsuche_node.html"
 /out/finom                                    "https://finomgermany.pxf.io/R5DMBX"
@@ -187,6 +184,7 @@
 /out/taxback                                  "https://www.taxback.com/"
 /out/taxfix                                   "https://taxfix.de/en/"
 /out/taxgermany                               "https://taxgermany.de?referrer=allaboutberlin&source=website"
+/out/tk                                       "https://www.tk.de/en?aid=zrda"
 /out/tk-signup                                "https://tk.de/tk-membership?aid=zrda"
 /out/tomorrow                                 "https://www.financeads.net/tc.php?t=28713C313862738T"
 /out/vab                                      "https://www.berlin.de/einwanderung/service/downloads/artikel.875097.php"

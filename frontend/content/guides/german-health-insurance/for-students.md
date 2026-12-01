@@ -21,7 +21,7 @@ To apply for a [student visa](/glossary/Student%20visa), you need two health ins
 - [ ] **Incoming health insurance**  
     Get [expat health insurance](/glossary/Expat%20health%20insurance). It covers you from the day you arrive in Germany to the day you start university.[^6] It's cheap, but the coverage is limited. I recommend [Feather](/out/feather-expats), but there are [many other options](/guides/german-health-insurance#best-expat-health-insurance). If you already live in Germany, you don't need incoming health insurance.
 - [ ] **Long-term health insurance**  
-    Get [public health insurance](/glossary/gesetzliche%20Krankenversicherung). It covers you after you start university. I recommend [Barmer](/out/barmer) or [TK](/out/feather-tk). You can stay on expat health insurance until you graduate, but public health insurance is much better.
+    Get [public health insurance](/glossary/gesetzliche%20Krankenversicherung). It covers you after you start university. I recommend [Barmer](/out/barmer) or [TK](/out/tk). You can stay on expat health insurance until you graduate, but public health insurance is much better.
 
 **[Get health insurance for your visa ➞](#how-to-get-insured)**
 
@@ -45,7 +45,7 @@ If you are under 30 years old, there are 3 long-term health insurance options:
     - **[Insurance from your home country](/glossary/EHIC)**  
         Your [[EHIC]] covers you until you graduate or [get a job](/guides/find-a-job-in-berlin). You might not need German health insurance.[^39]
 - **[Public health insurance](/glossary/gesetzliche%20Krankenversicherung)**{{ RECOMMENDED }}  
-    If you can't get free health insurance, this is the best option.[^59] It costs around €{{GKV_COST_STUDENT|cur}} per month. I recommend [Barmer](/out/barmer) or [TK](/out/feather-tk). Switch to public health insurance *maximum* 3 months after you start university.[^9]
+    If you can't get free health insurance, this is the best option.[^59] It costs around €{{GKV_COST_STUDENT|cur}} per month. I recommend [Barmer](/out/barmer) or [TK](/out/tk). Switch to public health insurance *maximum* 3 months after you start university.[^9]
 - **[Expat health insurance](/glossary/Expat%20health%20insurance)**  
     You can stay on expat health insurance until the end of your studies. It costs around €{{EXPAT_STUDENT_COST|cur}} per month. This is the cheapest option, but the coverage is much worse. If you stay on expat health insurance, you are stuck with it until you graduate.[^3]
 
@@ -139,7 +139,7 @@ There are many ways to get insured:
     This is the best option if you are over 30 years old, if you have a special situation, or if you have questions.
 - [Expatrio](/out/expatrio), [Fintiba](/out/fintiba) and [Coracle](/out/coracle) sell packages that include a [blocked account](/glossary/Sperrkonto), incoming health insurance and long-term health insurance.
 
-You can also buy health insurance directly from the insurer. The prices are the same. For [expat health insurance](/glossary/Expat%20health%20insurance), use [this list of options](/guides/german-health-insurance#best-expat-health-insurance). For [public health insurance](/glossary/gesetzliche%20Krankenversicherung), I recommend [Barmer](/out/barmer) or [TK](/out/feather-tk). They are the biggest insurers in Germany.
+You can also buy health insurance directly from the insurer. The prices are the same. For [expat health insurance](/glossary/Expat%20health%20insurance), use [this list of options](/guides/german-health-insurance#best-expat-health-insurance). For [public health insurance](/glossary/gesetzliche%20Krankenversicherung), I recommend [Barmer](/out/barmer) or [TK](/out/tk). They are the biggest insurers in Germany.
 
 [^1]: [Feather Insurance](https://faq.feather-insurance.com/en/articles/70045-public-health-insurance-signup-for-students?utm_source=allaboutberlin#:~:text=above%2C%20allow%20for%20university%20enrolment%20(your%20chosen%20insurance%20provider%20will%20send%20an%20M10%20Meldung%20to%20your%20uni-,within%203%20working%20days,-%2C%20confirming%20your%20insurance%20status).%20So%20there%20is%20no%20need%20for%20insurance%20number%20at%20this%20point%2C%20and%20your) (May 2025), [Uni Frankfurt](https://www.uni-frankfurt.de/120841082/Krankenversicherung_f%C3%BCr_internationale_Studierende#:~:text=NEU%3A%20Die%20digitale-,versicherungsmeldung,-Keine%20Einschreibung%20ohne) (May 2025)
 [^2]: [§ 9 Abs. 1 S. 1 SGB V](https://www.buzer.de/9_SGB_V.htm), [Seamus Wolf](https://horizon65.com/) (June 2025)

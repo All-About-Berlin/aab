@@ -121,6 +121,7 @@
 /impressum /contact
 /out/amtio-pension-refund                     "/guides/pension-payments-refund#get-help-from-someone"
 /out/aok-calc                                 "/out/feather-aok"
+/out/appointment-convert-driving-licence      "/guides/convert-to-german-driving-licence"
 /out/assigned-finanzamt-finder                "/out/finanzamt-finder"
 /out/auslanderbehorde-appointment             "/guides/immigration-office#how-to-get-an-appointment"
 /out/auslanderbehorde-organigram              "/guides/immigration-office#departments"
@@ -178,15 +179,15 @@
 /out/popsure-aok                              "/out/feather-aok"
 /out/popsure-expats                           "/out/feather-expats"
 /out/popsure-haftpflicht                      "/out/feather-haftpflicht"
-/out/popsure-students                         "/out/feather-tk"
+/out/popsure-students                         "/out/tk"
 /out/salary-tax-calculator                    "/tools/tax-calculator"
-/out/signup-tk                                "/out/feather-tk"
+/out/signup-tk                                "/out/tk"
 /out/stripe                                   "/donate"
 /out/tarifcheck-calc                          "/out/tarifcheck-health"
 /out/tarifcheck-health                        "https://a.partner-versicherung.de/click.php?partner_id=126814&ad_id=15&deep=private-krankenversicherung"
 /out/taxid-form                               "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=010250"
-/out/tk-calc                                  "/out/feather-tk"
-/out/tk-calc-students                         "/out/feather-tk"
+/out/tk-calc                                  "/out/tk"
+/out/tk-calc-students                         "/out/tk"
 /out/tk-signup-employees                      "/out/tk-signup"
 /out/tk-signup-students                       "/out/tk-signup"
 /out/transferwise                             "/out/wise"
@@ -196,6 +197,8 @@
 /out/wenigermiete-mietpreisbremse-calculator  "/out/conny-mietpreisbremse-calculator"
 /pension-refund "/tools/pension-refund-calculator"
 /search /guides
+/suggest-business /contact
+/suggest-therapist "/guides/english-speaking-psychotherapists-berlin#list-of-therapists"
 /support /contact
 /tools/null /guides
 /tools/arbeitslosenversicherung-calculator /tools/tax-calculator

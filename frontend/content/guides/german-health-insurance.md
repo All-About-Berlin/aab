@@ -106,7 +106,7 @@ When you go to the doctor, you show your [insurance card](/glossary/Gesundheitsk
 
 [Public health insurers](/glossary/Krankenkasse) have almost the same cost and coverage.[^85] The price difference is less than €20 per month after taxes. Look for better customer service and coverage of specific treatments.[^15] For example, one insurer can have better coverage for pregnancy, eyeglasses, dental care or travel vaccinations.
 
-**[Techniker Krankenkasse](/out/feather-tk)** and **[Barmer](/out/barmer)** speak English. Most people choose them. Techniker Krankenkasse is cheaper, and it's [really good](/guides/techniker-krankenkasse-review).{{ fail_on('2026-12-31') }}
+**[Techniker Krankenkasse](/out/tk)** and **[Barmer](/out/barmer)** speak English. Most people choose them. Techniker Krankenkasse is cheaper, and it's [really good](/guides/techniker-krankenkasse-review).{{ fail_on('2026-12-31') }}
 
 If you are not sure, [ask my insurance expert](#need-help). It's free.
 
@@ -374,7 +374,7 @@ Use my [recommendation tool](#your-options) to know your options. There are 3 ty
 
 {% tool "health-insurance-calculator", mode="question" %}
 
-**If you choose [public health insurance](/glossary/gesetzliche%20Krankenversicherung)**, you can't go wrong. All options are similar. Their cost and coverage are almost the same. [TK](/out/feather-tk) and [Barmer](/out/barmer) are good English-speaking options. You can change your mind and switch to private health insurance later.
+**If you choose [public health insurance](/glossary/gesetzliche%20Krankenversicherung)**, you can't go wrong. All options are similar. Their cost and coverage are almost the same. [TK](/out/tk) and [Barmer](/out/barmer) are good English-speaking options. You can change your mind and switch to private health insurance later.
 
 **If you choose [expat health insurance](/glossary/Expat%20health%20insurance)** for a [[National Visa]] application, get one of the [recommended options](#best-expat-health-insurance). If you choose long-term expat health insurance, ask an expert first. It's cheap now, but it can be an expensive mistake later. Many freelancers make that mistake.
 
