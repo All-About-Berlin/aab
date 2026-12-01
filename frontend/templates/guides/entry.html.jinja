@@ -38,7 +38,7 @@
 		{% include "_blocks/affiliateNotice.html" %}
 	</main>
 
-	{% with entry=entry, showRelatedEntriesLink=entry.collections|default %}
+	{% with entry=entry, showRelatedEntriesLink=entry.collections|default, pageType='guide' %}
 		{% include "_blocks/sidebar.html" %}
 	{% endwith %}
 {% endblock %}

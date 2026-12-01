@@ -7,7 +7,9 @@
 			{% include "_icons/whatsapp.svg" %} Ask our insurance expert
 		</a>
 	{% else %}
-		{% include "_blocks/newsletterForm.html" %}
+		<div class="donate" data-nosnippet>
+			Did this {{ pageType|default("website") }} help you? Consider <a class="cta" href="{{ SITE_URL }}/donate" target="_blank" title="Donate to All About Berlin">donating €10</a> to support my work.
+		</div>
 	{% endif %}
 	<div id="floating-nav">
 		{% if entry.get('call_to_action') == 'askOurInsuranceExpert' %}

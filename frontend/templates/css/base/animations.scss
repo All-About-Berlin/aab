@@ -5,6 +5,13 @@
     80% { transform:rotate(2deg)}
 }
 
+@keyframes pulse { // Beating heart
+    0% { transform: scale(1); }
+    10% { transform: scale(1.2); }
+    20% { transform: scale(1.2); }
+    30% { transform: scale(1); }
+}
+
 @keyframes fade-in {
     0% { opacity: 0; }
     100% { opacity: 1; }

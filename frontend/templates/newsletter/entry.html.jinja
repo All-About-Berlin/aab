@@ -60,7 +60,7 @@
 		{% include "_blocks/affiliateNotice.html" %}
 	</main>
 
-	{% with entry=entry %}
+	{% with entry=entry, pageType='post' %}
 		{% include "_blocks/sidebar.html" %}
 	{% endwith %}
 {% endblock %}

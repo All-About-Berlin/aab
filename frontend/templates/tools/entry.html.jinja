@@ -35,7 +35,7 @@
 		{% include "_blocks/affiliateNotice.html" %}
 	</main>
 
-	{% with entry=entry, showRelatedEntriesLink=related_entries|length %}
+	{% with entry=entry, showRelatedEntriesLink=related_entries|length, pageType='document' %}
 		{% include "_blocks/sidebar.html" %}
 	{% endwith %}
 {% endblock %}
