@@ -1,6 +1,6 @@
 constants:
   MINIMUM_WAGE:
-    value: 13.9
+    value: 14.6
     unit: euros
     monitor:
       template: default
@@ -8,7 +8,7 @@ constants:
       crawler: playwright
       prompt: Read this text. Return the current minimum wage.
       css_selector: .typ-quote-3 p.text
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   MEDIAN_INCOME_BERLIN:
     value: 50280
     unit: euros
@@ -27,10 +27,10 @@ constants:
     last_verified: 2026-06-01
     fail_on: 2027-06-01
   BEITRAGSBEMESSUNGSGRENZE_MONTHLY:
-    value: 8750
+    value: 8850
     unit: euros
     description: Maximum income used to calculate pension contributions (€/mth) - § SGB 6 Anlage 2
-    fail_on: 2026-12-31
+    fail_on: 2027-12-31
   GRUNDFREIBETRAG:
     value: 12564
     unit: euros
@@ -40,7 +40,7 @@ constants:
       section: 32a
       subsection: Absatz 1.1
       desired_value: the Grundfreibetrag (basic tax-free allowance) in euros
-      last_verified: 2026-12-31
+      last_verified: 2027-01-01
   INCOME_TAX_BRACKET_2_MAX_INCOME:
     value: 17799
     unit: euros
@@ -164,7 +164,7 @@ constants:
       section: 9a
       subsection: Absatz 1
       desired_value: Arbeitnehmer-Pauschbetrag
-      last_verified: 2026-12-31
+      last_verified: 2027-01-01
   VORSORGEPAUSCHAL_MIN:
     value: 1900
     unit: euros
@@ -180,14 +180,14 @@ constants:
     unit: euros
     fail_on: 2027-03-31
   ARBEITNEHMERPAUSCHALE:
-    value: 1230
+    value: 1430
     unit: euros
     monitor:
       template: buzer
       law: EStG
       section: 9a
       desired_value: the Arbeitnehmer-Pauschbetrag amount in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   SONDERAUSGABEN_PAUSCHBETRAG:
     value: 36
     unit: euros
@@ -205,7 +205,7 @@ constants:
       law: SGB_3
       section: '341'
       desired_value: the unemployment insurance contribution rate (Beitragssatz) as a percentage
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   KINDERGELD:
     value: 267
     unit: euros
@@ -215,9 +215,9 @@ constants:
       law: EStG
       section: '66'
       desired_value: the monthly Kindergeld amount per child in euros
-      last_verified: 2026-12-31
+      last_verified: 2027-01-01
   KINDERFREIBETRAG_PER_PARENT:
-    value: 3414
+    value: 3564
     unit: euros
     monitor:
       template: buzer
@@ -225,7 +225,7 @@ constants:
       section: '32'
       subsection: Absatz 6 Satz 1
       desired_value: the Freibetrag for the 'sächliche Existenzminimum des Kindes' in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   KINDERFREIBETRAG_ERZIEHUNGSBEDARF_PER_PARENT:
     value: 1464
     unit: euros
@@ -311,7 +311,7 @@ constants:
       url: https://www.gewerbesteuer.de/gewerbesteuerhebesatz/berlin-kreis
       prompt: Return this number as-is.
       css_selector: .gewerbesteuer-data-table td:last-child
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   KLEINUNTERNEHMER_MAX_INCOME_FIRST_YEAR:
     value: 25000
     unit: euros
@@ -405,21 +405,21 @@ constants:
       section: '20'
       subsection: Absatz 2
       desired_value: the upper earnings limit for the Übergangsbereich according to Absatz 2, in euros per month
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GKV_FACTOR_F:
-    value: 0.6619
+    value: 0.7683
     unit: decimal
     monitor:
       template: default
       url: https://www.tk.de/firmenkunden/versicherung/beitraege-faq/zahlen-und-grenzwerte/faktor-f-2033036
       prompt: Read this page. Return the latest Faktor F value.
       css_selector: .e-table.e-table__table
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   BEZUGSGROESSE:
-    value: 3955
+    value: 4130
     unit: euros
     description: Median income of social contribution payers (€/m) - SGB VI Anlage 1
-    fail_on: 2026-12-31
+    fail_on: 2027-12-31
   GKV_BASE_RATE_EMPLOYEE:
     value: 14.6
     unit: percent
@@ -503,28 +503,28 @@ constants:
     monitor:
       template: zusatzbeitrag
       insurer: Barmer
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GKV_ZUSATZBEITRAG_DAK:
     value: 3.2
     unit: percent
     monitor:
       template: zusatzbeitrag
       insurer: DAK-Gesundheit
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GKV_ZUSATZBEITRAG_HKK:
     value: 2.59
     unit: percent
     monitor:
       template: zusatzbeitrag
       insurer: hkk
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GKV_ZUSATZBEITRAG_TK:
     value: 2.69
     unit: percent
     monitor:
       template: zusatzbeitrag
       insurer: Techniker Krankenkasse
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   TRAVEL_INSURANCE_COST:
     value: 40
     unit: euros
