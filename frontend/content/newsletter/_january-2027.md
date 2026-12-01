@@ -21,7 +21,9 @@ date_created: 2026-11-25
 
 ## What's new on All About Berlin
 
-...
+### RSS feeds
+
+Did you know that All About Berlin has [RSS feeds](/rss)? They were there from the start, just never advertised.
 
 ## What I learned this month
 

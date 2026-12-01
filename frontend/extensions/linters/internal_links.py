@@ -16,6 +16,11 @@ class MarkdownInternalLinksLinter(OriginalInternalLinksLinter):
         re.compile("^/services/health-insurance$"),
         re.compile("^/google-maps$"),
         re.compile("^/suggest-[a-z]+$"),
+        re.compile("^/rss$"),
+        re.compile("^/rss\\.opml$"),
+        re.compile("^/feed\\.rss$"),
+        re.compile("^/guides/feed\\.rss$"),
+        re.compile("^/newsletter/feed\\.rss$"),
     )
 
     def __init__(self, *args, **kwargs):
