@@ -24,6 +24,7 @@ services:
       target: dev
     environment:
       - "BUTTONDOWN_API_KEY"
+      - "BUYMEACOFFEE_API_KEY"
       - "DOMAIN=localhost"
       - "SERVICES_DOMAIN=services.localhost"
     volumes:
