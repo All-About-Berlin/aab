@@ -414,7 +414,7 @@ constants:
       url: https://www.tk.de/firmenkunden/versicherung/beitraege-faq/zahlen-und-grenzwerte/faktor-f-2033036
       prompt: Read this page. Return the latest Faktor F value.
       css_selector: .e-table.e-table__table
-      last_verified: 2026-11-02
+      last_verified: 2026-12-01
   BEZUGSGROESSE:
     value: 3955
     unit: euros
