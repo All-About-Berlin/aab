@@ -94,7 +94,7 @@ export default {
 
 			<ul class="buttons list">
 				<li>
-					<a class="recommended" title="Sign up with Techniker Krankenkasse" href="https://allaboutberlin.com/out/feather-tk-signup" target="_blank">
+					<a class="recommended" title="Sign up with Techniker Krankenkasse" href="https://allaboutberlin.com/out/tk-signup" target="_blank">
 						<logo-tk/>
 						<div>
 							<h3 v-text="option('tk').name"></h3>
