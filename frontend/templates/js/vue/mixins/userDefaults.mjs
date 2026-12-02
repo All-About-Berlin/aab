@@ -12,7 +12,7 @@ export const userDefaults = {  // Percentages are stored as full amounts, unlike
 	yearlyIncome: Math.round(salaries.medianIncome/100) * 100,
 	healthInsuranceType: 'unknown',
 	privateHealthInsuranceCost: 550, // € per month
-	publicHealthInsuranceZusatzbeitrag: healthInsurance.averageZusatzbeitrag, // %
+	publicHealthInsuranceZusatzbeitrag: healthInsurance.averageZusatzbeitrag[(new Date()).getFullYear()], // %
 	taxClass: 1,
 
 	empty: null, // Just to highlight that this field saves/loads user input, but is null by default

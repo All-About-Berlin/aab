@@ -2,7 +2,7 @@ import { bafog, healthInsurance, pflegeversicherung, taxes } from '/js/utils/con
 import { isStudent, isSelfEmployed, isUnemployed, isEmployed, isMinijob, isMidijob } from '/js/utils/occupations.mjs';
 import { roundCurrency } from '/js/utils/currency.mjs';
 
-function getAdjustedMonthlyIncome(tariff, monthlyIncome){
+function getAdjustedMonthlyIncome(calculationYear, tariff, monthlyIncome){
 	// Returns the income used to calculate the cost of public health insurance contributions.
 	// This is used to enforce a minimum/maximum cost.
 	// In some cases, different incomes can be used to measure the employee and employer's contributions.
@@ -10,7 +10,7 @@ function getAdjustedMonthlyIncome(tariff, monthlyIncome){
 	if(tariff === 'ksk'){
 		// There is a minimum income for the KSK freelancer calculation: Mindestbeitragsberechnungsgrundlage
 		// Set yearly here: https://www.kuenstlersozialkasse.de/service-und-medien/ksk-in-zahlen
-		const adjustedIncome = Math.max(Math.min(healthInsurance.maxMonthlyIncome, monthlyIncome), healthInsurance.kskMinimumHealthInsuranceIncome/12);
+		const adjustedIncome = Math.max(Math.min(healthInsurance.maxMonthlyIncome[calculationYear], monthlyIncome), healthInsurance.kskMinimumHealthInsuranceIncome[calculationYear]/12);
 		return {
 			personal: adjustedIncome,
 			employer: adjustedIncome,
@@ -22,22 +22,25 @@ function getAdjustedMonthlyIncome(tariff, monthlyIncome){
 	}
 	else if(tariff === 'midijob'){
 		// With a midijob, the cost is based on a fictional income, calculated according to § 20 Abs. 2a SGB IV
+		const factorF = healthInsurance.factorF[calculationYear];
+		const maxMinijobIncome = taxes.maxMinijobIncome[calculationYear];
+		const maxMidijobIncome = healthInsurance.maxMidijobIncome[calculationYear];
 		const totalAdjustedIncome = (
-			healthInsurance.factorF * taxes.maxMinijobIncome
+			factorF * maxMinijobIncome
 			+ (
-				(healthInsurance.maxMidijobIncome / (healthInsurance.maxMidijobIncome - taxes.maxMinijobIncome))
+				(maxMidijobIncome / (maxMidijobIncome - maxMinijobIncome))
 				- (
-					(taxes.maxMinijobIncome / (healthInsurance.maxMidijobIncome - taxes.maxMinijobIncome))
-					* healthInsurance.factorF
+					(maxMinijobIncome / (maxMidijobIncome - maxMinijobIncome))
+					* factorF
 				)
-			) * (monthlyIncome - taxes.maxMinijobIncome)
+			) * (monthlyIncome - maxMinijobIncome)
 		);
 		const employeeAdjustedIncome = (
 			(
-				healthInsurance.maxMidijobIncome
-				/ (healthInsurance.maxMidijobIncome - taxes.maxMinijobIncome)
+				maxMidijobIncome
+				/ (maxMidijobIncome - maxMinijobIncome)
 			)
-			* (monthlyIncome - taxes.maxMinijobIncome)
+			* (monthlyIncome - maxMinijobIncome)
 		);
 		return {
 			personal: employeeAdjustedIncome,
@@ -56,8 +59,8 @@ function getAdjustedMonthlyIncome(tariff, monthlyIncome){
 	}
 
 	const adjustedIncome = Math.min(
-		healthInsurance.maxMonthlyIncome, // Beitragsbemessungsgrenze - If you earn more, your contributions stop going up
-		Math.max(monthlyIncome, healthInsurance.minMonthlyIncome) // If you earn less, your contributions stop going down
+		healthInsurance.maxMonthlyIncome[calculationYear], // Beitragsbemessungsgrenze - If you earn more, your contributions stop going up
+		Math.max(monthlyIncome, healthInsurance.minMonthlyIncome[calculationYear]) // If you earn less, your contributions stop going down
 	);
 	return {
 		personal: adjustedIncome,
@@ -66,18 +69,18 @@ function getAdjustedMonthlyIncome(tariff, monthlyIncome){
 	}
 }
 
-function gkvTariff(age, occupation, monthlyIncome, hoursWorkedPerWeek){
+function gkvTariff(calculationYear, age, occupation, monthlyIncome, hoursWorkedPerWeek){
 	// Choose the tariff used to calculate the cost of public health insurance
 	let tariff = null;
 
 	if(occupation === 'azubi') {
 		// When the Azubi's pay is too low, the employer pays for everything - § 20 Abs. 3 SGB IV
-		tariff = monthlyIncome <= healthInsurance.azubiFreibetrag ? 'azubiFree' : 'azubi';
+		tariff = monthlyIncome <= healthInsurance.azubiFreibetrag[calculationYear] ? 'azubiFree' : 'azubi';
 	}
 	else if(isStudent(occupation) && age < 30) {
 		tariff = 'student';
 
-		if(!isWerkstudent(occupation, monthlyIncome, hoursWorkedPerWeek)){
+		if(!isWerkstudent(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek)){
 			tariff = isSelfEmployed(occupation) ? 'selfEmployed' : 'employee';
 		}
 	}
@@ -92,10 +95,10 @@ function gkvTariff(age, occupation, monthlyIncome, hoursWorkedPerWeek){
 	}
 
 	if(tariff === 'employee'){
-		if(isMinijob(occupation, monthlyIncome)) {
+		if(isMinijob(calculationYear, occupation, monthlyIncome)) {
 			tariff = 'selfPay';
 		}
-		else if(isMidijob(occupation, monthlyIncome)) {
+		else if(isMidijob(calculationYear, occupation, monthlyIncome)) {
 			tariff = 'midijob';
 		}
 	}
@@ -103,20 +106,20 @@ function gkvTariff(age, occupation, monthlyIncome, hoursWorkedPerWeek){
 	return tariff;
 }
 
-function gkvBaseContribution(tariff, monthlyIncome){
+function gkvBaseContribution(calculationYear, tariff, monthlyIncome){
 	// Calculate the base contribution for the employee and the employer
 	// This is the main cost of public health insurance - usually 14% or 14.6% of one's income
-	const adjustedMonthlyIncome = getAdjustedMonthlyIncome(tariff, monthlyIncome);
+	const adjustedMonthlyIncome = getAdjustedMonthlyIncome(calculationYear, tariff, monthlyIncome);
 
 	const totalRate = {
 		student: healthInsurance.studentRate,
-		selfPay: healthInsurance.selfPayRate,
-		selfEmployed: healthInsurance.selfPayRate,
+		selfPay: healthInsurance.selfPayRate[calculationYear],
+		selfEmployed: healthInsurance.selfPayRate[calculationYear],
 		midijob: healthInsurance.defaultRate,
 		employee: healthInsurance.defaultRate,
 		azubi: healthInsurance.defaultRate,
 		azubiFree: healthInsurance.defaultRate,
-		ksk: healthInsurance.selfPayRate,
+		ksk: healthInsurance.selfPayRate[calculationYear],
 	}[tariff];
 
 	const employerRate = {
@@ -142,17 +145,17 @@ function gkvBaseContribution(tariff, monthlyIncome){
 	}
 }
 
-function gkvPflegeversicherungRate(age, childrenCount){
+function gkvPflegeversicherungRate(calculationYear, age, childrenCount){
 	// Calculate the cost of Pflegeversicherung as a percentage of income
 	if (age > pflegeversicherung.defaultRateMaxAge && childrenCount === 0) {
-		return pflegeversicherung.surchargeRate;
+		return pflegeversicherung.surchargeRate[calculationYear];
 	}
 	else if(childrenCount < pflegeversicherung.minimumChildCountForDiscount){
-		return pflegeversicherung.defaultRate;
+		return pflegeversicherung.defaultRate[calculationYear];
 	}
 	else{
-		return pflegeversicherung.defaultRate - (
-			pflegeversicherung.discountPerChild
+		return pflegeversicherung.defaultRate[calculationYear] - (
+			pflegeversicherung.discountPerChild[calculationYear]
 			* (
 				Math.min(childrenCount, pflegeversicherung.maximumChildCountForDiscount)
 				- pflegeversicherung.minimumChildCountForDiscount
@@ -162,20 +165,20 @@ function gkvPflegeversicherungRate(age, childrenCount){
 	}
 }
 
-function gkvPflegeversicherung(tariff, monthlyIncome, age, childrenCount){
+function gkvPflegeversicherung(calculationYear, tariff, monthlyIncome, age, childrenCount){
 	// Calculate the rate and cost of Pflegeversicherung for the employee and the employer
-	const adjustedMonthlyIncome = getAdjustedMonthlyIncome(tariff, monthlyIncome);
+	const adjustedMonthlyIncome = getAdjustedMonthlyIncome(calculationYear, tariff, monthlyIncome);
 
-	const totalRate = gkvPflegeversicherungRate(age, childrenCount);
+	const totalRate = gkvPflegeversicherungRate(calculationYear, age, childrenCount);
 	const employerRate = {
 		student: 0,
 		selfPay: 0,
 		selfEmployed: 0,
-		midijob: pflegeversicherung.employerRate,
-		employee: pflegeversicherung.employerRate,
-		azubi: pflegeversicherung.employerRate,
+		midijob: pflegeversicherung.employerRate[calculationYear],
+		employee: pflegeversicherung.employerRate[calculationYear],
+		azubi: pflegeversicherung.employerRate[calculationYear],
 		azubiFree: totalRate,
-		ksk: pflegeversicherung.employerRate,
+		ksk: pflegeversicherung.employerRate[calculationYear],
 	}[tariff];
 
 	const personalRate = totalRate - employerRate;
@@ -190,9 +193,9 @@ function gkvPflegeversicherung(tariff, monthlyIncome, age, childrenCount){
 	}
 }
 
-function gkvZusatzbeitrag(zusatzbeitragRate, tariff, monthlyIncome){
+function gkvZusatzbeitrag(calculationYear, zusatzbeitragRate, tariff, monthlyIncome){
 	// Calculate the health insurance Zusatzbeitrag for the employee and the employer
-	const adjustedMonthlyIncome = getAdjustedMonthlyIncome(tariff, monthlyIncome);
+	const adjustedMonthlyIncome = getAdjustedMonthlyIncome(calculationYear, tariff, monthlyIncome);
 
 	const employerRate = {
 		student: 0,
@@ -217,10 +220,10 @@ function gkvZusatzbeitrag(zusatzbeitragRate, tariff, monthlyIncome){
 	};
 }
 
-export function kskOption(monthlyIncome, age, childrenCount){
-	const baseContribution = gkvBaseContribution('ksk', monthlyIncome);
-	const pflegeversicherung = gkvPflegeversicherung('ksk', monthlyIncome, age, childrenCount);
-	const zusatzbeitrag = gkvZusatzbeitrag(healthInsurance.averageZusatzbeitrag, 'ksk', monthlyIncome);
+export function kskOption(calculationYear, monthlyIncome, age, childrenCount){
+	const baseContribution = gkvBaseContribution(calculationYear, 'ksk', monthlyIncome);
+	const pflegeversicherung = gkvPflegeversicherung(calculationYear, 'ksk', monthlyIncome, age, childrenCount);
+	const zusatzbeitrag = gkvZusatzbeitrag(calculationYear, healthInsurance.averageZusatzbeitrag[calculationYear], 'ksk', monthlyIncome);
 	return {
 		id: 'ksk',
 		name: 'Künstlersozialkasse',
@@ -239,13 +242,15 @@ export function kskOption(monthlyIncome, age, childrenCount){
 	};
 }
 
-export function gkvOptions({occupation, monthlyIncome, hoursWorkedPerWeek, age, childrenCount, customZusatzbeitrag}){
-	const tariff = gkvTariff(age, occupation, monthlyIncome, hoursWorkedPerWeek);
+export function gkvOptions(calculationYear, {occupation, monthlyIncome, hoursWorkedPerWeek, age, childrenCount, customZusatzbeitrag}){
+	const tariff = gkvTariff(calculationYear, age, occupation, monthlyIncome, hoursWorkedPerWeek);
 
-	const baseContribution = gkvBaseContribution(tariff, monthlyIncome);
-	const pflegeversicherung = gkvPflegeversicherung(tariff, monthlyIncome, age, childrenCount);
+	const baseContribution = gkvBaseContribution(calculationYear, tariff, monthlyIncome);
+	const pflegeversicherung = gkvPflegeversicherung(calculationYear, tariff, monthlyIncome, age, childrenCount);
 
-	const krankenkassen = Object.entries(healthInsurance.companies);
+	const krankenkassen = Object.entries(healthInsurance.companies).map(([key, krankenkasse]) => (
+		[key, { name: krankenkasse.name, zusatzbeitrag: krankenkasse.zusatzbeitrag[calculationYear] }]
+	));
 
 	// Add a custom health insurer with a user-defined Zusatzbeitrag
 	if(customZusatzbeitrag){
@@ -256,7 +261,7 @@ export function gkvOptions({occupation, monthlyIncome, hoursWorkedPerWeek, age, 
 	}
 
 	return krankenkassen.map(([krankenkasseKey, krankenkasse]) => {
-		const zusatzbeitrag = gkvZusatzbeitrag(krankenkasse.zusatzbeitrag, tariff, monthlyIncome);
+		const zusatzbeitrag = gkvZusatzbeitrag(calculationYear, krankenkasse.zusatzbeitrag, tariff, monthlyIncome);
 
 		return {
 			id: krankenkasseKey,
@@ -277,18 +282,18 @@ export function gkvOptions({occupation, monthlyIncome, hoursWorkedPerWeek, age, 
 	});
 }
 
-export function pkvOptions({occupation, monthlyIncome, hoursWorkedPerWeek, age, childrenCount}) {
+export function pkvOptions(calculationYear, {occupation, monthlyIncome, hoursWorkedPerWeek, age, childrenCount}) {
 	if(!age){
 		return [];
 	}
 
 	// Students get a different price
-	const canHaveStudentTariff = isStudent(occupation) && isWerkstudent(occupation, monthlyIncome, hoursWorkedPerWeek);
+	const canHaveStudentTariff = isStudent(occupation) && isWerkstudent(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek);
 
 	// For PKV, the employer contribution capped at what they would pay for GKV (with an average Zusatzbeitrag)
 	// The contribution could be 0, if the employer does not contribute to health insurance
-	const maxEmployerContribution = gkvOptions({
-		customZusatzbeitrag: healthInsurance.averageZusatzbeitrag,
+	const maxEmployerContribution = gkvOptions(calculationYear, {
+		customZusatzbeitrag: healthInsurance.averageZusatzbeitrag[calculationYear],
 		age,
 		childrenCount,
 		hoursWorkedPerWeek,
@@ -366,10 +371,10 @@ function canHaveEHIC(hasEUPublicHealthInsurance, hasGermanPublicHealthInsurance,
 	);
 }
 
-function _canHaveFamilienversicherung(occupation, monthlyIncome){
+function _canHaveFamilienversicherung(calculationYear, occupation, monthlyIncome){
 	// The max income you can have before you're disqualified from Familienversicherung
 	// The threshold is different for minijobs - §8 SGB V
-	const maxIncome = isEmployed(occupation) ? taxes.maxMinijobIncome : healthInsurance.maxFamilienversicherungIncome;
+	const maxIncome = isEmployed(occupation) ? taxes.maxMinijobIncome[calculationYear] : healthInsurance.maxFamilienversicherungIncome[calculationYear];
 
 	// Azubis can't use Familienversicherung - krankenkasse-vergleich-direkt.de/ratgeber/krankenversicherung-fuer-auszubildende.html
 	return (
@@ -378,16 +383,16 @@ function _canHaveFamilienversicherung(occupation, monthlyIncome){
 	);
 }
 
-function canHaveFamilienversicherungFromSpouse(occupation, monthlyIncome, isMarried){
+function canHaveFamilienversicherungFromSpouse(calculationYear, occupation, monthlyIncome, isMarried){
 	// There is no age limit if getting FV from your spouse
 	return (
 		isMarried
-		&& _canHaveFamilienversicherung(occupation, monthlyIncome)
+		&& _canHaveFamilienversicherung(calculationYear, occupation, monthlyIncome)
 	);
 }
 
-function canHaveFamilienversicherungFromParents(occupation, monthlyIncome, age){
-	return _canHaveFamilienversicherung(occupation, monthlyIncome) && (
+function canHaveFamilienversicherungFromParents(calculationYear, occupation, monthlyIncome, age){
+	return _canHaveFamilienversicherung(calculationYear, occupation, monthlyIncome) && (
 		age < 23
 		|| (
 			age < 25
@@ -396,70 +401,70 @@ function canHaveFamilienversicherungFromParents(occupation, monthlyIncome, age){
 	);
 }
 
-function canBePaidBySocialBenefits(occupation, monthlyIncome, isApplyingForFirstVisa){
+function canBePaidBySocialBenefits(calculationYear, occupation, monthlyIncome, isApplyingForFirstVisa){
 	return (
 		isUnemployed(occupation)
-		&& monthlyIncome <= healthInsurance.maxFamilienversicherungIncome
+		&& monthlyIncome <= healthInsurance.maxFamilienversicherungIncome[calculationYear]
 		&& !isApplyingForFirstVisa
 	);
 }
 
-function isPflichtversichertAzubi(occupation, monthlyIncome){
+function isPflichtversichertAzubi(calculationYear, occupation, monthlyIncome){
 	return (
 		occupation === 'azubi'
-		&& monthlyIncome > healthInsurance.azubiFreibetrag
-		&& monthlyIncome < healthInsurance.versicherungspflichtgrenze
+		&& monthlyIncome > healthInsurance.azubiFreibetrag[calculationYear]
+		&& monthlyIncome < healthInsurance.versicherungspflichtgrenze[calculationYear]
 	);
 }
 
-function isHighPaidEmployee(occupation, monthlyIncome){
+function isHighPaidEmployee(calculationYear, occupation, monthlyIncome){
 	// Those can choose private health insurance, but public is still forced to accept them at first
 	return (
 		isEmployed(occupation)
-		&& monthlyIncome >= healthInsurance.versicherungspflichtgrenze
+		&& monthlyIncome >= healthInsurance.versicherungspflichtgrenze[calculationYear]
 	);
 }
 
-function isPflichtversichertEmployee(occupation, monthlyIncome, hoursWorkedPerWeek, age){
+function isPflichtversichertEmployee(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age){
 	return (
 		isEmployed(occupation)
-		&& !isMinijob(occupation, monthlyIncome)
-		&& !isHighPaidEmployee(occupation, monthlyIncome)
-		&& !isWerkstudent(occupation, monthlyIncome, hoursWorkedPerWeek)
+		&& !isMinijob(calculationYear, occupation, monthlyIncome)
+		&& !isHighPaidEmployee(calculationYear, occupation, monthlyIncome)
+		&& !isWerkstudent(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek)
 	);
 }
 
-function isPflichtversichert(occupation, monthlyIncome, hoursWorkedPerWeek, age){
+function isPflichtversichert(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age){
 	return (
-		isPflichtversichertEmployee(occupation, monthlyIncome, hoursWorkedPerWeek, age)
-		|| isPflichtversichertAzubi(occupation, monthlyIncome)
+		isPflichtversichertEmployee(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age)
+		|| isPflichtversichertAzubi(calculationYear, occupation, monthlyIncome)
 	);
 }
 
-function canHaveStudentTarif(occupation, monthlyIncome, hoursWorkedPerWeek, age){
+function canHaveStudentTarif(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age){
 	return (
 		isStudent(occupation)
 		&& age < 30
-		&& isWerkstudent(occupation, monthlyIncome, hoursWorkedPerWeek)
+		&& isWerkstudent(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek)
 	)
 }
 
-function canHavePublicHealthInsurance(occupation, monthlyIncome, hoursWorkedPerWeek, age, hasEUPublicHealthInsurance){
+function canHavePublicHealthInsurance(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age, hasEUPublicHealthInsurance){
 	return (
 		// If you had public health insurance in 2 of the last 5 years in the EU - §9 Abs. 1 S. 1 SGB V
 		hasEUPublicHealthInsurance
-		|| isPflichtversichert(occupation, monthlyIncome, hoursWorkedPerWeek, age)
-		|| canHaveStudentTarif(occupation, monthlyIncome, hoursWorkedPerWeek, age)
-		|| isHighPaidEmployee(occupation, monthlyIncome)
+		|| isPflichtversichert(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age)
+		|| canHaveStudentTarif(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age)
+		|| isHighPaidEmployee(calculationYear, occupation, monthlyIncome)
 	);
 }
 
-function canHavePrivateHealthInsurance(occupation, monthlyIncome, hoursWorkedPerWeek, age){
+function canHavePrivateHealthInsurance(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age){
 	return (
 		incomeIsEnoughForPrivate(occupation, monthlyIncome)
 		&& (
-			!isPflichtversichert(occupation, monthlyIncome, hoursWorkedPerWeek, age)
-			|| isWerkstudent(occupation, monthlyIncome, hoursWorkedPerWeek)
+			!isPflichtversichert(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age)
+			|| isWerkstudent(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek)
 			|| isSelfEmployed(occupation)
 			|| isUnemployed(occupation)
 		)
@@ -475,7 +480,7 @@ function incomeIsEnoughForPrivate(occupation, monthlyIncome){
 	);
 }
 
-function canHaveExpatHealthInsurance(occupation, monthlyIncome, hoursWorkedPerWeek, age, hasGermanPublicHealthInsurance){
+function canHaveExpatHealthInsurance(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age, hasGermanPublicHealthInsurance){
 	// These people can, but don't have to get expat insurance
 
 	// Anyone who is temporarily in Germany can use expat insurance.
@@ -485,16 +490,16 @@ function canHaveExpatHealthInsurance(occupation, monthlyIncome, hoursWorkedPerWe
 	// TODO: It does not work for people who have been in Germany for more than 5 years
 	return (
 		!hasGermanPublicHealthInsurance
-		&& !isPflichtversichert(occupation, monthlyIncome, hoursWorkedPerWeek, age)
-		&& !isHighPaidEmployee(occupation, monthlyIncome)
+		&& !isPflichtversichert(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age)
+		&& !isHighPaidEmployee(calculationYear, occupation, monthlyIncome)
 	);
 }
 
-function canHaveKSK(occupation, monthlyIncome, hoursWorkedPerWeek){
+function canHaveKSK(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek){
 	// Künstlersozialkasse
 	return (
 		isSelfEmployed(occupation)
-		&& (monthlyIncome * 12) >= healthInsurance.kskMinimumIncome
+		&& (monthlyIncome * 12) >= healthInsurance.kskMinimumIncome[calculationYear]
 
 		// The KSK only covers a student's health insurance if they work under 20 hours per week
 		&& !(
@@ -504,7 +509,7 @@ function canHaveKSK(occupation, monthlyIncome, hoursWorkedPerWeek){
 	);
 }
 
-export function isWerkstudent(occupation, monthlyIncome, hoursWorkedPerWeek){
+export function isWerkstudent(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek){
 	// A Werkstudent keeps their student insurance even if their income is above the Familienversicherung threshold
 	return (
 		isStudent(occupation)
@@ -514,11 +519,11 @@ export function isWerkstudent(occupation, monthlyIncome, hoursWorkedPerWeek){
 
 		// You can earn too much to be considered a student
 		// https://www.haufe.de/personal/haufe-personal-office-platin/student-versicherungsrechtliche-bewertung-einer-selbsts-5-student-oder-selbststaendiger_idesk_PI42323_HI9693887.html
-		&& monthlyIncome <= 0.75 * healthInsurance.maxNebenjobIncome
+		&& monthlyIncome <= 0.75 * healthInsurance.maxNebenjobIncome[calculationYear]
 	);
 }
 
-export function getHealthInsuranceOptions({
+export function getHealthInsuranceOptions(calculationYear, {
 	age,
 	childrenCount,
 	hasEUPublicHealthInsurance,
@@ -552,7 +557,7 @@ export function getHealthInsuranceOptions({
 		description: '',
 		options: [],
 	}
-	if(canHaveExpatHealthInsurance(occupation, monthlyIncome, hoursWorkedPerWeek, age, hasGermanPublicHealthInsurance)){
+	if(canHaveExpatHealthInsurance(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age, hasGermanPublicHealthInsurance)){
 		output.flags.add('expat');
 		output.expat.eligible = true;
 		output.expat.options = expatOptions(childrenCount);
@@ -577,10 +582,10 @@ export function getHealthInsuranceOptions({
 		}
 	}
 
-	if(canHavePublicHealthInsurance(occupation, monthlyIncome, hoursWorkedPerWeek, age, hasEUPublicHealthInsurance)){
+	if(canHavePublicHealthInsurance(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age, hasEUPublicHealthInsurance)){
 		output.flags.add('public');
 		output.public.eligible = true;
-		output.public.options = gkvOptions({
+		output.public.options = gkvOptions(calculationYear, {
 			age,
 			childrenCount,
 			customZusatzbeitrag,
@@ -589,28 +594,28 @@ export function getHealthInsuranceOptions({
 			occupation,
 		});
 
-		const tariff = gkvTariff(age, occupation, monthlyIncome, hoursWorkedPerWeek);
+		const tariff = gkvTariff(calculationYear, age, occupation, monthlyIncome, hoursWorkedPerWeek);
 		output.flags.add(`public-tariff-${tariff}`);
 
 		if(isStudent(occupation)){
-			if(!isWerkstudent(occupation, monthlyIncome, hoursWorkedPerWeek)){
+			if(!isWerkstudent(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek)){
 				output.flags.add('public-not-werkstudent');
 			}
 		}
 
-		if(monthlyIncome >= healthInsurance.maxMonthlyIncome) {
+		if(monthlyIncome >= healthInsurance.maxMonthlyIncome[calculationYear]) {
 			output.flags.add('public-max-contribution');
 		}
 
-		if((tariff === 'selfPay' || tariff === 'selfEmployed') && monthlyIncome <= healthInsurance.minMonthlyIncome) {
+		if((tariff === 'selfPay' || tariff === 'selfEmployed') && monthlyIncome <= healthInsurance.minMonthlyIncome[calculationYear]) {
 			output.flags.add('public-min-contribution');
 		}
 
-		if(tariff !== 'student' && isMinijob(occupation, monthlyIncome)) {
+		if(tariff !== 'student' && isMinijob(calculationYear, occupation, monthlyIncome)) {
 			output.flags.add('public-minijob');
 		}
 
-		if(output.public.options[0].pflegeversicherung.totalRate === pflegeversicherung.surchargeRate) {
+		if(output.public.options[0].pflegeversicherung.totalRate === pflegeversicherung.surchargeRate[calculationYear]) {
 			output.flags.add('public-pflegeversicherung-surcharge');
 		}
 
@@ -633,10 +638,10 @@ export function getHealthInsuranceOptions({
 		options: [],
 	}
 
-	if(canHavePrivateHealthInsurance(occupation, monthlyIncome, hoursWorkedPerWeek, age)){
+	if(canHavePrivateHealthInsurance(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age)){
 		output.flags.add('private');
 		output.private.eligible = true;
-		output.private.options = pkvOptions({
+		output.private.options = pkvOptions(calculationYear, {
 			age,
 			childrenCount,
 			hoursWorkedPerWeek,
@@ -661,8 +666,8 @@ export function getHealthInsuranceOptions({
 		options: [],
 	};
 
-	if(canHaveKSK(occupation, monthlyIncome, hoursWorkedPerWeek)){
-		output.other.options.push(kskOption(monthlyIncome, age, childrenCount));
+	if(canHaveKSK(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek)){
+		output.other.options.push(kskOption(calculationYear, monthlyIncome, age, childrenCount));
 		output.flags.add('ksk');
 	};
 
@@ -671,11 +676,11 @@ export function getHealthInsuranceOptions({
 	* Free options
 	***************************************************/
 
-	if(canHaveFamilienversicherungFromSpouse(occupation, monthlyIncome, isMarried)){
+	if(canHaveFamilienversicherungFromSpouse(calculationYear, occupation, monthlyIncome, isMarried)){
 		output.flags.add('familienversicherung');
 		output.flags.add('familienversicherung-spouse');
 	}
-	if(canHaveFamilienversicherungFromParents(occupation, monthlyIncome, age)){
+	if(canHaveFamilienversicherungFromParents(calculationYear, occupation, monthlyIncome, age)){
 		output.flags.add('familienversicherung');
 		output.flags.add('familienversicherung-parents');
 	}
@@ -684,7 +689,7 @@ export function getHealthInsuranceOptions({
 		output.flags.add('free');
 	}
 
-	if(canBePaidBySocialBenefits(occupation, monthlyIncome, isApplyingForFirstVisa)){
+	if(canBePaidBySocialBenefits(calculationYear, occupation, monthlyIncome, isApplyingForFirstVisa)){
 		output.flags.add('social-benefits');
 		output.flags.add('free');
 		output.other.options.push({ id: 'social-benefits' });
@@ -719,7 +724,7 @@ export function getHealthInsuranceOptions({
 			output.asList = [output.public, output.expat, output.private];
 		}
 	}
-	else if(isMinijob(occupation, monthlyIncome)){
+	else if(isMinijob(calculationYear, occupation, monthlyIncome)){
 		// Minijobbers can still have expat
 		// Private usually refuses them
 		output.asList = [output.public, output.expat, output.private];

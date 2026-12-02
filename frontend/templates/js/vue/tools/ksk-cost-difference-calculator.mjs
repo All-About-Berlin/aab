@@ -25,21 +25,22 @@ export default {
 		return {
 			metadata,
 			yearlyIncome: userDefaults.yearlyIncome,
+			calculationYear: (new Date()).getFullYear(),
 		}
 	},
 	computed: {
 		minIncome(){
-			return Math.floor(healthInsurance.kskMinimumIncome / 1000) * 1000;
+			return Math.floor(healthInsurance.kskMinimumIncome[this.calculationYear] / 1000) * 1000;
 		},
 		maxIncome() {
-			const maxContributionIncome = Math.max(healthInsurance.maxMonthlyIncome * 12, taxes.beitragsbemessungsgrenze.currentYear.west);
+			const maxContributionIncome = Math.max(healthInsurance.maxMonthlyIncome[this.calculationYear] * 12, taxes.beitragsbemessungsgrenze[this.calculationYear].west);
 			return Math.ceil(maxContributionIncome / 1000) * 1000;
 		},
 		healthInsuranceCostKsk() {
-			return kskOption(this.yearlyIncome / 12, 25, 0).total.personalContribution;
+			return kskOption(this.calculationYear, this.yearlyIncome / 12, 25, 0).total.personalContribution;
 		},
 		healthInsuranceCostNormal() {
-			return gkvOptions({
+			return gkvOptions(this.calculationYear, {
 				age: 25,
 				childrenCount: 0,
 				hoursWorkedPerWeek: 40,
@@ -48,7 +49,7 @@ export default {
 			}).find(o => o.id === 'tk').total.personalContribution;
 		},
 		pensionCost() {
-			return estimateMonthlyPensionContributions(new Date().getFullYear(), this.yearlyIncome / 12, false);
+			return estimateMonthlyPensionContributions(this.calculationYear, this.yearlyIncome / 12, false);
 		},
 		amountSaved() {
 			return this.healthInsuranceCostNormal - (this.healthInsuranceCostKsk + this.pensionCost);

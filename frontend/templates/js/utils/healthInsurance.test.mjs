@@ -8,6 +8,7 @@ import { hasFlag, notHasFlag } from '/js/utils/test.mjs';
 const round = roundCurrency;
 const equal = assert.equal;
 const defaultInsurer = Object.values(healthInsurance.companies)[0];
+const calculationYear = (new Date()).getFullYear();
 
 describe('An unemployed student', () => {
 	const student = {
@@ -164,11 +165,11 @@ describe('A working student', () => {
 		]);
 	});
 
-	describe(`with a minijob (€${taxes.maxMinijobIncome}/m)`, () => {
+	describe(`with a minijob (€${taxes.maxMinijobIncome[calculationYear]}/m)`, () => {
 		testInsuranceOptions({
 			...workingStudent,
 			hoursWorkedPerWeek: 20,
-			monthlyIncome: taxes.maxMinijobIncome,
+			monthlyIncome: taxes.maxMinijobIncome[calculationYear],
 		}, [
 			hasStudentTariff,
 			getsRecommended(['public', 'expat', 'private', 'other']),
@@ -177,11 +178,11 @@ describe('A working student', () => {
 		]);
 	});
 
-	describe(`with a high income (€${Math.ceil(0.75 * healthInsurance.maxNebenjobIncome + 1)}/m)`, () => {
+	describe(`with a high income (€${Math.ceil(0.75 * healthInsurance.maxNebenjobIncome[calculationYear] + 1)}/m)`, () => {
 		testInsuranceOptions({
 			...workingStudent,
 			hoursWorkedPerWeek: 20,
-			monthlyIncome: Math.ceil(0.75 * healthInsurance.maxNebenjobIncome + 1),
+			monthlyIncome: Math.ceil(0.75 * healthInsurance.maxNebenjobIncome[calculationYear] + 1),
 		}, [
 			hasEmployeeTarif,
 			getsRecommended(['public']),
@@ -207,7 +208,7 @@ describe('A working student', () => {
 				testInsuranceOptions({
 					...workingStudent,
 					hoursWorkedPerWeek: 10,
-					monthlyIncome: taxes.maxMinijobIncome,
+					monthlyIncome: taxes.maxMinijobIncome[calculationYear],
 					age: 30,
 					hasEUPublicHealthInsurance: true,
 				}, [
@@ -247,7 +248,7 @@ describe('A working student', () => {
 				testInsuranceOptions({
 					...workingStudent,
 					hoursWorkedPerWeek: 10,
-					monthlyIncome: taxes.maxMinijobIncome,
+					monthlyIncome: taxes.maxMinijobIncome[calculationYear],
 					age: 30,
 				}, [
 					getsRecommended(['expat', 'private', 'other']),
@@ -329,11 +330,11 @@ describe('A self-employed student', () => {
 		});
 	});
 
-	describe(`with a really high income (€${Math.ceil(0.75 * healthInsurance.maxNebenjobIncome + 1)}/m)`, () => {
+	describe(`with a really high income (€${Math.ceil(0.75 * healthInsurance.maxNebenjobIncome[calculationYear] + 1)}/m)`, () => {
 		testInsuranceOptions({
 			...selfEmployedStudent,
 			hoursWorkedPerWeek: 20,
-			monthlyIncome: Math.ceil(0.75 * healthInsurance.maxNebenjobIncome + 1),
+			monthlyIncome: Math.ceil(0.75 * healthInsurance.maxNebenjobIncome[calculationYear] + 1),
 		}, [
 			getsRecommended(['expat', 'private', 'other']),
 			canJoinKSK,
@@ -358,10 +359,10 @@ describe('An apprentice', () => {
 		cannotUseParentsInsurance,
 	];
 
-	describe(`with a €${healthInsurance.azubiFreibetrag}/m income`, () => {
+	describe(`with a €${healthInsurance.azubiFreibetrag[calculationYear]}/m income`, () => {
 		testInsuranceOptions({
 			...apprentice,
-			monthlyIncome: healthInsurance.azubiFreibetrag,
+			monthlyIncome: healthInsurance.azubiFreibetrag[calculationYear],
 		}, [
 			hasAzubiFreeTariff,
 			getsRecommended(['public']),
@@ -369,10 +370,10 @@ describe('An apprentice', () => {
 		]);
 	});
 
-	describe(`with a minijob income (€${taxes.maxMinijobIncome}/m)`, () => {
+	describe(`with a minijob income (€${taxes.maxMinijobIncome[calculationYear]}/m)`, () => {
 		testInsuranceOptions({
 			...apprentice,
-			monthlyIncome: taxes.maxMinijobIncome,
+			monthlyIncome: taxes.maxMinijobIncome[calculationYear],
 		}, [
 			hasAzubiTariff,
 			getsRecommended(['public']),
@@ -388,19 +389,19 @@ describe('An apprentice', () => {
 		]);
 	});
 
-	describe(`with a high income (€${healthInsurance.versicherungspflichtgrenze}/m)`, () => {
+	describe(`with a high income (€${healthInsurance.versicherungspflichtgrenze[calculationYear]}/m)`, () => {
 		testInsuranceOptions({
 			...apprentice,
-			monthlyIncome: healthInsurance.versicherungspflichtgrenze
+			monthlyIncome: healthInsurance.versicherungspflichtgrenze[calculationYear]
 		}, [
 			getsRecommended(['private', 'public']),
 		]);
 	});
 
-	describe(`with a very high income (€${healthInsurance.maxMonthlyIncome * 2}/m)`, () => {
+	describe(`with a very high income (€${healthInsurance.maxMonthlyIncome[calculationYear] * 2}/m)`, () => {
 		testInsuranceOptions({
 			...apprentice,
-			monthlyIncome: healthInsurance.maxMonthlyIncome * 2
+			monthlyIncome: healthInsurance.maxMonthlyIncome[calculationYear] * 2
 		}, [
 			paysMaximumEmployeeAmount,
 			getsRecommended(['private', 'public']),
@@ -422,10 +423,10 @@ describe('An employee', () => {
 		cannotGetFreeInsuranceThroughSocialBenefits,
 	];
 
-	describe(`with a minijob income (€${taxes.maxMinijobIncome}/m)`, () => {
+	describe(`with a minijob income (€${taxes.maxMinijobIncome[calculationYear]}/m)`, () => {
 		const minijobEmployee = {
 			...employee,
-			monthlyIncome: taxes.maxMinijobIncome,
+			monthlyIncome: taxes.maxMinijobIncome[calculationYear],
 		};
 
 		const minijobTests = [
@@ -465,10 +466,10 @@ describe('An employee', () => {
 		});
 	});
 
-	describe(`with a midijob income (€${healthInsurance.maxMidijobIncome}/m)`, () => {
+	describe(`with a midijob income (€${healthInsurance.maxMidijobIncome[calculationYear]}/m)`, () => {
 		testInsuranceOptions({
 			...employee,
-			monthlyIncome: healthInsurance.maxMidijobIncome,
+			monthlyIncome: healthInsurance.maxMidijobIncome[calculationYear],
 		}, [
 			hasMidijobTariff,
 			getsRecommended(['public']),
@@ -478,10 +479,10 @@ describe('An employee', () => {
 		]);
 	});
 
-	describe(`with a normal income (€${healthInsurance.versicherungspflichtgrenze / 2}/m)`, () => {
+	describe(`with a normal income (€${healthInsurance.versicherungspflichtgrenze[calculationYear] / 2}/m)`, () => {
 		testInsuranceOptions({
 			...employee,
-			monthlyIncome: healthInsurance.versicherungspflichtgrenze / 2,
+			monthlyIncome: healthInsurance.versicherungspflichtgrenze[calculationYear] / 2,
 		}, [
 			hasEmployeeTarif,
 			getsRecommended(['public']),
@@ -491,10 +492,10 @@ describe('An employee', () => {
 		]);
 	});
 
-	describe(`with a high income (€${healthInsurance.versicherungspflichtgrenze}/m)`, () => {
+	describe(`with a high income (€${healthInsurance.versicherungspflichtgrenze[calculationYear]}/m)`, () => {
 		testInsuranceOptions({
 			...employee,
-			monthlyIncome: healthInsurance.versicherungspflichtgrenze,
+			monthlyIncome: healthInsurance.versicherungspflichtgrenze[calculationYear],
 		}, [
 			hasEmployeeTarif,
 			paysMaximumEmployeeAmount,
@@ -505,10 +506,10 @@ describe('An employee', () => {
 		]);
 	});
 
-	describe(`with a really high income (€${healthInsurance.versicherungspflichtgrenze * 2}/m)`, () => {
+	describe(`with a really high income (€${healthInsurance.versicherungspflichtgrenze[calculationYear] * 2}/m)`, () => {
 		testInsuranceOptions({
 			...employee,
-			monthlyIncome: healthInsurance.versicherungspflichtgrenze * 2,
+			monthlyIncome: healthInsurance.versicherungspflichtgrenze[calculationYear] * 2,
 		}, [
 			hasEmployeeTarif,
 			paysMaximumEmployeeAmount,
@@ -561,7 +562,7 @@ describe('A freelancer', () => {
 	describe('with EU public insurance', () => {
 		testInsuranceOptions({
 			...freelancer,
-			monthlyIncome: healthInsurance.versicherungspflichtgrenze / 2,
+			monthlyIncome: healthInsurance.versicherungspflichtgrenze[calculationYear] / 2,
 			hasEUPublicHealthInsurance: true,
 		}, [
 			getsRecommended(['public', 'private', 'expat', 'other']),
@@ -571,7 +572,7 @@ describe('A freelancer', () => {
 	describe('with German public insurance', () => {
 		testInsuranceOptions({
 			...freelancer,
-			monthlyIncome: healthInsurance.versicherungspflichtgrenze / 2,
+			monthlyIncome: healthInsurance.versicherungspflichtgrenze[calculationYear] / 2,
 			hasGermanPublicHealthInsurance: true,
 		}, [
 			getsRecommended(['public', 'private', 'other']),
@@ -581,17 +582,17 @@ describe('A freelancer', () => {
 	describe('without insurance', () => {
 		testInsuranceOptions({
 			...freelancer,
-			monthlyIncome: healthInsurance.versicherungspflichtgrenze / 2,
+			monthlyIncome: healthInsurance.versicherungspflichtgrenze[calculationYear] / 2,
 			hasEUPublicHealthInsurance: false,
 		}, [
 			getsRecommended(['private', 'expat', 'other']),
 		]);
 	});
 
-	describe(`with an income below the KSK minimum (€${healthInsurance.kskMinimumIncome}/y)`, () => {
+	describe(`with an income below the KSK minimum (€${healthInsurance.kskMinimumIncome[calculationYear]}/y)`, () => {
 		testInsuranceOptions({
 			...freelancer,
-			monthlyIncome: (healthInsurance.kskMinimumIncome / 12) - 1,
+			monthlyIncome: (healthInsurance.kskMinimumIncome[calculationYear] / 12) - 1,
 		}, [
 			cannotJoinKSK,
 			doesNotEarnEnoughForPrivate,
@@ -599,10 +600,10 @@ describe('A freelancer', () => {
 		]);
 	});
 
-	describe(`with a negligible income (€${healthInsurance.maxFamilienversicherungIncome}/m)`, () => {
+	describe(`with a negligible income (€${healthInsurance.maxFamilienversicherungIncome[calculationYear]}/m)`, () => {
 		testInsuranceOptions({
 			...freelancer,
-			monthlyIncome: healthInsurance.maxFamilienversicherungIncome,
+			monthlyIncome: healthInsurance.maxFamilienversicherungIncome[calculationYear],
 		}, [
 			paysMinimumSelfEmployedAmount,
 			doesNotEarnEnoughForPrivate,
@@ -613,10 +614,10 @@ describe('A freelancer', () => {
 		]);
 	});
 
-	describe(`with a minijob income (€${taxes.maxMinijobIncome}/m)`, () => {
+	describe(`with a minijob income (€${taxes.maxMinijobIncome[calculationYear]}/m)`, () => {
 		testInsuranceOptions({
 			...freelancer,
-			monthlyIncome: taxes.maxMinijobIncome,
+			monthlyIncome: taxes.maxMinijobIncome[calculationYear],
 		}, [
 			hasSelfEmployedTariff,
 			paysMinimumSelfEmployedAmount,
@@ -639,10 +640,10 @@ describe('A freelancer', () => {
 		]);
 	});
 
-	describe(`with a normal income (€${healthInsurance.versicherungspflichtgrenze / 2}/m)`, () => {
+	describe(`with a normal income (€${healthInsurance.versicherungspflichtgrenze[calculationYear] / 2}/m)`, () => {
 		testInsuranceOptions({
 			...freelancer,
-			monthlyIncome: healthInsurance.versicherungspflichtgrenze / 2,
+			monthlyIncome: healthInsurance.versicherungspflichtgrenze[calculationYear] / 2,
 		}, [
 			earnsEnoughForPrivate,
 			getsRecommended(['public', 'private', 'expat', 'other']),
@@ -650,10 +651,10 @@ describe('A freelancer', () => {
 		]);
 	});
 
-	describe(`with a high income (€${healthInsurance.maxMonthlyIncome}/m)`, () => {
+	describe(`with a high income (€${healthInsurance.maxMonthlyIncome[calculationYear]}/m)`, () => {
 		testInsuranceOptions({
 			...freelancer,
-			monthlyIncome: healthInsurance.maxMonthlyIncome,
+			monthlyIncome: healthInsurance.maxMonthlyIncome[calculationYear],
 		}, [
 			paysMaximumSelfEmployedAmount,
 			earnsEnoughForPrivate,
@@ -662,10 +663,10 @@ describe('A freelancer', () => {
 		]);
 	});
 
-	describe(`with a very high income (€${healthInsurance.maxMonthlyIncome * 2}/m)`, () => {
+	describe(`with a very high income (€${healthInsurance.maxMonthlyIncome[calculationYear] * 2}/m)`, () => {
 		testInsuranceOptions({
 			...freelancer,
-			monthlyIncome: healthInsurance.maxMonthlyIncome * 2,
+			monthlyIncome: healthInsurance.maxMonthlyIncome[calculationYear] * 2,
 		}, [
 			paysMaximumSelfEmployedAmount,
 			earnsEnoughForPrivate,
@@ -795,34 +796,34 @@ describe('A married person', () => {
 		]);
 	});
 
-	describe(`with a negligible income (€${healthInsurance.maxFamilienversicherungIncome}/m)`, () => {
+	describe(`with a negligible income (€${healthInsurance.maxFamilienversicherungIncome[calculationYear]}/m)`, () => {
 		testInsuranceOptions({
 			isMarried: true,
 			occupation: 'unemployed',
 			hoursWorkedPerWeek: 10,
-			monthlyIncome: healthInsurance.maxFamilienversicherungIncome,
+			monthlyIncome: healthInsurance.maxFamilienversicherungIncome[calculationYear],
 		}, [
 			canUseSpouseInsurance,
 		]);
 	});
 
-	describe(`with a minijob income (€${taxes.maxMinijobIncome}/m)`, () => {
+	describe(`with a minijob income (€${taxes.maxMinijobIncome[calculationYear]}/m)`, () => {
 		testInsuranceOptions({
 			isMarried: true,
 			occupation: 'employee',
 			hoursWorkedPerWeek: 10,
-			monthlyIncome: taxes.maxMinijobIncome,
+			monthlyIncome: taxes.maxMinijobIncome[calculationYear],
 		}, [
 			canUseSpouseInsurance,
 		]);
 	});
 
-	describe(`with a higher income (€${taxes.maxMinijobIncome + 1}/m)`, () => {
+	describe(`with a higher income (€${taxes.maxMinijobIncome[calculationYear] + 1}/m)`, () => {
 		testInsuranceOptions({
 			isMarried: true,
 			occupation: 'employee',
 			hoursWorkedPerWeek: 10,
-			monthlyIncome: taxes.maxMinijobIncome + 1,
+			monthlyIncome: taxes.maxMinijobIncome[calculationYear] + 1,
 		}, [
 			cannotUseSpouseInsurance,
 		]);
@@ -944,9 +945,8 @@ describe('Pflegeversicherung', () => {
 	});
 });
 
-
 function testInsuranceOptions(params, tests){
-	const output = getHealthInsuranceOptions({
+	const output = getHealthInsuranceOptions(calculationYear, {
 		age: 40,
 		childrenCount: 0,
 		hasEUPublicHealthInsurance: false,
@@ -1004,37 +1004,37 @@ function paysMaximumEmployeeAmount(output) {
 
 		assert.deepEqual(o.baseContribution, {
 			totalRate: healthInsurance.defaultRate,
-			totalContribution: round(healthInsurance.maxMonthlyIncome * healthInsurance.defaultRate),
+			totalContribution: round(healthInsurance.maxMonthlyIncome[calculationYear] * healthInsurance.defaultRate),
 			employerRate: healthInsurance.defaultRate / 2,
-			employerContribution: round(healthInsurance.maxMonthlyIncome * healthInsurance.defaultRate / 2),
+			employerContribution: round(healthInsurance.maxMonthlyIncome[calculationYear] * healthInsurance.defaultRate / 2),
 			personalRate: healthInsurance.defaultRate / 2,
-			personalContribution: round(healthInsurance.maxMonthlyIncome * healthInsurance.defaultRate / 2),
+			personalContribution: round(healthInsurance.maxMonthlyIncome[calculationYear] * healthInsurance.defaultRate / 2),
 		});
 
 		assert.deepEqual(o.zusatzbeitrag, {
-			totalRate: defaultInsurer.zusatzbeitrag,
-			totalContribution: round(healthInsurance.maxMonthlyIncome * defaultInsurer.zusatzbeitrag),
-			employerRate: defaultInsurer.zusatzbeitrag / 2,
-			employerContribution: round(healthInsurance.maxMonthlyIncome * defaultInsurer.zusatzbeitrag / 2),
-			personalRate: defaultInsurer.zusatzbeitrag / 2,
-			personalContribution: round(healthInsurance.maxMonthlyIncome * defaultInsurer.zusatzbeitrag / 2),
+			totalRate: defaultInsurer.zusatzbeitrag[calculationYear],
+			totalContribution: round(healthInsurance.maxMonthlyIncome[calculationYear] * defaultInsurer.zusatzbeitrag[calculationYear]),
+			employerRate: defaultInsurer.zusatzbeitrag[calculationYear] / 2,
+			employerContribution: round(healthInsurance.maxMonthlyIncome[calculationYear] * defaultInsurer.zusatzbeitrag[calculationYear] / 2),
+			personalRate: defaultInsurer.zusatzbeitrag[calculationYear] / 2,
+			personalContribution: round(healthInsurance.maxMonthlyIncome[calculationYear] * defaultInsurer.zusatzbeitrag[calculationYear] / 2),
 		});
 
 		assert.deepEqual(o.pflegeversicherung, {
-			totalRate: pflegeversicherung.defaultRate,
-			totalContribution: round(healthInsurance.maxMonthlyIncome * pflegeversicherung.defaultRate),
-			employerRate: pflegeversicherung.employerRate,
-			employerContribution: round(healthInsurance.maxMonthlyIncome * pflegeversicherung.employerRate),
-			personalRate: pflegeversicherung.defaultRate - pflegeversicherung.employerRate,
-			personalContribution: round(healthInsurance.maxMonthlyIncome * o.pflegeversicherung.personalRate),
+			totalRate: pflegeversicherung.defaultRate[calculationYear],
+			totalContribution: round(healthInsurance.maxMonthlyIncome[calculationYear] * pflegeversicherung.defaultRate[calculationYear]),
+			employerRate: pflegeversicherung.employerRate[calculationYear],
+			employerContribution: round(healthInsurance.maxMonthlyIncome[calculationYear] * pflegeversicherung.employerRate[calculationYear]),
+			personalRate: pflegeversicherung.defaultRate[calculationYear] - pflegeversicherung.employerRate[calculationYear],
+			personalContribution: round(healthInsurance.maxMonthlyIncome[calculationYear] * o.pflegeversicherung.personalRate),
 		});
 
 		equal(
 			o.total.employerContribution,
 			round(
-				round(healthInsurance.maxMonthlyIncome * healthInsurance.defaultRate / 2)
-				+ round(healthInsurance.maxMonthlyIncome * defaultInsurer.zusatzbeitrag / 2)
-				+ round(healthInsurance.maxMonthlyIncome * pflegeversicherung.employerRate)
+				round(healthInsurance.maxMonthlyIncome[calculationYear] * healthInsurance.defaultRate / 2)
+				+ round(healthInsurance.maxMonthlyIncome[calculationYear] * defaultInsurer.zusatzbeitrag[calculationYear] / 2)
+				+ round(healthInsurance.maxMonthlyIncome[calculationYear] * pflegeversicherung.employerRate[calculationYear])
 			)
 		);
 	});
@@ -1048,13 +1048,13 @@ function hasMinijobTariff(output, paysPflegeversicherungSurchargeRate){
 		hasFlag(output, 'public-tariff-selfPay')();
 		hasFlag(output, 'public-min-contribution')();
 
-		equal(o.baseContribution.totalContribution, round(healthInsurance.minMonthlyIncome * healthInsurance.selfPayRate));
-		equal(o.zusatzbeitrag.totalContribution, round(healthInsurance.minMonthlyIncome * defaultInsurer.zusatzbeitrag));
+		equal(o.baseContribution.totalContribution, round(healthInsurance.minMonthlyIncome[calculationYear] * healthInsurance.selfPayRate[calculationYear]));
+		equal(o.zusatzbeitrag.totalContribution, round(healthInsurance.minMonthlyIncome[calculationYear] * defaultInsurer.zusatzbeitrag[calculationYear]));
 		if(paysPflegeversicherungSurchargeRate){
-			equal(o.pflegeversicherung.totalContribution, round(pflegeversicherung.surchargeRate * healthInsurance.minMonthlyIncome));
+			equal(o.pflegeversicherung.totalContribution, round(pflegeversicherung.surchargeRate[calculationYear] * healthInsurance.minMonthlyIncome[calculationYear]));
 		}
 		else{
-			equal(o.pflegeversicherung.totalContribution, round(pflegeversicherung.defaultRate * healthInsurance.minMonthlyIncome));
+			equal(o.pflegeversicherung.totalContribution, round(pflegeversicherung.defaultRate[calculationYear] * healthInsurance.minMonthlyIncome[calculationYear]));
 		}
 		equal(o.total.employerContribution, 0);
 	});
@@ -1084,13 +1084,13 @@ function paysMinimumSelfEmployedAmount(output, paysPflegeversicherungSurchargeRa
 		hasFlag(output, 'public-tariff-selfEmployed')();
 		hasFlag(output, 'public-min-contribution')();
 
-		equal(o.baseContribution.totalContribution, round(healthInsurance.minMonthlyIncome * healthInsurance.selfPayRate));
-		equal(o.zusatzbeitrag.totalContribution, round(healthInsurance.minMonthlyIncome * defaultInsurer.zusatzbeitrag));
+		equal(o.baseContribution.totalContribution, round(healthInsurance.minMonthlyIncome[calculationYear] * healthInsurance.selfPayRate[calculationYear]));
+		equal(o.zusatzbeitrag.totalContribution, round(healthInsurance.minMonthlyIncome[calculationYear] * defaultInsurer.zusatzbeitrag[calculationYear]));
 		if(paysPflegeversicherungSurchargeRate){
-			equal(o.pflegeversicherung.totalContribution, round(healthInsurance.minMonthlyIncome * pflegeversicherung.surchargeRate));
+			equal(o.pflegeversicherung.totalContribution, round(healthInsurance.minMonthlyIncome[calculationYear] * pflegeversicherung.surchargeRate[calculationYear]));
 		}
 		else{
-			equal(o.pflegeversicherung.totalContribution, round(healthInsurance.minMonthlyIncome * pflegeversicherung.defaultRate));
+			equal(o.pflegeversicherung.totalContribution, round(healthInsurance.minMonthlyIncome[calculationYear] * pflegeversicherung.defaultRate[calculationYear]));
 		}
 		equal(o.total.employerContribution, 0);
 	});
@@ -1102,9 +1102,9 @@ function paysMaximumSelfEmployedAmount(output) {
 		hasFlag(output, 'public-tariff-selfEmployed')();
 		hasFlag(output, 'public-max-contribution')();
 
-		equal(o.baseContribution.totalContribution, round(healthInsurance.maxMonthlyIncome * healthInsurance.selfPayRate));
-		equal(o.zusatzbeitrag.totalContribution, round(healthInsurance.maxMonthlyIncome * defaultInsurer.zusatzbeitrag));
-		equal(o.pflegeversicherung.totalContribution, round(healthInsurance.maxMonthlyIncome * pflegeversicherung.defaultRate));
+		equal(o.baseContribution.totalContribution, round(healthInsurance.maxMonthlyIncome[calculationYear] * healthInsurance.selfPayRate[calculationYear]));
+		equal(o.zusatzbeitrag.totalContribution, round(healthInsurance.maxMonthlyIncome[calculationYear] * defaultInsurer.zusatzbeitrag[calculationYear]));
+		equal(o.pflegeversicherung.totalContribution, round(healthInsurance.maxMonthlyIncome[calculationYear] * pflegeversicherung.defaultRate[calculationYear]));
 		equal(o.total.employerContribution, 0);
 	});
 }
@@ -1116,14 +1116,14 @@ function paysMinimumSelfPayAmount(output, paysPflegeversicherungSurchargeRate){
 		hasFlag(output, 'public-tariff-selfPay')();
 		hasFlag(output, 'public-min-contribution')();
 
-		equal(o.baseContribution.totalContribution, round(healthInsurance.minMonthlyIncome * healthInsurance.selfPayRate));
-		equal(o.zusatzbeitrag.totalContribution, round(healthInsurance.minMonthlyIncome * defaultInsurer.zusatzbeitrag));
+		equal(o.baseContribution.totalContribution, round(healthInsurance.minMonthlyIncome[calculationYear] * healthInsurance.selfPayRate[calculationYear]));
+		equal(o.zusatzbeitrag.totalContribution, round(healthInsurance.minMonthlyIncome[calculationYear] * defaultInsurer.zusatzbeitrag[calculationYear]));
 
 		if(paysPflegeversicherungSurchargeRate){
-			equal(o.pflegeversicherung.totalContribution, round(healthInsurance.minMonthlyIncome * pflegeversicherung.surchargeRate));
+			equal(o.pflegeversicherung.totalContribution, round(healthInsurance.minMonthlyIncome[calculationYear] * pflegeversicherung.surchargeRate[calculationYear]));
 		}
 		else{
-			equal(o.pflegeversicherung.totalContribution, round(healthInsurance.minMonthlyIncome * pflegeversicherung.defaultRate));
+			equal(o.pflegeversicherung.totalContribution, round(healthInsurance.minMonthlyIncome[calculationYear] * pflegeversicherung.defaultRate[calculationYear]));
 		}
 		equal(o.total.employerContribution, 0);
 	});
@@ -1151,15 +1151,15 @@ function hasStudentTariff(output) {
 		});
 
 		assert.deepEqual(o.zusatzbeitrag, {
-			totalRate: defaultInsurer.zusatzbeitrag,
-			totalContribution: round(bafog.bedarfssatz * defaultInsurer.zusatzbeitrag),
+			totalRate: defaultInsurer.zusatzbeitrag[calculationYear],
+			totalContribution: round(bafog.bedarfssatz * defaultInsurer.zusatzbeitrag[calculationYear]),
 			employerRate: 0,
 			employerContribution: 0,
-			personalRate: defaultInsurer.zusatzbeitrag,
-			personalContribution: round(bafog.bedarfssatz * defaultInsurer.zusatzbeitrag),
+			personalRate: defaultInsurer.zusatzbeitrag[calculationYear],
+			personalContribution: round(bafog.bedarfssatz * defaultInsurer.zusatzbeitrag[calculationYear]),
 		});
 
-		const pflegeversicherungRate = pflegeversicherung.defaultRate;
+		const pflegeversicherungRate = pflegeversicherung.defaultRate[calculationYear];
 
 		assert.deepEqual(o.pflegeversicherung, {
 			totalRate: pflegeversicherungRate,
@@ -1181,14 +1181,14 @@ function isNotWerkstudentDueToIncome(output, paysPflegeversicherungSurchargeRate
 		hasFlag(output, 'public-not-werkstudent')();
 		notHasFlag(output, 'public-tariff-student')();
 
-		const income = Math.ceil(0.75 * healthInsurance.maxNebenjobIncome + 1);
+		const income = Math.ceil(0.75 * healthInsurance.maxNebenjobIncome[calculationYear] + 1);
 		equal(o.baseContribution.totalContribution, round(income * healthInsurance.defaultRate));
-		equal(o.zusatzbeitrag.totalContribution, round(income * defaultInsurer.zusatzbeitrag));
+		equal(o.zusatzbeitrag.totalContribution, round(income * defaultInsurer.zusatzbeitrag[calculationYear]));
 		if(paysPflegeversicherungSurchargeRate){
-			equal(o.pflegeversicherung.totalContribution, round(income * pflegeversicherung.surchargeRate));
+			equal(o.pflegeversicherung.totalContribution, round(income * pflegeversicherung.surchargeRate[calculationYear]));
 		}
 		else{
-			equal(o.pflegeversicherung.totalContribution, round(income * pflegeversicherung.defaultRate));
+			equal(o.pflegeversicherung.totalContribution, round(income * pflegeversicherung.defaultRate[calculationYear]));
 		}
 
 	});
@@ -1204,22 +1204,22 @@ function isNotWerkstudentDueToHoursWorked(output, paysPflegeversicherungSurcharg
 function paysPflegeversicherungSurchargeRate(output){
 	it('pays a Pflegeversicherung surcharge', () => {
 		hasFlag(output, 'public-pflegeversicherung-surcharge')();
-		equal(output.public.options[0].pflegeversicherung.totalRate, pflegeversicherung.surchargeRate);
+		equal(output.public.options[0].pflegeversicherung.totalRate, pflegeversicherung.surchargeRate[calculationYear]);
 	});
 }
 function paysPflegeversicherungDefaultRate(output){
 	it('pays the default Pflegeversicherung rate', () => {
 		notHasFlag(output, 'public-pflegeversicherung-surcharge')();
-		equal(output.public.options[0].pflegeversicherung.totalRate, pflegeversicherung.defaultRate);
+		equal(output.public.options[0].pflegeversicherung.totalRate, pflegeversicherung.defaultRate[calculationYear]);
 	});
 }
 function paysPflegeversicherungDiscountRate(discountTimes){
 	return function(output){
-		it(`pays the default Pflegeversicherung rate with a ${discountTimes} x ${pflegeversicherung.discountPerChild * 100}% discount`, () => {
+		it(`pays the default Pflegeversicherung rate with a ${discountTimes} x ${pflegeversicherung.discountPerChild[calculationYear] * 100}% discount`, () => {
 			notHasFlag(output, 'public-pflegeversicherung-surcharge')();
 			equal(
 				output.public.options[0].pflegeversicherung.totalRate,
-				pflegeversicherung.defaultRate - (pflegeversicherung.discountPerChild * discountTimes)
+				pflegeversicherung.defaultRate[calculationYear] - (pflegeversicherung.discountPerChild[calculationYear] * discountTimes)
 			);
 		});
 	}

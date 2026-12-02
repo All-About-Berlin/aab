@@ -2,35 +2,37 @@ import { taxes } from '/js/utils/constants.mjs';
 import { calculateIncomeTax, calculateChurchTax, calculateSolidarityTax, calculateUnemploymentInsurance } from '/js/utils/tax.mjs';
 import { assert } from '/js/libs/chai.mjs';
 
+const calculationYear = (new Date()).getFullYear();
+
 describe('calculateUnemploymentInsurance', () => {
 	const testCases = [
 		{
 			name: 'an employee with a very high income in West Germany',
-			args: [200000, 'employee', false],
+			args: [calculationYear, 200000, 'employee', false],
 			output: {
 				flags: ['max-contribution'],
-				unemploymentInsurance: taxes.beitragsbemessungsgrenze.currentYear.west * taxes.arbeitslosenversicherungRate,
+				unemploymentInsurance: taxes.beitragsbemessungsgrenze[calculationYear].west * taxes.arbeitslosenversicherungRate[calculationYear],
 			},
 		},
 		{
 			name: 'an employee with a very high income in East Germany',
-			args: [200000, 'employee', true],
+			args: [calculationYear, 200000, 'employee', true],
 			output: {
 				flags: ['max-contribution'],
-				unemploymentInsurance: taxes.beitragsbemessungsgrenze.currentYear.east * taxes.arbeitslosenversicherungRate,
+				unemploymentInsurance: taxes.beitragsbemessungsgrenze[calculationYear].east * taxes.arbeitslosenversicherungRate[calculationYear],
 			},
 		},
 		{
 			name: 'an employee with a very high income in East Germany',
-			args: [50000, 'employee', true],
+			args: [calculationYear, 50000, 'employee', true],
 			output: {
 				flags: [],
-				unemploymentInsurance: 50000 * taxes.arbeitslosenversicherungRate,
+				unemploymentInsurance: 50000 * taxes.arbeitslosenversicherungRate[calculationYear],
 			},
 		},
 		{
 			name: 'a freelancer',
-			args: [200000, 'selfEmployed', true],
+			args: [calculationYear, 200000, 'selfEmployed', true],
 			output: {
 				flags: ['optional'],
 				unemploymentInsurance: 0,
@@ -38,7 +40,7 @@ describe('calculateUnemploymentInsurance', () => {
 		},
 		{
 			name: 'a minijobber',
-			args: [taxes.maxMinijobIncome * 12, 'employee', false],
+			args: [calculationYear, taxes.maxMinijobIncome[calculationYear] * 12, 'employee', false],
 			output: {
 				flags: ['none', 'minijob',],
 				unemploymentInsurance: 0,
@@ -46,15 +48,15 @@ describe('calculateUnemploymentInsurance', () => {
 		},
 		{
 			name: 'an Azubi',
-			args: [taxes.maxMinijobIncome * 12, 'azubi', false],
+			args: [calculationYear, taxes.maxMinijobIncome[calculationYear] * 12, 'azubi', false],
 			output: {
 				flags: ['azubi'],
-				unemploymentInsurance: taxes.maxMinijobIncome * 12 * taxes.arbeitslosenversicherungRate,
+				unemploymentInsurance: taxes.maxMinijobIncome[calculationYear] * 12 * taxes.arbeitslosenversicherungRate[calculationYear],
 			},
 		},
 		{
 			name: 'an unemployed person',
-			args: [2000, 'unemployed', false],
+			args: [calculationYear, 2000, 'unemployed', false],
 			output: {
 				flags: ['none', 'unemployed',],
 				unemploymentInsurance: 0,
@@ -183,7 +185,7 @@ describe.skip('calculateIncomeTax', () => {
 
 	testCases.forEach(testCase => {
 		it(`calculates the correct values for a ${testCase.yearlyIncome}€ income`, function() {
-			const output = calculateIncomeTax(testCase.yearlyIncome, testCase.splittingTarif);
+			const output = calculateIncomeTax(calculationYear, testCase.yearlyIncome, testCase.splittingTarif);
 			testCase.output.flags = Array.from(testCase.output.flags).sort();
 			output.flags = Array.from(output.flags).sort();
 			assert.deepEqual(output, testCase.output);
@@ -218,7 +220,7 @@ describe('calculateChurchTax', () => {
 
 	testCases.forEach(testCase => {
 		it(`calculates the correct values for a ${testCase.incomeTax}€ income tax`, function() {
-			const output = calculateChurchTax(testCase.incomeTax, testCase.germanState);
+			const output = calculateChurchTax(calculationYear, testCase.incomeTax, testCase.germanState);
 			assert.deepEqual(testCase.output, output);
 		});
 	});
@@ -265,7 +267,7 @@ describe.skip('calculateSolidarityTax', () => {
 
 	testCases.forEach(testCase => {
 		it(`calculates the correct values for a ${testCase.incomeTax}€ income tax`, function() {
-			const output = calculateSolidarityTax(testCase.incomeTax);
+			const output = calculateSolidarityTax(calculationYear, testCase.incomeTax);
 			assert.deepEqual(testCase.output, output);
 		});
 	});

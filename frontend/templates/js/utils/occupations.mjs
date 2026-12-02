@@ -21,27 +21,27 @@ export function isStudent(occupation){
 	return ['studentUnemployed', 'studentEmployee', 'studentSelfEmployed'].includes(occupation);
 }
 
-export function isLowIncome(monthlyIncome){
-	return monthlyIncome <= taxes.maxMinijobIncome;
+export function isLowIncome(calculationYear, monthlyIncome){
+	return monthlyIncome <= taxes.maxMinijobIncome[calculationYear];
 }
 
-export function isMinijob(occupation, monthlyIncome){
+export function isMinijob(calculationYear, occupation, monthlyIncome){
 	// Note: A minijob does not guarantee the minijob (self-pay) tariff.
 	// A student with a minijob would still pay the student tariff.
 	return (
 		isEmployed(occupation)
 		&& occupation !== 'azubi' // No minijob tariff for an Ausbildung
-		&& monthlyIncome <= taxes.maxMinijobIncome
+		&& monthlyIncome <= taxes.maxMinijobIncome[calculationYear]
 	);
 }
 
-export function isMidijob(occupation, monthlyIncome){
+export function isMidijob(calculationYear, occupation, monthlyIncome){
 	// No midijob tariff for Azubis
 	// https://www.haufe.de/sozialwesen/versicherungen-beitraege/auszubildende-besonderheiten-bei-den-neuen/besonderheiten-bei-der-beitragsberechnung_240_94670.html
 	return (
 		isEmployed(occupation)
 		&& occupation !== 'azubi'
-		&& !isMinijob(occupation, monthlyIncome)
-		&& monthlyIncome <= healthInsurance.maxMidijobIncome
+		&& !isMinijob(calculationYear, occupation, monthlyIncome)
+		&& monthlyIncome <= healthInsurance.maxMidijobIncome[calculationYear]
 	);
 }

@@ -126,6 +126,7 @@ export default {
 			pflegeversicherung,
 			healthInsurance,
 			seamusWolf,
+			calculationYear: (new Date()).getFullYear(),
 		};
 	},
 	mounted(){
@@ -147,12 +148,12 @@ export default {
 
 		askForCurrentInsurance(){
 			// Check if having EU/German public health insurance would change the recommendations
-			const flagsWithoutPublicInsurance = getHealthInsuranceOptions({
+			const flagsWithoutPublicInsurance = getHealthInsuranceOptions(this.calculationYear, {
 				...this.calculatorParams,
 				hasEUPublicHealthInsurance: false,
 				hasGermanPublicHealthInsurance: false,
 			}).flags;
-			const flagsWithPublicInsurance = getHealthInsuranceOptions({
+			const flagsWithPublicInsurance = getHealthInsuranceOptions(this.calculationYear, {
 				...this.calculatorParams,
 				hasEUPublicHealthInsurance: true,
 				hasGermanPublicHealthInsurance: true,

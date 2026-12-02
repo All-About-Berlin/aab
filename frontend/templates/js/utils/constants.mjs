@@ -18,40 +18,91 @@ export const seamusWolf = {
 
 export const healthInsurance = {
 	defaultRate: backendConstants.GKV_BASE_RATE_EMPLOYEE/100,
-	selfPayRate: backendConstants.GKV_BASE_RATE_SELF_PAY/100,  // Rate without Krankengeld
+	selfPayRate: {  // Rate without Krankengeld
+		2026: 0.14,
+		2027: backendConstants.GKV_BASE_RATE_SELF_PAY/100,
+	},
 	studentRate: backendConstants.GKV_BASE_RATE_STUDENT/100,
-	minMonthlyIncome: backendConstants.GKV_MIN_INCOME,
-	maxMonthlyIncome: backendConstants.GKV_MAX_INCOME/12,
+	minMonthlyIncome: {
+		2026: 1318.33,
+		2027: backendConstants.GKV_MIN_INCOME,
+	},
+	maxMonthlyIncome: {
+		2026: 5812.50,
+		2027: backendConstants.GKV_MAX_INCOME/12,
+	},
 	minPrivateMonthlyIncome: backendConstants.PKV_MIN_INCOME/12, // Below this amount you get rejected
-	versicherungspflichtgrenze: backendConstants.GKV_VERSICHERUNGSPFLICHTGRENZE/12,
-	maxFamilienversicherungIncome: backendConstants.GKV_FAMILIENVERSICHERUNG_MAX_INCOME,
-	maxMidijobIncome: backendConstants.MIDIJOB_MAX_INCOME,
-	azubiFreibetrag: backendConstants.GKV_AZUBI_FREIBETRAG,
-	maxNebenjobIncome: backendConstants.GKV_NEBENJOB_MAX_INCOME,
-	factorF: backendConstants.GKV_FACTOR_F,
-	kskMinimumIncome: backendConstants.KSK_MIN_INCOME,
-	kskMinimumHealthInsuranceIncome: backendConstants.KSK_MIN_HEALTH_INSURANCE_INCOME,
-	averageZusatzbeitrag: backendConstants.GKV_ZUSATZBEITRAG_AVERAGE/100,
+	versicherungspflichtgrenze: {
+		2026: 6450,
+		2027: backendConstants.GKV_VERSICHERUNGSPFLICHTGRENZE/12,
+	},
+	maxFamilienversicherungIncome: {
+		2026: 565,
+		2027: backendConstants.GKV_FAMILIENVERSICHERUNG_MAX_INCOME,
+	},
+	maxMidijobIncome: {
+		2026: 2000,
+		2027: backendConstants.MIDIJOB_MAX_INCOME,
+	},
+	azubiFreibetrag: {
+		2026: 325,
+		2027: backendConstants.GKV_AZUBI_FREIBETRAG,
+	},
+	maxNebenjobIncome: {
+		2026: 2966.25,
+		2027: backendConstants.GKV_NEBENJOB_MAX_INCOME,
+	},
+	factorF: {
+		2026: 0.6619,
+		2027: backendConstants.GKV_FACTOR_F,
+	},
+	kskMinimumIncome: {
+		2026: 3900,
+		2027: backendConstants.KSK_MIN_INCOME,
+	},
+	kskMinimumHealthInsuranceIncome: {
+		2026: 7910,
+		2027: backendConstants.KSK_MIN_HEALTH_INSURANCE_INCOME,
+	},
+	averageZusatzbeitrag: {
+		2026: 0.029,
+		2027: backendConstants.GKV_ZUSATZBEITRAG_AVERAGE/100,
+	},
 	companies: {
 		aok: {
 			name: 'AOK Nordost',
-			zusatzbeitrag: backendConstants.GKV_ZUSATZBEITRAG_AOK/100,
+			zusatzbeitrag: {
+				2026: 0.035,
+				2027: backendConstants.GKV_ZUSATZBEITRAG_AOK/100,
+			},
 		},
 		barmer: {
 			name: 'Barmer',
-			zusatzbeitrag: backendConstants.GKV_ZUSATZBEITRAG_BARMER/100,
+			zusatzbeitrag: {
+				2026: 0.0329,
+				2027: backendConstants.GKV_ZUSATZBEITRAG_BARMER/100,
+			},
 		},
 		dak: {
 			name: 'DAK',
-			zusatzbeitrag: backendConstants.GKV_ZUSATZBEITRAG_DAK/100,
+			zusatzbeitrag: {
+				2026: 0.032,
+				2027: backendConstants.GKV_ZUSATZBEITRAG_DAK/100,
+			},
 		},
 		hkk: {
 			name: 'hkk',
-			zusatzbeitrag: backendConstants.GKV_ZUSATZBEITRAG_HKK/100,
+			zusatzbeitrag: {
+				2026: 0.0259,
+				2027: backendConstants.GKV_ZUSATZBEITRAG_HKK/100,
+			},
 		},
 		tk: {
 			name: 'Techniker Krankenkasse',
-			zusatzbeitrag: backendConstants.GKV_ZUSATZBEITRAG_TK/100,
+			zusatzbeitrag: {
+				2026: 0.0269,
+				2027: backendConstants.GKV_ZUSATZBEITRAG_TK/100,
+			},
 		},
 	},
 	private: {
@@ -496,22 +547,46 @@ export const insuranceCosts = {
 };
 
 export const pflegeversicherung = {
-	defaultRate: backendConstants.PFLEGEVERSICHERUNG_BASE_RATE/100,
-	surchargeRate: backendConstants.PFLEGEVERSICHERUNG_MAX_RATE/100,
-	discountPerChild: backendConstants.PFLEGEVERSICHERUNG_DISCOUNT_PER_CHILD/100,
+	defaultRate: {
+		2026: 3.6/100,
+		2027: backendConstants.PFLEGEVERSICHERUNG_BASE_RATE/100,
+	},
+	surchargeRate: {
+		2026: 0.042,
+		2027: backendConstants.PFLEGEVERSICHERUNG_MAX_RATE/100,
+	},
+	discountPerChild: {
+		2026: 0.0025,
+		2027: backendConstants.PFLEGEVERSICHERUNG_DISCOUNT_PER_CHILD/100,
+	},
 	minimumChildCountForDiscount: backendConstants.PFLEGEVERSICHERUNG_DISCOUNT_MIN_CHILDREN,
 	maximumChildCountForDiscount: backendConstants.PFLEGEVERSICHERUNG_DISCOUNT_MAX_CHILDREN,
-	employerRate: backendConstants.PFLEGEVERSICHERUNG_BASE_RATE/100/2, // Employer doesn't contribute to surcharge
+	employerRate: {  // Employer doesn't contribute to surcharge
+		2026: 3.6/100/2,
+		2027: backendConstants.PFLEGEVERSICHERUNG_BASE_RATE/100/2,
+	},
 	defaultRateMaxAge: backendConstants.PFLEGEVERSICHERUNG_BASE_RATE_MAX_AGE, // Above this age, if you don't have kids, you pay the surchargeRate
 };
 
 export const taxes = {
 	church: {
-		default: backendConstants.CHURCH_TAX_RATE / 100,
-		bw: backendConstants.CHURCH_TAX_RATE_BW_BY / 100,
-		by: backendConstants.CHURCH_TAX_RATE_BW_BY / 100,
+		default: {
+			2026: 9/100,
+			2027: backendConstants.CHURCH_TAX_RATE / 100,
+		},
+		bw: {
+			2026: 8/100,
+			2027: backendConstants.CHURCH_TAX_RATE_BW_BY / 100,
+		},
+		by: {
+			2026: 8/100,
+			2027: backendConstants.CHURCH_TAX_RATE_BW_BY / 100,
+		},
 	},
-	arbeitslosenversicherungRate: backendConstants.ARBEITSLOSENVERSICHERUNG_EMPLOYEE_RATE/100,
+	arbeitslosenversicherungRate: {
+		2026: 0.013,
+		2027: backendConstants.ARBEITSLOSENVERSICHERUNG_EMPLOYEE_RATE/100,
+	},
 	beitragsbemessungsgrenze: {
 		2000: { west: 4500 * 12, east: 3750 * 12 },
 		2001: { west: 4500 * 12, east: 3750 * 12 },
@@ -541,56 +616,127 @@ export const taxes = {
 		2025: { west: 8050 * 12, east: 8050 * 12 },
 		2026: { west: 8450 * 12, east: 8450 * 12 },
 		2027: { west: backendConstants.BEITRAGSBEMESSUNGSGRENZE, east: backendConstants.BEITRAGSBEMESSUNGSGRENZE },
-		currentYear: { west: backendConstants.BEITRAGSBEMESSUNGSGRENZE, east: backendConstants.BEITRAGSBEMESSUNGSGRENZE },
 		2028: { west: backendConstants.BEITRAGSBEMESSUNGSGRENZE, east: backendConstants.BEITRAGSBEMESSUNGSGRENZE }, // ESTIMATED (2027)
 	},
-	grundfreibetrag: backendConstants.GRUNDFREIBETRAG,
-	kinderfreibetrag: backendConstants.KINDERFREIBETRAG,
-	entlastungsbetragAlleinerziehende: backendConstants.ENTLASTUNGSBETRAG_ALLEINERZIEHENDE,
-	entlastungsbetragAlleinerziehendePerChild: backendConstants.ENTLASTUNGSBETRAG_ALLEINERZIEHENDE_EXTRA_CHILD,
+	grundfreibetrag: {
+		2026: 12348,
+		2027: backendConstants.GRUNDFREIBETRAG,
+	},
+	kinderfreibetrag: {
+		2026: 9756,
+		2027: backendConstants.KINDERFREIBETRAG,
+	},
+	entlastungsbetragAlleinerziehende: {
+		2026: 4260,
+		2027: backendConstants.ENTLASTUNGSBETRAG_ALLEINERZIEHENDE,
+	},
+	entlastungsbetragAlleinerziehendePerChild: {
+		2026: 240,
+		2027: backendConstants.ENTLASTUNGSBETRAG_ALLEINERZIEHENDE_EXTRA_CHILD,
+	},
 	kindergeldPerChild: backendConstants.KINDERGELD,
 	solidarity: { // https://www.finanztip.de/solidaritaetszuschlag/
-		minIncomeTax: backendConstants.SOLIDARITY_TAX_MILDERUNGSZONE_MIN_INCOME_TAX,  // Above this, you pay solidarity tax
-		milderungszoneRate: backendConstants.SOLIDARITY_TAX_MILDERUNGSZONE_RATE, // percent of incomeTax - minIncomeTax
-		maxRate: backendConstants.SOLIDARITY_TAX_MAX_RATE,
+		minIncomeTax: {  // Above this, you pay solidarity tax
+			2026: 20350,
+			2027: backendConstants.SOLIDARITY_TAX_MILDERUNGSZONE_MIN_INCOME_TAX,
+		},
+		milderungszoneRate: {  // percent of incomeTax - minIncomeTax
+			2026: 0.119,
+			2027: backendConstants.SOLIDARITY_TAX_MILDERUNGSZONE_RATE,
+		},
+		maxRate: {
+			2026: 0.055,
+			2027: backendConstants.SOLIDARITY_TAX_MAX_RATE,
+		},
 	},
-	minVorsorgepauschal: backendConstants.VORSORGEPAUSCHAL_MIN,
-	minVorsorgepauschalTaxClass3: backendConstants.VORSORGEPAUSCHAL_MIN_TAX_CLASS_3,
+	minVorsorgepauschal: {
+		2026: 1900,
+		2027: backendConstants.VORSORGEPAUSCHAL_MIN,
+	},
+	minVorsorgepauschalTaxClass3: {
+		2026: 3000,
+		2027: backendConstants.VORSORGEPAUSCHAL_MIN_TAX_CLASS_3,
+	},
 	incomeTaxBrackets: {  // § 32a EStG - https://www.lohn-info.de/lohnsteuerzahlen.html
-		1: {
-			formula: (x, y, z) => 0,
-			minIncome: -Infinity,
-			maxIncome: backendConstants.GRUNDFREIBETRAG,
+		2026: {
+			1: {
+				formula: (x, y, z) => 0,
+				minIncome: -Infinity,
+				maxIncome: 12348,
+			},
+			2: {
+				formula: (x, y, z) => (914.51 * y + 1400) * y,
+				minIncome: 12348,
+				maxIncome: 17799,
+			},
+			3: {
+				formula: (x, y, z) => (173.10 * z + 2397) * z + 1034.87,
+				minIncome: 17799,
+				maxIncome: 69878,
+			},
+			4: {
+				formula: (x, y, z) => 0.42 * x - 11135.63,
+				minIncome: 69878,
+				maxIncome: 277825,
+			},
+			5: {
+				formula: (x, y, z) => 45 / 100 * x - 19470.38,
+				minIncome: 277825,
+				maxIncome: Infinity,
+			},
 		},
-		2: {
-			formula: (x, y, z) => (914.51 * y + 1400) * y,
-			minIncome: backendConstants.GRUNDFREIBETRAG,
-			maxIncome: backendConstants.INCOME_TAX_BRACKET_2_MAX_INCOME,
-		},
-		3: {
-			formula: (x, y, z) => (173.10 * z + 2397) * z + 1034.87,
-			minIncome: backendConstants.INCOME_TAX_BRACKET_2_MAX_INCOME,
-			maxIncome: backendConstants.INCOME_TAX_BRACKET_3_MAX_INCOME,
-		},
-		4: {
-			formula: (x, y, z) => 0.42 * x - 11135.63,
-			minIncome: backendConstants.INCOME_TAX_BRACKET_3_MAX_INCOME,
-			maxIncome: backendConstants.INCOME_TAX_BRACKET_4_MAX_INCOME,
-		},
-		5: {
-			formula: (x, y, z) => backendConstants.INCOME_TAX_MAX_RATE / 100 * x - 19470.38,
-			minIncome: backendConstants.INCOME_TAX_BRACKET_4_MAX_INCOME,
-			maxIncome: Infinity,
+		2027: {
+			1: {
+				formula: (x, y, z) => 0,
+				minIncome: -Infinity,
+				maxIncome: backendConstants.GRUNDFREIBETRAG,
+			},
+			2: {
+				formula: (x, y, z) => (914.51 * y + 1400) * y,
+				minIncome: backendConstants.GRUNDFREIBETRAG,
+				maxIncome: backendConstants.INCOME_TAX_BRACKET_2_MAX_INCOME,
+			},
+			3: {
+				formula: (x, y, z) => (173.10 * z + 2397) * z + 1034.87,
+				minIncome: backendConstants.INCOME_TAX_BRACKET_2_MAX_INCOME,
+				maxIncome: backendConstants.INCOME_TAX_BRACKET_3_MAX_INCOME,
+			},
+			4: {
+				formula: (x, y, z) => 0.42 * x - 11135.63,
+				minIncome: backendConstants.INCOME_TAX_BRACKET_3_MAX_INCOME,
+				maxIncome: backendConstants.INCOME_TAX_BRACKET_4_MAX_INCOME,
+			},
+			5: {
+				formula: (x, y, z) => backendConstants.INCOME_TAX_MAX_RATE / 100 * x - 19470.38,
+				minIncome: backendConstants.INCOME_TAX_BRACKET_4_MAX_INCOME,
+				maxIncome: Infinity,
+			},
 		},
 	},
 	incomeTaxClass56: {
-		maxIncome1: backendConstants.INCOME_TAX_CLASS_56_LIMIT_1,
-		maxIncome2: backendConstants.INCOME_TAX_CLASS_56_LIMIT_2,
-		maxIncome3: backendConstants.INCOME_TAX_CLASS_56_LIMIT_3,
+		2026: {
+			maxIncome1: 14071,
+			maxIncome2: 34939,
+			maxIncome3: 222260,
+		},
+		2027: {
+			maxIncome1: backendConstants.INCOME_TAX_CLASS_56_LIMIT_1,
+			maxIncome2: backendConstants.INCOME_TAX_CLASS_56_LIMIT_2,
+			maxIncome3: backendConstants.INCOME_TAX_CLASS_56_LIMIT_3,
+		},
 	},
-	maxMinijobIncome: backendConstants.MINIJOB_MAX_INCOME, // Max monthly income to be considered a minijobber
-	arbeitnehmerpauschale: backendConstants.ARBEITNEHMERPAUSCHALE, // Fixed yearly income tax deduction for employees
-	sonderausgabenPauschbetrag: backendConstants.SONDERAUSGABEN_PAUSCHBETRAG, // Fixed yearly income tax deduction
+	maxMinijobIncome: {  // Max monthly income to be considered a minijobber
+		2026: 602,
+		2027: backendConstants.MINIJOB_MAX_INCOME,
+	},
+	arbeitnehmerpauschale: {  // Fixed yearly income tax deduction for employees
+		2026: 1230,
+		2027: backendConstants.ARBEITNEHMERPAUSCHALE,
+	},
+	sonderausgabenPauschbetrag: {  // Fixed yearly income tax deduction
+		2026: 36,
+		2027: backendConstants.SONDERAUSGABEN_PAUSCHBETRAG,
+	},
 };
 
 export const pensions = {
@@ -625,7 +771,6 @@ export const pensions = {
 		2025: 18.6,
 		2026: 18.6,
 		2027: 18.6,
-		currentYear: backendConstants.RV_BASE_RATE,
 		2028: 18.6, // ESTIMATED (2027)
 	},
 	companies: {

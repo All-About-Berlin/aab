@@ -5,7 +5,7 @@ import { getHealthInsuranceOptions } from '/js/utils/healthInsurance.mjs';
 import { isEmployed, isSelfEmployed, isMinijob, isUnemployed } from '/js/utils/occupations.mjs';
 import { estimateYearlyPensionContributions } from '/js/utils/pensionRefund.mjs';
 
-export function calculateTax(yearlyIncome, {
+export function calculateTax(calculationYear, yearlyIncome, {
 	age,  // Number
 	childrenCount,  // Number
 	fixedHealthInsuranceCost,  // Monthly cost of private health insurance, or null/undefined
@@ -17,11 +17,10 @@ export function calculateTax(yearlyIncome, {
 	taxClass,  // Number
 	zusatzbeitrag,
 }) {
-	zusatzbeitrag = Number.isNaN(+zusatzbeitrag) ? healthInsurance.averageZusatzbeitrag : +zusatzbeitrag;
+	zusatzbeitrag = Number.isNaN(+zusatzbeitrag) ? healthInsurance.averageZusatzbeitrag[calculationYear] : +zusatzbeitrag;
 
 	const monthlyIncome = yearlyIncome / 12;
 
-	const year = (new Date()).getFullYear();
 	const isInEastGermany = isEastGerman(germanState);
 	const hasChildren = childrenCount > 0;
 
@@ -34,7 +33,7 @@ export function calculateTax(yearlyIncome, {
 
 	/* Health insurance *******************************/
 
-	const healthInsuranceResult = getHealthInsuranceOptions({
+	const healthInsuranceResult = getHealthInsuranceOptions(calculationYear, {
 		age,
 		childrenCount,
 		customZusatzbeitrag: zusatzbeitrag,
@@ -72,17 +71,17 @@ export function calculateTax(yearlyIncome, {
 	result.healthInsuranceOptions = healthInsuranceResult;
 
 	const healthInsuranceVorsorgepauschaleTariff = (
-		healthInsurance.selfPayRate / 2
+		healthInsurance.selfPayRate[calculationYear] / 2
 		+ cheapestGkv.pflegeversicherung.personalRate
 		+ zusatzbeitrag /2
 	);
 
 	// TODO: This breaks with a midijob income
-	const healthInsuranceLohnsteuerDeduction = Math.min(yearlyIncome, healthInsurance.maxMonthlyIncome * 12) * healthInsuranceVorsorgepauschaleTariff;
+	const healthInsuranceLohnsteuerDeduction = Math.min(yearlyIncome, healthInsurance.maxMonthlyIncome[calculationYear] * 12) * healthInsuranceVorsorgepauschaleTariff;
 
 	/* Unemployment insurance *************************/
 
-	const unemploymentInsuranceResult = calculateUnemploymentInsurance(yearlyIncome, occupation, isInEastGermany);
+	const unemploymentInsuranceResult = calculateUnemploymentInsurance(calculationYear, yearlyIncome, occupation, isInEastGermany);
 	unemploymentInsuranceResult.flags.forEach(f => result.flags.add(`av-${f}`));
 	result.unemploymentInsurance = unemploymentInsuranceResult.unemploymentInsurance;
 
@@ -91,7 +90,7 @@ export function calculateTax(yearlyIncome, {
 	if(isEmployed(occupation)) {
 		// TODO: Set rv-max-contribution flag
 		// TODO: What about Werkstudents?
-		result.publicPension = roundCurrency(estimateYearlyPensionContributions(year, yearlyIncome, isInEastGermany));
+		result.publicPension = roundCurrency(estimateYearlyPensionContributions(calculationYear, yearlyIncome, isInEastGermany));
 	}
 	else {
 		result.flags.add('rv-optional');
@@ -106,22 +105,22 @@ export function calculateTax(yearlyIncome, {
 	result.taxableIncome = yearlyIncome;
 
 	if(taxClass < 6) {
-		result.taxableIncome -= taxes.sonderausgabenPauschbetrag;
+		result.taxableIncome -= taxes.sonderausgabenPauschbetrag[calculationYear];
 	}
 
 	if(isEmployed(occupation)) {
 		/* Flat rate Lohnsteuer deductions ******************************/
 		if(taxClass < 6) {
-			result.taxableIncome -= taxes.arbeitnehmerpauschale;
+			result.taxableIncome -= taxes.arbeitnehmerpauschale[calculationYear];
 		}
 
 		// Simplified unemployment insurance - https://de.wikipedia.org/wiki/Vorsorgepauschale [UPEVP]
-		const beitragsbemessungsgrenze = taxes.beitragsbemessungsgrenze.currentYear[isInEastGermany ? 'east' : 'west'];
-		const pensionContribEmployerRate = pensions.contributionRates.currentYear / 2 / 100; // [RVSATZAN]
+		const beitragsbemessungsgrenze = taxes.beitragsbemessungsgrenze[calculationYear][isInEastGermany ? 'east' : 'west'];
+		const pensionContribEmployerRate = pensions.contributionRates[calculationYear] / 2 / 100; // [RVSATZAN]
 		const pensionLohnsteuerDeduction = Math.min(yearlyIncome, beitragsbemessungsgrenze) * pensionContribEmployerRate;
 
 		// Minimum deduction for social contributions
-		const mindestvorsorgepauschale = taxClass === 3 ? taxes.minVorsorgepauschalTaxClass3 : taxes.minVorsorgepauschal; // [VHB]
+		const mindestvorsorgepauschale = taxClass === 3 ? taxes.minVorsorgepauschalTaxClass3[calculationYear] : taxes.minVorsorgepauschal[calculationYear]; // [VHB]
 		const vorsorgepauschbetrag = Math.max(pensionLohnsteuerDeduction + healthInsuranceLohnsteuerDeduction, mindestvorsorgepauschale); // § 39b Abs. 3 EStG
 		result.taxableIncome -= vorsorgepauschbetrag; // [UPEVP]
 	}
@@ -136,15 +135,15 @@ export function calculateTax(yearlyIncome, {
 	if(false && hasChildren && taxClass !== 5 && taxClass !== 6) { // No Kinderfreitbetrag for tax class 6
 		result.flags.add('kinderfreibetrag');
 		result.taxableIncome = result.taxableIncome
-			- childrenCount * taxes.kinderfreibetrag / 2
+			- childrenCount * taxes.kinderfreibetrag[calculationYear] / 2
 	}
 
 	// TODO: Not part of lohnsteuer, only income tax
 	if(false && hasChildren && taxClass === 2) {
 		result.flags.add('entlastungsbetrag-alleinerziehende');
 		result.taxableIncome = result.taxableIncome
-			- taxes.entlastungsbetragAlleinerziehende
-			- taxes.entlastungsbetragAlleinerziehendePerChild * (childrenCount - 1)
+			- taxes.entlastungsbetragAlleinerziehende[calculationYear]
+			- taxes.entlastungsbetragAlleinerziehendePerChild[calculationYear] * (childrenCount - 1)
 	}
 
 	result.taxableIncome = Math.floor(result.taxableIncome);
@@ -177,19 +176,19 @@ export function calculateTax(yearlyIncome, {
 
 	let incomeTaxResult = null;
 	if (isEmployed(occupation) && (taxClass === 5 || taxClass === 6)) {
-		incomeTaxResult = calculateIncomeTaxClass56(result.taxableIncome)
+		incomeTaxResult = calculateIncomeTaxClass56(calculationYear, result.taxableIncome)
 	}
 	else {
-		incomeTaxResult = calculateIncomeTax(result.taxableIncome, isSplittingTarif);
+		incomeTaxResult = calculateIncomeTax(calculationYear, result.taxableIncome, isSplittingTarif);
 	}
 	incomeTaxResult.flags.forEach(f => result.flags.add(f));
 	result.incomeTax = incomeTaxResult.incomeTax;
 
-	const churchTaxResult = calculateChurchTax(result.incomeTax, germanState);
+	const churchTaxResult = calculateChurchTax(calculationYear, result.incomeTax, germanState);
 	result.churchTaxRate = isPayingChurchTax ? churchTaxResult.churchTaxRate : 0;
 	result.churchTax = isPayingChurchTax ? churchTaxResult.churchTax : 0;
 
-	const solidarityTaxResult = calculateSolidarityTax(result.incomeTax, isSplittingTarif);
+	const solidarityTaxResult = calculateSolidarityTax(calculationYear, result.incomeTax, isSplittingTarif);
 	solidarityTaxResult.flags.forEach(f => result.flags.add(f));
 	result.solidarityTax = solidarityTaxResult.solidarityTax;
 
@@ -210,11 +209,11 @@ export function calculateTax(yearlyIncome, {
 	return result;
 }
 
-export function calculateIncomeTax(taxableIncome, isSplittingTarif=false) {  // Einkommensteuer
+export function calculateIncomeTax(calculationYear, taxableIncome, isSplittingTarif=false) {  // Einkommensteuer
 	// The Splittingtarif for married couple combines the couple's income, and taxes each half equally.
 	// A couple that earns 75k + 25k pays 2x income tax on 50k.
 	if(isSplittingTarif) {
-		const output = calculateIncomeTax(taxableIncome / 2, false);
+		const output = calculateIncomeTax(calculationYear, taxableIncome / 2, false);
 		output.incomeTax *= 2;
 		output.flags.add('splittingtarif');
 		return output;
@@ -224,10 +223,10 @@ export function calculateIncomeTax(taxableIncome, isSplittingTarif=false) {  // 
 
 		// These values are defined by § 32a EStG - https://www.gesetze-im-internet.de/estg/__32a.html
 		const x = taxableIncome;
-		const y = (taxableIncome - taxes.grundfreibetrag)/10000;
-		const z = (taxableIncome - taxes.incomeTaxBrackets[2].maxIncome)/10000;
+		const y = (taxableIncome - taxes.grundfreibetrag[calculationYear])/10000;
+		const z = (taxableIncome - taxes.incomeTaxBrackets[calculationYear][2].maxIncome)/10000;
 
-		const [taxBracketNumber, taxBracket] = Object.entries(taxes.incomeTaxBrackets).find(
+		const [taxBracketNumber, taxBracket] = Object.entries(taxes.incomeTaxBrackets[calculationYear]).find(
 			([key, taxBracket]) => taxableIncome > taxBracket.minIncome && taxableIncome <= taxBracket.maxIncome
 		);
 
@@ -241,33 +240,34 @@ export function calculateIncomeTax(taxableIncome, isSplittingTarif=false) {  // 
 	}
 }
 
-function calculateIncomeTaxClass56(taxableIncome) { // [MST5-6] - § 39b Abs. 2 Satz 7 EstG
-	const cappedTaxableIncome = Math.min(taxableIncome, taxes.incomeTaxClass56.maxIncome2); // [ZX]
+function calculateIncomeTaxClass56(calculationYear, taxableIncome) { // [MST5-6] - § 39b Abs. 2 Satz 7 EstG
+	const incomeTaxClass56 = taxes.incomeTaxClass56[calculationYear];
+	const cappedTaxableIncome = Math.min(taxableIncome, incomeTaxClass56.maxIncome2); // [ZX]
 
 	// [UP5-6]
-	const incomeTaxUpperBound = calculateIncomeTax(cappedTaxableIncome * 1.25).incomeTax; // [ST1]
-	const incomeTaxLowerBound = calculateIncomeTax(cappedTaxableIncome * 0.75).incomeTax; // [ST2]
+	const incomeTaxUpperBound = calculateIncomeTax(calculationYear, cappedTaxableIncome * 1.25).incomeTax; // [ST1]
+	const incomeTaxLowerBound = calculateIncomeTax(calculationYear, cappedTaxableIncome * 0.75).incomeTax; // [ST2]
 	let incomeTax = Math.max(
 		(incomeTaxUpperBound - incomeTaxLowerBound) * 2, // [DIFF]
 		Math.floor(cappedTaxableIncome * 0.14), // [MIST]
 	);
 
-	if(taxableIncome > taxes.incomeTaxClass56.maxIncome3) {
-		incomeTax += Math.floor((taxes.incomeTaxClass56.maxIncome3 - taxes.incomeTaxClass56.maxIncome2) * 0.42);
-		incomeTax += Math.floor((taxableIncome - taxes.incomeTaxClass56.maxIncome3) * 0.45);
+	if(taxableIncome > incomeTaxClass56.maxIncome3) {
+		incomeTax += Math.floor((incomeTaxClass56.maxIncome3 - incomeTaxClass56.maxIncome2) * 0.42);
+		incomeTax += Math.floor((taxableIncome - incomeTaxClass56.maxIncome3) * 0.45);
 	}
-	else if(taxableIncome > taxes.incomeTaxClass56.maxIncome2) {
-		incomeTax += Math.floor((taxableIncome - taxes.incomeTaxClass56.maxIncome2) * 0.42);
+	else if(taxableIncome > incomeTaxClass56.maxIncome2) {
+		incomeTax += Math.floor((taxableIncome - incomeTaxClass56.maxIncome2) * 0.42);
 	}
-	else if (taxableIncome > taxes.incomeTaxClass56.maxIncome1){
+	else if (taxableIncome > incomeTaxClass56.maxIncome1){
 		// [HOCH]
-		const altIncomeTaxUpperBound = calculateIncomeTax(taxes.incomeTaxClass56.maxIncome1 * 1.25).incomeTax; // [ST1]
-		const altIncomeTaxLowerBound = calculateIncomeTax(taxes.incomeTaxClass56.maxIncome1 * 0.75).incomeTax; // [ST2]
+		const altIncomeTaxUpperBound = calculateIncomeTax(calculationYear, incomeTaxClass56.maxIncome1 * 1.25).incomeTax; // [ST1]
+		const altIncomeTaxLowerBound = calculateIncomeTax(calculationYear, incomeTaxClass56.maxIncome1 * 0.75).incomeTax; // [ST2]
 		let altIncomeTax = Math.max(
 			(altIncomeTaxUpperBound - altIncomeTaxLowerBound) * 2, // [DIFF]
-			Math.floor(taxes.incomeTaxClass56.maxIncome1 * 0.14),
+			Math.floor(incomeTaxClass56.maxIncome1 * 0.14),
 		);
-		altIncomeTax += Math.floor((taxableIncome - taxes.incomeTaxClass56.maxIncome1) * 0.42);
+		altIncomeTax += Math.floor((taxableIncome - incomeTaxClass56.maxIncome1) * 0.42);
 		incomeTax = Math.min(incomeTax, altIncomeTax); // [HOCH] vs [VERGL]
 	}
 
@@ -278,14 +278,14 @@ function calculateIncomeTaxClass56(taxableIncome) { // [MST5-6] - § 39b Abs. 2 
 }
 
 // Arbeitslosenversicherung, yearly
-export function calculateUnemploymentInsurance(yearlyIncome, occupation='employee', isInEastGermany=false) {
+export function calculateUnemploymentInsurance(calculationYear, yearlyIncome, occupation='employee', isInEastGermany=false) {
 	const flags = new Set();
 	let unemploymentInsurance = 0;
 
 	if(isSelfEmployed(occupation)) {
 		flags.add('optional');
 	}
-	else if(isMinijob(occupation, yearlyIncome/12)) {
+	else if(isMinijob(calculationYear, occupation, yearlyIncome/12)) {
 		flags.add('minijob');
 		flags.add('none');
 	}
@@ -294,14 +294,14 @@ export function calculateUnemploymentInsurance(yearlyIncome, occupation='employe
 		flags.add('none');
 	}
 	else {
-		const yearlyBeitragsbemessungsgrenze = taxes.beitragsbemessungsgrenze.currentYear[isInEastGermany ? 'east' : 'west'];
+		const yearlyBeitragsbemessungsgrenze = taxes.beitragsbemessungsgrenze[calculationYear][isInEastGermany ? 'east' : 'west'];
 		if(yearlyIncome >= yearlyBeitragsbemessungsgrenze) {
 			flags.add('max-contribution');
-			unemploymentInsurance = yearlyBeitragsbemessungsgrenze * taxes.arbeitslosenversicherungRate;
+			unemploymentInsurance = yearlyBeitragsbemessungsgrenze * taxes.arbeitslosenversicherungRate[calculationYear];
 		}
 		else{
 			// TODO: Minijob and unemployed
-			unemploymentInsurance = yearlyIncome * taxes.arbeitslosenversicherungRate;
+			unemploymentInsurance = yearlyIncome * taxes.arbeitslosenversicherungRate[calculationYear];
 		}
 
 		if(occupation === 'azubi'){
@@ -312,19 +312,19 @@ export function calculateUnemploymentInsurance(yearlyIncome, occupation='employe
 }
 
 // TODO: Test for tax class 3 [MSOLZSTS]
-export function calculateSolidarityTax(incomeTax, isSplittingTarif=false) {
+export function calculateSolidarityTax(calculationYear, incomeTax, isSplittingTarif=false) {
 	let flags = new Set();
 
 	if(isSplittingTarif) {
-		const result = calculateSolidarityTax(incomeTax / 2, false);
+		const result = calculateSolidarityTax(calculationYear, incomeTax / 2, false);
 		result.solidarityTax *= 2;
 		return result;
 	}
 	else {
 		let solidarityTax;
-		if(incomeTax > taxes.solidarity.minIncomeTax) {
-			let midRateSolidarityTax = (incomeTax - taxes.solidarity.minIncomeTax) * taxes.solidarity.milderungszoneRate;
-			let maxRateSolidarityTax = incomeTax * taxes.solidarity.maxRate;
+		if(incomeTax > taxes.solidarity.minIncomeTax[calculationYear]) {
+			let midRateSolidarityTax = (incomeTax - taxes.solidarity.minIncomeTax[calculationYear]) * taxes.solidarity.milderungszoneRate[calculationYear];
+			let maxRateSolidarityTax = incomeTax * taxes.solidarity.maxRate[calculationYear];
 
 			if(midRateSolidarityTax < maxRateSolidarityTax) {
 				flags.add('soli-mid-rate');
@@ -346,8 +346,8 @@ export function calculateSolidarityTax(incomeTax, isSplittingTarif=false) {
 	}
 }
 
-export function calculateChurchTax(incomeTax, germanStateAbbr) {
-	const churchTaxRate = taxes.church[germanStateAbbr] || taxes.church.default;
+export function calculateChurchTax(calculationYear, incomeTax, germanStateAbbr) {
+	const churchTaxRate = (taxes.church[germanStateAbbr] || taxes.church.default)[calculationYear];
 	return {
 		churchTax: incomeTax * churchTaxRate,
 		churchTaxRate,

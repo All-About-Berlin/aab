@@ -13,9 +13,14 @@ export default {
 		occupation: String,
 		customZusatzbeitrag: Number,
 	},
+	data() {
+		return {
+			calculationYear: (new Date()).getFullYear(),
+		};
+	},
 	computed: {
 		results() {
-			return getHealthInsuranceOptions({
+			return getHealthInsuranceOptions(this.calculationYear, {
 				...this.$props,
 				sortByPrice: true
 			});
