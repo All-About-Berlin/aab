@@ -76,8 +76,8 @@ export default {
 			germanStateNames,
 			pensions,
 			pflegeversicherung,
-			healthInsuranceMaxMonthlyIncome: healthInsurance.maxMonthlyIncome,
 			taxes,
+			calculationYear: (new Date()).getFullYear(),
 		}
 	},
 	mounted(){
@@ -89,6 +89,9 @@ export default {
 		}
 	},
 	computed: {
+		healthInsuranceMaxMonthlyIncome() {
+			return healthInsurance.maxMonthlyIncome[this.calculationYear];
+		},
 		isEmployed() {
 			return isEmployed(this.occupation);
 		},
@@ -127,7 +130,7 @@ export default {
 		},
 		privateHealthInsuranceSavings() {
 			if((this.healthInsuranceType === 'unknown' || this.healthInsuranceType.startsWith('public')) && this.availableHealthInsuranceTypes.private){
-				const options = pkvOptions({
+				const options = pkvOptions(this.calculationYear, {
 					occupation: this.occupation,
 					monthlyIncome: this.monthlyIncome,
 					hoursWorkedPerWeek: 40,
@@ -149,7 +152,7 @@ export default {
 		},
 
 		beitragsbemessungsgrenze() {
-			return taxes.beitragsbemessungsgrenze.currentYear[isEastGerman(this.germanState) ? 'east' : 'west'];
+			return taxes.beitragsbemessungsgrenze[this.calculationYear][isEastGerman(this.germanState) ? 'east' : 'west'];
 		},
 
 		monthlyIncome() {
@@ -165,9 +168,9 @@ export default {
 		availableTaxClasses() {
 			const taxClasses = Object.entries({
 				1: !this.isMarried,
-				2: !this.isMarried && !isLowIncome(this.monthlyIncome) && this.childrenCount > 0,
+				2: !this.isMarried && !isLowIncome(this.calculationYear, this.monthlyIncome) && this.childrenCount > 0,
 				3: this.isMarried,
-				4: this.isMarried && !isLowIncome(this.monthlyIncome),
+				4: this.isMarried && !isLowIncome(this.calculationYear, this.monthlyIncome),
 				5: this.isMarried,
 				6: this.isEmployed,
 			})
@@ -208,11 +211,11 @@ export default {
 				else{
 					const insurerKey = this.healthInsuranceType.split('-')[1];
 					const selectedInsurer = healthInsurance.companies[insurerKey] || healthInsurance.companies.tk;
-					calculationOptions.zusatzbeitrag = selectedInsurer.zusatzbeitrag;
+					calculationOptions.zusatzbeitrag = selectedInsurer.zusatzbeitrag[this.calculationYear];
 				}
 			}
 
-			const calculation = calculateTax(this.yearlyIncome, calculationOptions);
+			const calculation = calculateTax(this.calculationYear, this.yearlyIncome, calculationOptions);
 
 			if (this.useMonthlyIncome) {
 				calculation.churchTax = roundCurrency(calculation.churchTax / 12);
@@ -614,17 +617,17 @@ export default {
 								You earn more than <eur :amount="monthlyYearlyCost(beitragsbemessungsgrenze / 12)"></eur> per {{ monthOrYear }}, so you pay the maximum contribution.
 							</template>
 							<template v-else>
-								It costs <span v-html="formatPercent(pensions.contributionRates.currentYear)"></span> of your income.
+								It costs <span v-html="formatPercent(pensions.contributionRates[calculationYear])"></span> of your income.
 							</template>
 						</p>
 						<p class="price-line">
 							Your employer pays
-							<span class="price no-mobile" v-if="yearlyIncome <= beitragsbemessungsgrenze" v-html="formatPercent(pensions.contributionRates.currentYear / 2)"></span>
+							<span class="price no-mobile" v-if="yearlyIncome <= beitragsbemessungsgrenze" v-html="formatPercent(pensions.contributionRates[calculationYear] / 2)"></span>
 							<price :amount="result.publicPension"></price>
 						</p>
 						<p class="price-line">
 							You pay
-							<span class="price no-mobile" v-if="yearlyIncome <= beitragsbemessungsgrenze" v-html="formatPercent(pensions.contributionRates.currentYear / 2)"></span>
+							<span class="price no-mobile" v-if="yearlyIncome <= beitragsbemessungsgrenze" v-html="formatPercent(pensions.contributionRates[calculationYear] / 2)"></span>
 							<price :amount="result.publicPension"></price>
 						</p>
 					</details>
@@ -642,17 +645,17 @@ export default {
 								You earn more than <eur :amount="monthlyYearlyCost(beitragsbemessungsgrenze / 12)"></eur> per {{ monthOrYear }}, so you pay the maximum contribution.
 							</template>
 							<template v-else>
-								It costs {{ formatPercent(taxes.arbeitslosenversicherungRate * 2 * 100) }} of your income.
+								It costs {{ formatPercent(taxes.arbeitslosenversicherungRate[calculationYear] * 2 * 100) }} of your income.
 							</template>
 						</p>
 						<p class="price-line" v-if="customGkv.baseContribution.employerContribution > 0">
 							Your employer pays
-							<span class="price no-mobile" v-if="yearlyIncome <= beitragsbemessungsgrenze" v-html="formatPercent(taxes.arbeitslosenversicherungRate * 100)"></span>
+							<span class="price no-mobile" v-if="yearlyIncome <= beitragsbemessungsgrenze" v-html="formatPercent(taxes.arbeitslosenversicherungRate[calculationYear] * 100)"></span>
 							<price :amount="result.unemploymentInsurance"></price>
 						</p>
 						<p class="price-line" v-if="customGkv.baseContribution.employerContribution > 0">
 							You pay
-							<span class="price no-mobile" v-if="yearlyIncome <= beitragsbemessungsgrenze" v-html="formatPercent(taxes.arbeitslosenversicherungRate * 100)"></span>
+							<span class="price no-mobile" v-if="yearlyIncome <= beitragsbemessungsgrenze" v-html="formatPercent(taxes.arbeitslosenversicherungRate[calculationYear] * 100)"></span>
 							<price :amount="result.unemploymentInsurance"></price>
 						</p>
 					</details>
@@ -685,13 +688,13 @@ export default {
 							<price :amount="result.solidarityTax"></price>
 						</summary>
 						<p>
-							If you pay more than <eur :amount="taxes.solidarity.minIncomeTax"></eur>/year in income tax, you must pay a <glossary term="Solidaritätszuschlag">solidarity surcharge</glossary>. It's a percentage of your <glossary term="Einkommensteuer">income tax</glossary>.
+							If you pay more than <eur :amount="taxes.solidarity.minIncomeTax[calculationYear]"></eur>/year in income tax, you must pay a <glossary term="Solidaritätszuschlag">solidarity surcharge</glossary>. It's a percentage of your <glossary term="Einkommensteuer">income tax</glossary>.
 						</p>
 						<p v-if="flag('soli-mid-rate')">
-							Solidarity surcharge is {{ formatPercent(taxes.solidarity.milderungszoneRate * 100) }} of all <glossary term="Einkommensteuer">income tax</glossary> above <eur :amount="taxes.solidarity.minIncomeTax"></eur>.
+							Solidarity surcharge is {{ formatPercent(taxes.solidarity.milderungszoneRate[calculationYear] * 100) }} of all <glossary term="Einkommensteuer">income tax</glossary> above <eur :amount="taxes.solidarity.minIncomeTax[calculationYear]"></eur>.
 						</p>
 						<p v-if="flag('soli-max-rate')">
-							The solidarity surcharge is {{ formatPercent(taxes.solidarity.maxRate * 100) }} of your <glossary term="Einkommensteuer">income tax</glossary>.
+							The solidarity surcharge is {{ formatPercent(taxes.solidarity.maxRate[calculationYear] * 100) }} of your <glossary term="Einkommensteuer">income tax</glossary>.
 						</p>
 					</details>
 					<details v-if="isPayingChurchTax">

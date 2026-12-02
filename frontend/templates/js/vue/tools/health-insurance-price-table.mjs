@@ -21,16 +21,16 @@ function priceRange(minOpts, maxOpts = minOpts) {
 	return { from, to };
 }
 
-function getOptions(params) {
-	return getHealthInsuranceOptions({
+function getOptions(calculationYear, params) {
+	return getHealthInsuranceOptions(calculationYear, {
 		childrenCount: 0,
 		sortByPrice: true,
 		...params
 	});
 }
 
-function expat() {
-	const opts = getOptions({
+function expat(calculationYear) {
+	const opts = getOptions(calculationYear, {
 		occupation: 'unemployed',
 		age: studentAge,
 	});
@@ -39,14 +39,14 @@ function expat() {
 	};
 }
 
-function publicStudent() {
-	const min = getOptions({
+function publicStudent(calculationYear) {
+	const min = getOptions(calculationYear, {
 		age: 20,
 		hoursWorkedPerWeek: 0,
 		monthlyIncome: 0,
 		occupation: 'studentUnemployed'
 	});
-	const max = getOptions({
+	const max = getOptions(calculationYear, {
 		age: 28,
 		hoursWorkedPerWeek: 0,
 		monthlyIncome: 0,
@@ -55,45 +55,45 @@ function publicStudent() {
 	return priceRange(min.public.options, max.public.options);
 }
 
-function publicEmployee() {
-	const min = getOptions({
+function publicEmployee(calculationYear) {
+	const min = getOptions(calculationYear, {
 		occupation: 'employee',
 		age: 20,
-		monthlyIncome: healthInsurance.maxMidijobIncome + 1,
+		monthlyIncome: healthInsurance.maxMidijobIncome[calculationYear] + 1,
 		occupation: 'employee'
 	});
-	const max = getOptions({
+	const max = getOptions(calculationYear, {
 		occupation: 'employee',
 		age: 50,
-		monthlyIncome: healthInsurance.maxMonthlyIncome,
+		monthlyIncome: healthInsurance.maxMonthlyIncome[calculationYear],
 	});
 	return priceRange(min.public.options, max.public.options);
 }
 
-function publicFreelancer() {
-	const min = getOptions({
+function publicFreelancer(calculationYear) {
+	const min = getOptions(calculationYear, {
 		occupation: 'selfEmployed',
 		hoursWorkedPerWeek: 40,
-		monthlyIncome: healthInsurance.minMonthlyIncome,
+		monthlyIncome: healthInsurance.minMonthlyIncome[calculationYear],
 		hasGermanPublicHealthInsurance: true, // Required to access GKV as freelancer
 	});
-	const max = getOptions({
+	const max = getOptions(calculationYear, {
 		occupation: 'selfEmployed',
 		hoursWorkedPerWeek: 40,
-		monthlyIncome: healthInsurance.maxMonthlyIncome,
+		monthlyIncome: healthInsurance.maxMonthlyIncome[calculationYear],
 		hasGermanPublicHealthInsurance: true, // Required to access GKV as freelancer
 	});
 	return priceRange(min.public.options, max.public.options);
 }
 
-function privateStudent() {
-	const min = getOptions({
+function privateStudent(calculationYear) {
+	const min = getOptions(calculationYear, {
 		age: 20,
 		hoursWorkedPerWeek: 0,
 		monthlyIncome: 0,
 		occupation: 'studentUnemployed'
 	});
-	const max = getOptions({
+	const max = getOptions(calculationYear, {
 		age: 28,
 		hoursWorkedPerWeek: 0,
 		monthlyIncome: 0,
@@ -102,20 +102,20 @@ function privateStudent() {
 	return priceRange(min.private.options, max.private.options);
 }
 
-function privateEmployee() {
-	const opts = getOptions({
+function privateEmployee(calculationYear) {
+	const opts = getOptions(calculationYear, {
 		occupation: 'employee',
 		age: employeeAge,
-		monthlyIncome: healthInsurance.versicherungspflichtgrenze,
+		monthlyIncome: healthInsurance.versicherungspflichtgrenze[calculationYear],
 	});
 	return priceRange(opts.private.options);
 }
 
-function privateFreelancer() {
-	const opts = getOptions({
+function privateFreelancer(calculationYear) {
+	const opts = getOptions(calculationYear, {
 		age: 35,
 		hoursWorkedPerWeek: 40,
-		monthlyIncome: healthInsurance.maxMonthlyIncome,
+		monthlyIncome: healthInsurance.maxMonthlyIncome[calculationYear],
 		occupation: 'selfEmployed'
 	});
 	return priceRange(opts.private.options);
@@ -131,6 +131,7 @@ export default {
 		return {
 			metadata,
 			occupation: 'employee',
+			calculationYear: (new Date()).getFullYear(),
 		};
 	},
 	computed: {
@@ -144,19 +145,19 @@ export default {
 		priceMatrix() {
 			return {
 				expat: {
-					student:    expat(),
-					employee:   expat(),
-					freelancer: expat(),
+					student:    expat(this.calculationYear),
+					employee:   expat(this.calculationYear),
+					freelancer: expat(this.calculationYear),
 				},
 				public: {
-					student:    publicStudent(),
-					employee:   publicEmployee(),
-					freelancer: publicFreelancer(),
+					student:    publicStudent(this.calculationYear),
+					employee:   publicEmployee(this.calculationYear),
+					freelancer: publicFreelancer(this.calculationYear),
 				},
 				private: {
-					student:    privateStudent(),
-					employee:   privateEmployee(),
-					freelancer: privateFreelancer(),
+					student:    privateStudent(this.calculationYear),
+					employee:   privateEmployee(this.calculationYear),
+					freelancer: privateFreelancer(this.calculationYear),
 				},
 			};
 		},

@@ -25,6 +25,7 @@ export default {
 			formatPercent,
 			healthInsurance,
 			pflegeversicherung,
+			calculationYear: (new Date()).getFullYear(),
 		}
 	},
 	computed: {
@@ -53,7 +54,7 @@ export default {
 		},
 		isMinijobTariff(){
 			return (
-				isMinijob(this.occupation, this.monthlyIncome)
+				isMinijob(this.calculationYear, this.occupation, this.monthlyIncome)
 				&& this.tariff === 'selfPay'  // You could have a minijob with the student tariff
 			);
 		},
@@ -61,13 +62,13 @@ export default {
 			return isStudent(this.occupation) && this.age >= 30;
 		},
 		isMinContribution(){
-			return this.monthlyIncome <= healthInsurance.minMonthlyIncome;
+			return this.monthlyIncome <= healthInsurance.minMonthlyIncome[this.calculationYear];
 		},
 		isMaxContribution(){
-			return this.monthlyIncome >= healthInsurance.maxMonthlyIncome;
+			return this.monthlyIncome >= healthInsurance.maxMonthlyIncome[this.calculationYear];
 		},
 		isNotWerkstudent(){
-			return isStudent(this.occupation) && !isWerkstudent(this.occupation, this.monthlyIncome, this.hoursWorkedPerWeek);
+			return isStudent(this.occupation) && !isWerkstudent(this.calculationYear, this.occupation, this.monthlyIncome, this.hoursWorkedPerWeek);
 		},
 		isPublicOnlyOption() {
 			return (
@@ -126,7 +127,7 @@ export default {
 						Your health insurance costs a percentage of your income.
 					</template>
 					<template v-if="tariff === 'azubiFree'">
-						You make less than <eur :amount="healthInsurance.azubiFreibetrag"></eur> per month, so you get free health insurance. Your employer pays for it.
+						You make less than <eur :amount="healthInsurance.azubiFreibetrag[calculationYear]"></eur> per month, so you get free health insurance. Your employer pays for it.
 					</template>
 					<template v-if="tariff === 'student'">
 						Your health insurance has a fixed price.
@@ -165,16 +166,16 @@ export default {
 					</summary>
 					<p>
 						<template v-if="isMinijobTariff">
-							You have a minijob, so you pay the <glossary term="Mindestbeitrag">minimum price</glossary>. It's {{ baseContributionRate }} of <eur :amount="healthInsurance.minMonthlyIncome"></eur> }}.
+							You have a minijob, so you pay the <glossary term="Mindestbeitrag">minimum price</glossary>. It's {{ baseContributionRate }} of <eur :amount="healthInsurance.minMonthlyIncome[calculationYear]"></eur> }}.
 						</template>
 						<template v-else-if="isMinContribution">
-							You make less than <eur :amount="healthInsurance.minMonthlyIncome"></eur> per month, so you pay the <glossary term="Mindestbeitrag">minimum price</glossary>. It's {{ baseContributionRate }} of <eur :amount="healthInsurance.minMonthlyIncome"></eur>.
+							You make less than <eur :amount="healthInsurance.minMonthlyIncome[calculationYear]"></eur> per month, so you pay the <glossary term="Mindestbeitrag">minimum price</glossary>. It's {{ baseContributionRate }} of <eur :amount="healthInsurance.minMonthlyIncome[calculationYear]"></eur>.
 						</template>
 						<template v-else-if="isMaxContribution">
-							You make more than <eur :amount="healthInsurance.maxMonthlyIncome"></eur> per month, so you pay the <glossary term="Höchstbeitrag">maximum price</glossary>. It's {{ baseContributionRate }} of <eur :amount="healthInsurance.maxMonthlyIncome"></eur>.
+							You make more than <eur :amount="healthInsurance.maxMonthlyIncome[calculationYear]"></eur> per month, so you pay the <glossary term="Höchstbeitrag">maximum price</glossary>. It's {{ baseContributionRate }} of <eur :amount="healthInsurance.maxMonthlyIncome[calculationYear]"></eur>.
 						</template>
 						<template v-else-if="tariff === 'midijob'">
-							You make less than <eur :amount="healthInsurance.maxMidijobIncome"></eur> per month, so you pay the midijob tariff. It's cheaper than the normal tariff.
+							You make less than <eur :amount="healthInsurance.maxMidijobIncome[calculationYear]"></eur> per month, so you pay the midijob tariff. It's cheaper than the normal tariff.
 						</template>
 						<template v-else-if="tariff === 'student'">
 							You pay the student tariff; the base cost is a fixed price.
@@ -194,7 +195,7 @@ export default {
 							per-month></price>
 					</summary>
 					<p>
-						Insurers can charge more for better services. Each insurer has a different surcharge. The average surcharge is {{ formatPercent(healthInsurance.averageZusatzbeitrag * 100) }} of your income.
+						Insurers can charge more for better services. Each insurer has a different surcharge. The average surcharge is {{ formatPercent(healthInsurance.averageZusatzbeitrag[calculationYear] * 100) }} of your income.
 					</p>
 				</details>
 				<details>
@@ -205,7 +206,7 @@ export default {
 					<p>
 						It pays for your healthcare when you are older.
 						<template v-if="isMaxContribution">
-							You pay the <glossary term="Höchstbeitrag">maximum price</glossary>, because you make more than <eur :amount="healthInsurance.maxMonthlyIncome"></eur> per month.
+							You pay the <glossary term="Höchstbeitrag">maximum price</glossary>, because you make more than <eur :amount="healthInsurance.maxMonthlyIncome[calculationYear]"></eur> per month.
 						</template>
 						<template v-else>
 							You pay {{ formatPercent(cheapestOption.pflegeversicherung.totalRate * 100) }} of your income.
@@ -234,7 +235,7 @@ export default {
 						You are self-employed, so you don't get help from an employer.
 					</p>
 					<p v-if="tariff === 'azubiFree'">
-						When you make less than <eur :amount="healthInsurance.azubiFreibetrag"></eur> per month, your employer pays for your health insurance.
+						When you make less than <eur :amount="healthInsurance.azubiFreibetrag[calculationYear]"></eur> per month, your employer pays for your health insurance.
 					</p>
 					<p v-if="tariff === 'selfPay' && !isMinijobTariff">
 						You are unemployed, so you don't get help from an employer.
@@ -263,13 +264,13 @@ export default {
 					<p>
 						This is what you pay for public health insurance.
 						<template v-if="isMaxContribution">
-							You make more than <eur :amount="healthInsurance.maxMonthlyIncome"></eur> per month, so you pay the <glossary term="Höchstbeitrag">maximum price</glossary>.
+							You make more than <eur :amount="healthInsurance.maxMonthlyIncome[calculationYear]"></eur> per month, so you pay the <glossary term="Höchstbeitrag">maximum price</glossary>.
 						</template>
 						<template v-else-if="isMinContribution">
-							You pay the <glossary term="Mindestbeitrag">minimum price</glossary>, because you make less than <eur :amount="healthInsurance.minMonthlyIncome"></eur> per month.
+							You pay the <glossary term="Mindestbeitrag">minimum price</glossary>, because you make less than <eur :amount="healthInsurance.minMonthlyIncome[calculationYear]"></eur> per month.
 						</template>
 						<template v-else-if="tariff === 'azubiFree'">
-							You pay nothing, because you make less than <eur :amount="healthInsurance.azubiFreibetrag"></eur> per month. Your employer pays for your insurance.
+							You pay nothing, because you make less than <eur :amount="healthInsurance.azubiFreibetrag[calculationYear]"></eur> per month. Your employer pays for your insurance.
 						</template>
 						This is a <glossary term="steuerlich absetzbar">tax-deductible</glossary> expense.
 					</p>
