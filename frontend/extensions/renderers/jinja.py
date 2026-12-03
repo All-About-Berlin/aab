@@ -1,8 +1,9 @@
 from jinja2_simple_tags import StandaloneTag, InclusionTag
+from pathlib import Path
 from subprocess import CalledProcessError, run
 from ursus.config import config
 
-from ursus.renderers.jinja import JsLoaderExtension
+from ursus.renderers.jinja import JinjaRenderer, JsLoaderExtension
 import hashlib
 import json
 import logging
@@ -144,3 +145,18 @@ class TableOfContentsExtension(InclusionTag, StandaloneTag):
 
     def get_template_names(self) -> str:
         return "_blocks/tableOfContents.html"
+
+
+class OrderedJinjaRenderer(JinjaRenderer):
+    """
+    Renders .mjs.jinja templates first, because eslint builds a JS bundle out of
+    the .mjs files in config.output_path.
+
+    Thus the .mjs.jinja files must be rendered first, THEN built into a bundle by
+    eslint when {% alljs %} is used in other .jinja templates. Otherwise eslint
+    ends up using .mjs.jinja files from the previous build.
+    """
+
+    def get_template_paths(self) -> list[Path]:
+        paths = super().get_template_paths()
+        return sorted(paths, key=lambda p: 0 if p.suffixes[-2:] == [".mjs", ".jinja"] else 1)

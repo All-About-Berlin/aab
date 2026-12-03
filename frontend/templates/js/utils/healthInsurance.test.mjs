@@ -1142,32 +1142,32 @@ function hasStudentTariff(output) {
 		notHasFlag(output, 'public-minijob')();
 
 		assert.deepEqual(o.baseContribution, {
-			totalRate: healthInsurance.studentRate,
-			totalContribution: round(bafog.bedarfssatz * healthInsurance.studentRate),
+			totalRate: healthInsurance.studentRate[calculationYear],
+			totalContribution: round(bafog.bedarfssatz[calculationYear] * healthInsurance.studentRate[calculationYear]),
 			employerRate: 0,
 			employerContribution: 0,
-			personalRate: healthInsurance.studentRate,
-			personalContribution: round(bafog.bedarfssatz * healthInsurance.studentRate),
+			personalRate: healthInsurance.studentRate[calculationYear],
+			personalContribution: round(bafog.bedarfssatz[calculationYear] * healthInsurance.studentRate[calculationYear]),
 		});
 
 		assert.deepEqual(o.zusatzbeitrag, {
 			totalRate: defaultInsurer.zusatzbeitrag[calculationYear],
-			totalContribution: round(bafog.bedarfssatz * defaultInsurer.zusatzbeitrag[calculationYear]),
+			totalContribution: round(bafog.bedarfssatz[calculationYear] * defaultInsurer.zusatzbeitrag[calculationYear]),
 			employerRate: 0,
 			employerContribution: 0,
 			personalRate: defaultInsurer.zusatzbeitrag[calculationYear],
-			personalContribution: round(bafog.bedarfssatz * defaultInsurer.zusatzbeitrag[calculationYear]),
+			personalContribution: round(bafog.bedarfssatz[calculationYear] * defaultInsurer.zusatzbeitrag[calculationYear]),
 		});
 
 		const pflegeversicherungRate = pflegeversicherung.defaultRate[calculationYear];
 
 		assert.deepEqual(o.pflegeversicherung, {
 			totalRate: pflegeversicherungRate,
-			totalContribution: round(bafog.bedarfssatz * pflegeversicherungRate),
+			totalContribution: round(bafog.bedarfssatz[calculationYear] * pflegeversicherungRate),
 			employerRate: 0,
 			employerContribution: 0,
 			personalRate: pflegeversicherungRate,
-			personalContribution: round(bafog.bedarfssatz * pflegeversicherungRate),
+			personalContribution: round(bafog.bedarfssatz[calculationYear] * pflegeversicherungRate),
 		});
 	});
 }

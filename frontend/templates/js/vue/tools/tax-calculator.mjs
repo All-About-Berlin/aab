@@ -562,7 +562,7 @@ export default {
 								</template>
 							</p>
 							<p v-if="flag('kv-public-pflegeversicherung-surcharge')">
-								You pay a bit more for <glossary term="Pflegeversicherung">long-term care insurance</glossary>, because you are over {{ pflegeversicherung.defaultRateMaxAge }} years old and you don't have children.
+								You pay a bit more for <glossary term="Pflegeversicherung">long-term care insurance</glossary>, because you are over {{ pflegeversicherung.defaultRateMaxAge[calculationYear] }} years old and you don't have children.
 							</p>
 						</template>
 						<template v-if="hasSponsoredHealthInsurance">

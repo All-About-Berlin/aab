@@ -52,9 +52,9 @@ function getAdjustedMonthlyIncome(calculationYear, tariff, monthlyIncome){
 	else if(tariff === 'student'){
 		// Students pay a fixed amount based on the bafog.bedarfssatz
 		return {
-			personal: bafog.bedarfssatz,
-			employer: bafog.bedarfssatz,
-			total: bafog.bedarfssatz,
+			personal: bafog.bedarfssatz[calculationYear],
+			employer: bafog.bedarfssatz[calculationYear],
+			total: bafog.bedarfssatz[calculationYear],
 		}
 	}
 
@@ -112,7 +112,7 @@ function gkvBaseContribution(calculationYear, tariff, monthlyIncome){
 	const adjustedMonthlyIncome = getAdjustedMonthlyIncome(calculationYear, tariff, monthlyIncome);
 
 	const totalRate = {
-		student: healthInsurance.studentRate,
+		student: healthInsurance.studentRate[calculationYear],
 		selfPay: healthInsurance.selfPayRate[calculationYear],
 		selfEmployed: healthInsurance.selfPayRate[calculationYear],
 		midijob: healthInsurance.defaultRate,
@@ -147,18 +147,18 @@ function gkvBaseContribution(calculationYear, tariff, monthlyIncome){
 
 function gkvPflegeversicherungRate(calculationYear, age, childrenCount){
 	// Calculate the cost of Pflegeversicherung as a percentage of income
-	if (age > pflegeversicherung.defaultRateMaxAge && childrenCount === 0) {
+	if (age > pflegeversicherung.defaultRateMaxAge[calculationYear] && childrenCount === 0) {
 		return pflegeversicherung.surchargeRate[calculationYear];
 	}
-	else if(childrenCount < pflegeversicherung.minimumChildCountForDiscount){
+	else if(childrenCount < pflegeversicherung.minimumChildCountForDiscount[calculationYear]){
 		return pflegeversicherung.defaultRate[calculationYear];
 	}
 	else{
 		return pflegeversicherung.defaultRate[calculationYear] - (
 			pflegeversicherung.discountPerChild[calculationYear]
 			* (
-				Math.min(childrenCount, pflegeversicherung.maximumChildCountForDiscount)
-				- pflegeversicherung.minimumChildCountForDiscount
+				Math.min(childrenCount, pflegeversicherung.maximumChildCountForDiscount[calculationYear])
+				- pflegeversicherung.minimumChildCountForDiscount[calculationYear]
 				+ 1
 			)
 		);
@@ -461,7 +461,7 @@ function canHavePublicHealthInsurance(calculationYear, occupation, monthlyIncome
 
 function canHavePrivateHealthInsurance(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age){
 	return (
-		incomeIsEnoughForPrivate(occupation, monthlyIncome)
+		incomeIsEnoughForPrivate(calculationYear, occupation, monthlyIncome)
 		&& (
 			!isPflichtversichert(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age)
 			|| isWerkstudent(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek)
@@ -471,11 +471,11 @@ function canHavePrivateHealthInsurance(calculationYear, occupation, monthlyIncom
 	);
 }
 
-function incomeIsEnoughForPrivate(occupation, monthlyIncome){
+function incomeIsEnoughForPrivate(calculationYear, occupation, monthlyIncome){
 	// Usually, private health insurers reject people making below a certain threshold.
 	// Students are often exempt from that, so they can get insured on a low income.
 	return (
-		monthlyIncome > healthInsurance.minPrivateMonthlyIncome
+		monthlyIncome > healthInsurance.minPrivateMonthlyIncome[calculationYear]
 		|| isStudent(occupation)
 	);
 }
@@ -649,7 +649,7 @@ export function getHealthInsuranceOptions(calculationYear, {
 			occupation,
 		});
 	}
-	else if(!incomeIsEnoughForPrivate(occupation, monthlyIncome)){
+	else if(!incomeIsEnoughForPrivate(calculationYear, occupation, monthlyIncome)){
 		output.flags.add('private-income-too-low');
 	}
 
@@ -738,7 +738,7 @@ export function getHealthInsuranceOptions(calculationYear, {
 			// Private makes sense from about €60000 per year
 			output.asList = [output.private, output.public, output.expat];
 		}
-		else if(monthlyIncome > healthInsurance.minPrivateMonthlyIncome){
+		else if(monthlyIncome > healthInsurance.minPrivateMonthlyIncome[calculationYear]){
 			// Public makes sense for unstable businesses
 			// Expat makes sense if non-EU
 			output.asList = [output.public, output.private, output.expat];
