@@ -259,6 +259,8 @@ config.jinja_filters = {
 }
 
 config.renderers.remove("ursus.renderers.sass.SassRenderer")
+config.renderers.remove("ursus.renderers.jinja.JinjaRenderer")
+config.renderers.append("extensions.renderers.jinja.OrderedJinjaRenderer")
 config.jinja_extensions.remove("ursus.renderers.jinja.JsLoaderExtension")
 config.jinja_extensions.extend(
     [

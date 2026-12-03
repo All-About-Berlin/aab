@@ -1,4 +1,4 @@
-import { publicHolidaysByDate } from '/js/utils/publicHolidays.mjs';
+import { publicHolidaysByDate } from '/js/utils/constants.mjs';
 import { dateFromString } from '/js/utils/date.mjs';
 
 export function isPublicHoliday(date) {

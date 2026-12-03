@@ -210,11 +210,11 @@ export default {
 						</template>
 						<template v-else>
 							You pay {{ formatPercent(cheapestOption.pflegeversicherung.totalRate * 100) }} of your income.
-							<template v-if="age > pflegeversicherung.defaultRateMaxAge && childrenCount === 0">
-								You pay more because you are over {{ pflegeversicherung.defaultRateMaxAge }} years old and you don't have children.
+							<template v-if="age > pflegeversicherung.defaultRateMaxAge[calculationYear] && childrenCount === 0">
+								You pay more because you are over {{ pflegeversicherung.defaultRateMaxAge[calculationYear] }} years old and you don't have children.
 							</template>
-							<template v-else-if="age <= pflegeversicherung.defaultRateMaxAge">
-								You pay less because you are under {{ pflegeversicherung.defaultRateMaxAge + 1 }} years old.
+							<template v-else-if="age <= pflegeversicherung.defaultRateMaxAge[calculationYear]">
+								You pay less because you are under {{ pflegeversicherung.defaultRateMaxAge[calculationYear] + 1 }} years old.
 							</template>
 							<template v-else>
 								You pay less because you have children.
