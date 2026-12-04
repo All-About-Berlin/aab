@@ -24,7 +24,7 @@ Most employees pay 35% to 50% of their income in taxes, health insurance and pen
 - **Save for retirement**  
     Most pension contributions are [tax-deductible](/glossary/steuerlich%20absetzbar). Contributing to your pension is a type of [tax deferral](https://en.wikipedia.org/wiki/Tax_deferral). It helps you pay less income tax over your lifetime.
 
-### How to pay less for [health insurance](/glossary/Krankenversicherung)
+### How to pay less for health insurance
 
 Use my [health insurance recommendation tool](/tools/health-insurance-calculator) to see your options. [Ask my insurance expert](/guides/german-health-insurance#need-help) to help you find cheaper health insurance.
 
