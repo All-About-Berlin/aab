@@ -301,8 +301,11 @@ config.renderers.extend(
         "extensions.renderers.entry_images.EntryImageRenderer",
         "extensions.renderers.glossary_audio.GlossaryAudioRenderer",
         "extensions.renderers.places_json.PlacesRenderer",
+        "extensions.renderers.lunr.LunrIndexRenderer",  # Remove after merging the forum-diy branch; it replaces the search
     ]
 )
+
+config.lunr_index_output_path = Path("search-index.json")
 
 config.linters = [
     "extensions.linters.collections.GuideInCollectionsLinter",

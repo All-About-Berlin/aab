@@ -1,4 +1,5 @@
 ursus-ssg==1.7.1
+lunr==0.8.0
 pyphen==0.18.1
 pycountry==26.2.16
 pyyaml~=6.0
