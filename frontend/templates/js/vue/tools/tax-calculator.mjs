@@ -1,4 +1,5 @@
 import AgeInput from '/js/vue/components/age-input.mjs';
+import Checkbox from '/js/vue/components/checkbox.mjs';
 import ChildrenInput from '/js/vue/components/children-input.mjs';
 import Collapsible from '/js/vue/components/collapsible.mjs';
 import Eur from '/js/vue/components/eur.mjs';
@@ -25,6 +26,7 @@ import metadata from '/js/vue/tools/tax-calculator.metadata.json' with { type: '
 export default {
 	components: {
 		AgeInput,
+		Checkbox,
 		ChildrenInput,
 		Collapsible,
 		Eur,
@@ -38,7 +40,15 @@ export default {
 	},
 	mixins: [userDefaultsMixin, uniqueIdsMixin],
 	props: {
-		static: Boolean
+		static: Boolean,
+		year: {
+			type: Number,
+			default: () => new Date().getFullYear(),
+		},
+		compare: {
+			type: Boolean,
+			default: false,
+		},
 	},
 	data() {
 		return {
@@ -58,6 +68,7 @@ export default {
 
 			// Non-tax settings
 			showExtraQuestions: false,
+			showPreviousYearCalculation: this.compare,
 			useMonthlyIncome: userDefaults.useMonthlyIncome,
 			highlightedSection: null,
 
@@ -77,7 +88,6 @@ export default {
 			pensions,
 			pflegeversicherung,
 			taxes,
-			calculationYear: (new Date()).getFullYear(),
 		}
 	},
 	mounted(){
@@ -89,6 +99,9 @@ export default {
 		}
 	},
 	computed: {
+		calculationYear() {
+			return this.year;
+		},
 		healthInsuranceMaxMonthlyIncome() {
 			return healthInsurance.maxMonthlyIncome[this.calculationYear];
 		},
@@ -185,52 +198,13 @@ export default {
 			return taxClasses;
 		},
 		result() {
-			const calculationOptions = {
-				germanState: this.germanState,
-				isPayingChurchTax: !!this.isPayingChurchTax,
-				occupation: this.occupation,
-				age: +this.age,
-				isMarried: !!this.isMarried,
-				childrenCount: +this.childrenCount,
-				taxClass: +this.taxClass,
-				healthInsuranceType: this.healthInsuranceType,
-			};
-
-			// Health insurance - public or private
-			if(this.healthInsuranceType === 'private') {
-				calculationOptions.fixedHealthInsuranceCost = +this.privateHealthInsuranceCost;
-			}
-			else if(this.hasSponsoredHealthInsurance) {
-				calculationOptions.fixedHealthInsuranceCost = 0;
-			}
-			else {
-				// The rate paid for the Zusatzbeitrag
-				if (this.healthInsuranceType === 'public-custom') {
-					calculationOptions.zusatzbeitrag = this.customZusatzbeitrag / 100;
-				}
-				else{
-					const insurerKey = this.healthInsuranceType.split('-')[1];
-					const selectedInsurer = healthInsurance.companies[insurerKey] || healthInsurance.companies.tk;
-					calculationOptions.zusatzbeitrag = selectedInsurer.zusatzbeitrag[this.calculationYear];
-				}
-			}
-
-			const calculation = calculateTax(this.calculationYear, this.yearlyIncome, calculationOptions);
-
-			if (this.useMonthlyIncome) {
-				calculation.churchTax = roundCurrency(calculation.churchTax / 12);
-				calculation.disposableIncome = roundCurrency(calculation.disposableIncome / 12);
-				calculation.healthInsurance = roundCurrency(calculation.healthInsurance / 12);
-				calculation.income = roundCurrency(calculation.income / 12);
-				calculation.incomeTax = roundCurrency(calculation.incomeTax / 12);
-				calculation.publicPension = roundCurrency(calculation.publicPension / 12);
-				calculation.solidarityTax = roundCurrency(calculation.solidarityTax / 12);
-				calculation.taxableIncome = roundCurrency(calculation.taxableIncome / 12);
-				calculation.totalDeductions = roundCurrency(calculation.totalDeductions / 12);
-				calculation.unemploymentInsurance = roundCurrency(calculation.unemploymentInsurance / 12);
-			}
-
-			return calculation;
+			return this.calculateTaxesForYear(this.calculationYear);
+		},
+		previousYear() {
+			return this.calculationYear - 1;
+		},
+		previousYearResult() {
+			return this.calculateTaxesForYear(this.previousYear);
 		},
 
 		// UI stuff
@@ -267,6 +241,57 @@ export default {
 		},
 	},
 	methods: {
+		calculateTaxesForYear(year) {
+			const calculationOptions = {
+				germanState: this.germanState,
+				isPayingChurchTax: !!this.isPayingChurchTax,
+				occupation: this.occupation,
+				age: +this.age,
+				isMarried: !!this.isMarried,
+				childrenCount: +this.childrenCount,
+				taxClass: +this.taxClass,
+				healthInsuranceType: this.healthInsuranceType,
+			};
+
+			// Health insurance - public or private
+			if(this.healthInsuranceType === 'private') {
+				calculationOptions.fixedHealthInsuranceCost = +this.privateHealthInsuranceCost;
+			}
+			else if(this.hasSponsoredHealthInsurance) {
+				calculationOptions.fixedHealthInsuranceCost = 0;
+			}
+			else {
+				// The rate paid for the Zusatzbeitrag
+				if (this.healthInsuranceType === 'public-custom') {
+					calculationOptions.zusatzbeitrag = this.customZusatzbeitrag / 100;
+				}
+				else{
+					const insurerKey = this.healthInsuranceType.split('-')[1];
+					const selectedInsurer = healthInsurance.companies[insurerKey] || healthInsurance.companies.tk;
+					calculationOptions.zusatzbeitrag = selectedInsurer.zusatzbeitrag[year];
+				}
+			}
+
+			const calculation = calculateTax(year, this.yearlyIncome, calculationOptions);
+
+			if (this.useMonthlyIncome) {
+				calculation.churchTax = roundCurrency(calculation.churchTax / 12);
+				calculation.disposableIncome = roundCurrency(calculation.disposableIncome / 12);
+				calculation.healthInsurance = roundCurrency(calculation.healthInsurance / 12);
+				calculation.income = roundCurrency(calculation.income / 12);
+				calculation.incomeTax = roundCurrency(calculation.incomeTax / 12);
+				calculation.publicPension = roundCurrency(calculation.publicPension / 12);
+				calculation.solidarityTax = roundCurrency(calculation.solidarityTax / 12);
+				calculation.taxableIncome = roundCurrency(calculation.taxableIncome / 12);
+				calculation.totalDeductions = roundCurrency(calculation.totalDeductions / 12);
+				calculation.unemploymentInsurance = roundCurrency(calculation.unemploymentInsurance / 12);
+			}
+
+			return calculation;
+		},
+		costsSameAsPreviousYear(resultKey) {
+			return Math.round(this.result[resultKey]) === Math.round(this.previousYearResult[resultKey]);
+		},
 		flag(flagName){
 			return this.result.flags.has(flagName);
 		},
@@ -505,8 +530,12 @@ export default {
 					</radio>
 				</div>
 				<hr>
+				<div class="form-group">
+					<checkbox v-model="showPreviousYearCalculation">Also show calculation for {{ previousYear }}</checkbox>
+				</div>
+				<hr>
 			</template>
-			<div class="column-with-pie-chart">
+			<div v-if="!showPreviousYearCalculation" class="column-with-pie-chart">
 				<svg viewBox="-1 -1 2 2" class="pie-chart">
 					<title>Pie chart of the taxes you pay in Germany</title>
 					<circle cx="0" cy="0" r="1" :fill="colors.disposableIncome"
@@ -730,6 +759,86 @@ export default {
 						</summary>
 						<p>This is your <glossary term="Netto income">net income</glossary>. It's how much money you keep after taxes and other deductions. It's your money. You can spend it.</p>
 					</details>
+				</div>
+			</div>
+			<div v-else class="two-columns">
+				<div>
+					<h3>{{ previousYear }} taxes</h3>
+					<p class="price-line">
+						Health insurance
+						<price :amount="previousYearResult.healthInsurance"></price>
+					</p>
+					<p v-if="previousYearResult.publicPension > 0 || result.publicPension > 0" class="price-line">
+						Public pension
+						<price :amount="previousYearResult.publicPension"></price>
+					</p>
+					<p v-if="previousYearResult.unemploymentInsurance > 0 || result.unemploymentInsurance > 0" class="price-line">
+						Unemployment insurance
+						<price :amount="previousYearResult.unemploymentInsurance"></price>
+					</p>
+					<p v-if="previousYearResult.incomeTax > 0 || result.incomeTax > 0" class="price-line">
+						Income tax
+						<price :amount="previousYearResult.incomeTax"></price>
+					</p>
+					<p v-if="previousYearResult.solidarityTax > 0 || result.solidarityTax > 0" class="price-line">
+						<glossary term="Solidaritätszuschlag">Solidarity surcharge</glossary>
+						<price :amount="previousYearResult.solidarityTax"></price>
+					</p>
+					<p v-if="isPayingChurchTax" class="price-line">
+						Church tax
+						<price :amount="previousYearResult.churchTax"></price>
+					</p>
+					<p class="price-line highlighted">
+						You pay
+						<price :amount="previousYearResult.totalDeductions"></price>
+					</p>
+					<p class="price-line highlighted">
+						You keep
+						<price :amount="previousYearResult.disposableIncome"></price>
+					</p>
+				</div>
+				<div>
+					<h3>{{ calculationYear }} taxes</h3>
+					<p class="price-line">
+						Health insurance
+						<span v-if="costsSameAsPreviousYear('healthInsurance')" class="price">same</span>
+						<price v-else :amount="result.healthInsurance"></price>
+					</p>
+					<p v-if="previousYearResult.publicPension > 0 || result.publicPension > 0" class="price-line">
+						Public pension
+						<span v-if="costsSameAsPreviousYear('publicPension')" class="price">same</span>
+						<price v-else :amount="result.publicPension"></price>
+					</p>
+					<p v-if="previousYearResult.unemploymentInsurance > 0 || result.unemploymentInsurance > 0" class="price-line">
+						Unemployment insurance
+						<span v-if="costsSameAsPreviousYear('unemploymentInsurance')" class="price">same</span>
+						<price v-else :amount="result.unemploymentInsurance"></price>
+					</p>
+					<p v-if="previousYearResult.incomeTax > 0 || result.incomeTax > 0" class="price-line">
+						Income tax
+						<span v-if="costsSameAsPreviousYear('incomeTax')" class="price">same</span>
+						<price v-else :amount="result.incomeTax"></price>
+					</p>
+					<p v-if="previousYearResult.solidarityTax > 0 || result.solidarityTax > 0" class="price-line">
+						<glossary term="Solidaritätszuschlag">Solidarity surcharge</glossary>
+						<span v-if="costsSameAsPreviousYear('solidarityTax')" class="price">same</span>
+						<price v-else :amount="result.solidarityTax"></price>
+					</p>
+					<p v-if="isPayingChurchTax" class="price-line">
+						Church tax
+						<span v-if="costsSameAsPreviousYear('churchTax')" class="price">same</span>
+						<price v-else :amount="result.churchTax"></price>
+					</p>
+					<p class="price-line highlighted">
+						You pay
+						<span v-if="costsSameAsPreviousYear('totalDeductions')" class="price">same</span>
+						<price v-else :amount="result.totalDeductions"></price>
+					</p>
+					<p class="price-line highlighted">
+						You keep
+						<span v-if="costsSameAsPreviousYear('disposableIncome')" class="price">same</span>
+						<price v-else :amount="result.disposableIncome"></price>
+					</p>
 				</div>
 			</div>
 			<template v-if="privateHealthInsuranceSavings">
