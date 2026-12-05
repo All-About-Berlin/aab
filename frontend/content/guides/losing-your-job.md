@@ -178,6 +178,8 @@ Ask about it during your unemployment benefits appointment at the *[[Agentur fü
 
 **[How to find a job ➞](/guides/find-a-job-in-berlin)**
 
+If you receive [unemployment benefits](/glossary/ALG%20I), the *[[Agentur für Arbeit]]* also cover some job search expenses.[^7] They can cover job application costs, travel costs and relocation costs. You must [apply for it](https://www.arbeitsagentur.de/vermittlungsbudget).
+
 You can also start your own business and become self-employed. The *Agentur für Arbeit* can help you with free training and extra money (*Gründungszuschuss*). You might need a different [residence permit](/glossary/Aufenthaltstitel) for this.
 
 **[How to start a business ➞](/guides/start-a-business-in-germany)**
@@ -313,6 +315,7 @@ If you need help, hire an employment lawyer (*Anwalt für Arbeitsrecht*). In Ger
 [^4]: [VAB A.18g.4](/out/vab) (December 2024), [§ 82 Abs. 6 AufenthG](https://www.buzer.de/82_AufenthG.htm)
 [^5]: [§ 7 Abs. 2 AufenthG](https://www.buzer.de/7_AufenthG.htm), [7.2.2 VAB](/out/vab), [David Kremers](https://www.linkedin.com/pulse/mutual-obligations-case-early-termination-employment-non-eu-kremers/?utm_source=share&utm_medium=member_ios&utm_campaign=share_via#:~:text=usually%2C%20nothing%20happens%20at%20first), [anwalt.de](https://www.anwalt.de/rechtstipps/blaue-karte-eu-was-tun-bei-arbeitgeberwechsel-oder-kuendigung-211321.html), [make-it-in-germany.com](https://www.make-it-in-germany.com/de/blaue-karte-eu#:~:text=danach%20kann%20nach%20%C2%A7%2018c%20aufenthg%20fur%20maximal%20ein%20halbes%20jahr), [Facebook](https://www.facebook.com/groups/226825394858771/?multi_permalinks=1328506994690600), Charlott Posch of the [Willkommenszentrum](https://www.berlin.de/willkommenszentrum/) (June 2023), Beratungsservice of the Ausländerbehörde (June 2023), [Red Tape Translation](/out/red-tape-translation) (July 2023), Carina Senf at [Rotwang Law](https://rotwang-law.de/en/) (July 2023), [BAMF](https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Arbeit/Fachkraft/fachkraft-node.html#:~:text=you%20have%20the%20option%20of%20applying%20for%20a%20residence%20permit%20for%20up%20to%20six%20months%20to%20look%20for%20a%20job), [Mirko Vorreuter](https://visaguard.berlin) (September 2025)
 [^6]: [Techniker Krankenkasse](https://www.tk.de/techniker/leistungen-und-mitgliedschaft/informationen-versicherte/veraenderung-berufliche-situation/wenn-sie-arbeitslos-sind/werde-arbeitslos-wie-bin-ich-versichert-2005726)
+[^7]: [arbeitsagentur.de](https://www.arbeitsagentur.de/vermittlungsbudget) (December 2026)
 [^8]: [§ 9 Abs. 1 BeschV](https://www.buzer.de/9_BeschV.htm)
 [^9]: [wiwi-treff.de](https://www.wiwi-treff.de/Kuendigung/Kuendigungsfrist-3-Monate/Diskussion-22909#:~:text=eine%20kundigungsfrist%20von%20drei%20monaten%20ist%20eher%20die%20regel%20als%20die%20ausnahme) (March 2016), [Reddit](https://old.reddit.com/r/cscareerquestionsEU/comments/i0k81q/6_month_notice_period_in_germany/?tl=de) (2020)
 [^10]: [Finanztip](https://www.finanztip.de/fristlose-kuendigung/)
