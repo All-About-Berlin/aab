@@ -63,7 +63,7 @@ After 30 years old, your options change.
     - **[Insurance from your home country](/glossary/EHIC)**  
         Your [[EHIC]] covers you until you graduate or [get a job](/guides/find-a-job-in-berlin). You might not need German health insurance.[^39]
 - **[Public health insurance](/glossary/gesetzliche%20Krankenversicherung)**  
-    It costs around €{{GKV_MIN_COST_SELF_PAY|cur}} per month. It's more expensive because you can't get the student tariff.[^25]
+    It costs around €{{GKV_MINDESTBEITRAG_SELF_PAY|cur}} per month. It's more expensive because you can't get the student tariff.[^25]
 - **[Expat health insurance](/glossary/Expat%20health%20insurance)**  
     This is the cheapest option, but the coverage is much worse. [Ask my insurance expert](/guides/german-health-insurance#need-help) if it makes sense for you.
 - **[Private health insurance](/glossary/private%20Krankenversicherung)**  
