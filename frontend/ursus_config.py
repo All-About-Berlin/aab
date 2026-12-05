@@ -134,8 +134,8 @@ ctx["GKV_MIN_RATE_EMPLOYEE"] = (gkv_min_total_rate_employee - gkv_employer_rate)
 ctx["GKV_MAX_RATE_EMPLOYEE"] = (gkv_max_total_rate_employee - gkv_employer_rate).normalize()
 
 # Min/max health insurance cost for employees (€/mth), with avg. Zusatzbeitrag
-ctx["GKV_MIN_COST_EMPLOYEE"] = round(ctx["GKV_MIN_INCOME"] * ctx["GKV_MIN_RATE_EMPLOYEE"] / 100, -1)
-ctx["GKV_MAX_COST_EMPLOYEE"] = round(ctx["GKV_MAX_INCOME"] / 12 * ctx["GKV_MAX_RATE_EMPLOYEE"] / 100, -1)
+ctx["GKV_MINDESTBEITRAG_EMPLOYEE"] = round(ctx["GKV_MIN_INCOME"] * ctx["GKV_MIN_RATE_EMPLOYEE"] / 100, -1)
+ctx["GKV_HOECHSTBEITRAG_EMPLOYEE"] = round(ctx["GKV_MAX_INCOME"] / 12 * ctx["GKV_MAX_RATE_EMPLOYEE"] / 100, -1)
 
 # Total rate for self-employed people
 ctx["GKV_MIN_RATE_SELF_PAY"] = (
@@ -146,10 +146,10 @@ ctx["GKV_MAX_RATE_SELF_PAY"] = (
 ).normalize()
 
 # Contribution (€/mth) for self-pay tariff without right to Krankengeld
-ctx["GKV_MIN_COST_SELF_PAY"] = round(ctx["GKV_MIN_INCOME"] * ctx["GKV_MIN_RATE_SELF_PAY"] / 100, -1)
+ctx["GKV_MINDESTBEITRAG_SELF_PAY"] = round(ctx["GKV_MIN_INCOME"] * ctx["GKV_MIN_RATE_SELF_PAY"] / 100, -1)
 
 # Maximum health insurance cost for freelancers (€/mth), with max Zusatzbeitrag
-ctx["GKV_MAX_COST_SELF_PAY"] = round(ctx["GKV_MAX_INCOME"] / 12 * ctx["GKV_MAX_RATE_SELF_PAY"] / 100, -1)
+ctx["GKV_HOECHSTBEITRAG_SELF_PAY"] = round(ctx["GKV_MAX_INCOME"] / 12 * ctx["GKV_MAX_RATE_SELF_PAY"] / 100, -1)
 
 # Contribution for students (€/mth), with avg. Zusatzbeitrag
 ctx["GKV_COST_STUDENT"] = round(

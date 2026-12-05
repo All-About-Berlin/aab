@@ -17,7 +17,7 @@ This guide helps you choose the best German health insurance for self-employment
 There are 3 long-term health insurance options:
 
 - **[Public health insurance](/glossary/gesetzliche%20Krankenversicherung)**{{RECOMMENDED}}  
-    This is the safest option, because the cost is proportional to your income, and you can change your mind later. It costs {{GKV_MIN_RATE_SELF_PAY|round(1)}}% to {{GKV_MAX_RATE_SELF_PAY|round(1)}}% of your income. The [minimum cost](/glossary/Mindestbeitrag) is around €{{GKV_MIN_COST_SELF_PAY|cur}} per month. You can only choose public health insurance if...
+    This is the safest option, because the cost is proportional to your income, and you can change your mind later. It costs {{GKV_MIN_RATE_SELF_PAY|round(1)}}% to {{GKV_MAX_RATE_SELF_PAY|round(1)}}% of your income. The [minimum cost](/glossary/Mindestbeitrag) is around €{{GKV_MINDESTBEITRAG_SELF_PAY|cur}} per month. You can only choose public health insurance if...
     - You already have public health insurance
     - or you had public health insurance in Germany for 2 of the last 5 years[^9]
     - or you had public health insurance in another [EU](/glossary/European%20Union) country for 2 of the last 5 years[^9]

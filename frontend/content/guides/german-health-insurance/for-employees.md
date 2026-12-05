@@ -19,7 +19,7 @@ Employees must get [public](/glossary/gesetzliche%20Krankenversicherung) or [pri
 Your options depend on your income:
 
 - **If you earn less than €{{GKV_VERSICHERUNGSPFLICHTGRENZE|cur}} per year**  
-    You can only choose [public health insurance](/glossary/gesetzliche%20Krankenversicherung). I recommend [Barmer](/out/barmer) or [TK](/out/tk). It costs {{GKV_MIN_RATE_EMPLOYEE}}% to {{GKV_MAX_RATE_EMPLOYEE}}% of your income. The [maximum cost](/glossary/Höchstbeitrag) is around €{{GKV_MAX_COST_EMPLOYEE|cur}} per month.
+    You can only choose [public health insurance](/glossary/gesetzliche%20Krankenversicherung). I recommend [Barmer](/out/barmer) or [TK](/out/tk). It costs {{GKV_MIN_RATE_EMPLOYEE}}% to {{GKV_MAX_RATE_EMPLOYEE}}% of your income. The [maximum cost](/glossary/Höchstbeitrag) is around €{{GKV_HOECHSTBEITRAG_EMPLOYEE|cur}} per month.
 - **If you earn more than €{{GKV_VERSICHERUNGSPFLICHTGRENZE|cur}} per year**  
     You can choose [public](/glossary/gesetzliche%20Krankenversicherung) or [private health insurance](/glossary/private%20Krankenversicherung). Private can be better and cheaper.[^5] Don't choose private health insurance yourself. [Ask my insurance expert](/guides/german-health-insurance#need-help) to help you.
 
@@ -99,7 +99,7 @@ If it's a **voluntary internship**, it's treated like a normal job. You have the
 
 If you [lose your job](/guides/losing-your-job), you keep your health insurance. The coverage does not change. You can sometimes get [free health insurance](/guides/german-health-insurance#free-health-insurance).
 
-**If you have [public health insurance](/glossary/gesetzliche%20Krankenversicherung)**, it becomes cheaper, because the cost is proportional to your income. Otherwise, you pay the [minimum amount](/glossary/Mindestbeitrag): around €{{GKV_MIN_COST_SELF_PAY|cur}} per month.
+**If you have [public health insurance](/glossary/gesetzliche%20Krankenversicherung)**, it becomes cheaper, because the cost is proportional to your income. Otherwise, you pay the [minimum amount](/glossary/Mindestbeitrag): around €{{GKV_MINDESTBEITRAG_SELF_PAY|cur}} per month.
 
 **If you have [private health insurance](/glossary/private%20Krankenversicherung)**, your employer stops paying half of it, so it's twice as expensive for you. For example, if you paid €250 per month as an employee, you must now pay €500 per month. If you get [unemployment benefits](/glossary/ALG%20I), you must usually switch to public health insurance, then your unemployment benefits pay for it. Otherwise, you can't switch to public health insurance.
 

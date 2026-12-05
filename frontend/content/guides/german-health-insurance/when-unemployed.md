@@ -21,7 +21,7 @@ Your [public health insurance](/glossary/gesetzliche%20Krankenversicherung) beco
 - **If you get [unemployment benefits](/glossary/ALG%20I)**  
     You get free health insurance. The *[[Agentur für Arbeit]]* pays for it.[^3]
 - **If you don't get unemployment benefits**  
-    You pay [around €{{GKV_MIN_COST_SELF_PAY|cur}} per month](/glossary/Mindestbeitrag).[^1] You can get [free health insurance](/guides/german-health-insurance#free-health-insurance) from your spouse or your parents.[^6]
+    You pay [around €{{GKV_MINDESTBEITRAG_SELF_PAY|cur}} per month](/glossary/Mindestbeitrag).[^1] You can get [free health insurance](/guides/german-health-insurance#free-health-insurance) from your spouse or your parents.[^6]
 
 In some cases, your health insurance is free for 1 month after you [lose your job](/guides/losing-your-job) (*nachgehender Leistungsanspruch*).[^18] This happens automatically; you don't need to apply for it.
 
