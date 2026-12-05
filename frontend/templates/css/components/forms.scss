@@ -240,12 +240,16 @@ input[type=range] {
     flex: 1 1 0px;
     align-self: center;
     height: 1px;
-    appearance:none;
+    -webkit-appearance: none;
+    appearance: none;
     background: var(--c-border-input);
     cursor: pointer;
     border-radius: 100px;
 
-    &::-webkit-slider-thumb, &::-moz-range-thumb{
+    // Keep ::-webkit-slider-thumb and ::-moz-range-thumb in separate rules.
+    // Safari drops the entire rule if any selector in the list is unknown, so
+    // combining them loses the thumb styling on iOS.
+    @mixin range-thumb {
         -webkit-appearance: none;
         appearance: none;
         width: var(--l);
@@ -260,18 +264,14 @@ input[type=range] {
             height: var(--xxl);
         }
     }
+    &::-webkit-slider-thumb { @include range-thumb; }
+    &::-moz-range-thumb { @include range-thumb; }
 
-    &:active{
-        &::-webkit-slider-thumb, &::-moz-range-thumb{
-            cursor: grabbing;
-        }
-    }
+    &:active::-webkit-slider-thumb { cursor: grabbing; }
+    &:active::-moz-range-thumb { cursor: grabbing; }
 
-    &:hover, &:focus{
-        &::-webkit-slider-thumb, &::-moz-range-thumb{
-            filter:brightness(1.1);
-        }
-    }
+    &:hover::-webkit-slider-thumb, &:focus::-webkit-slider-thumb { filter: brightness(1.1); }
+    &:hover::-moz-range-thumb, &:focus::-moz-range-thumb { filter: brightness(1.1); }
 
     transition: background-color 0.2s;
     &:active, &:hover{background-color: var(--c-border-input-focused);}
