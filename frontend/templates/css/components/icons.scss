@@ -50,6 +50,14 @@
         mask-image: var(--i-right);
         transform: scaleX(-1);
     }
+    &.up:after{
+        mask-image: var(--i-right);
+        transform: rotate(-45deg);
+    }
+    &.down:after{
+        mask-image: var(--i-right);
+        transform: rotate(45deg);
+    }
     &.sound:after{
         mask-image: var(--i-sound);
     }

@@ -24,6 +24,12 @@
     }
 }
 
+.price{
+    .icon{
+        align-self: center;
+    }
+}
+
 .price-line{ // Looks like "Item.........€30"
     @include text-block-compact;
 
@@ -55,15 +61,14 @@
 
         &:before{
             content:'';
-            border-bottom: 1px dotted var(--c-text);
-            opacity: 0.5;
+            border-bottom: 1px dotted var(--c-border-box);
             flex: 1 0 auto;
             margin: 0 var(--xs);
             transition: opacity 0.2s;
         }
     }
     &:hover .price:before{
-        opacity: 1;
+        border-bottom-color: var(--c-text);
     }
 
     .currency[data-currencies]{
