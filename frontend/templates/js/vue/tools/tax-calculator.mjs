@@ -207,6 +207,50 @@ export default {
 		previousYearResult() {
 			return this.calculateTaxesForYear(this.previousYear);
 		},
+		comparisonLines() {
+			const lines = [
+				{
+					key: 'healthInsurance',
+					label: 'Health insurance',
+					glossaryTerm: 'gesetzliche Krankenversicherung',
+					show: true,
+				},
+				{
+					key: 'publicPension',
+					label: 'Public pension',
+					glossaryTerm: 'gesetzliche Rentenversicherung',
+					show: this.previousYearResult.publicPension > 0 || this.result.publicPension > 0,
+				},
+				{
+					key: 'unemploymentInsurance',
+					label: 'Unemployment insurance',
+					glossaryTerm: 'Arbeitslosenversicherung',
+					show: this.previousYearResult.unemploymentInsurance > 0 || this.result.unemploymentInsurance > 0,
+				},
+				{
+					key: 'incomeTax',
+					label: 'Income tax',
+					glossaryTerm: 'Einkommensteuer',
+					show: this.previousYearResult.incomeTax > 0 || this.result.incomeTax > 0,
+				},
+				{
+					key: 'solidarityTax',
+					label: 'Solidarity surcharge',
+					glossaryTerm: 'Solidaritätszuschlag',
+					show: this.previousYearResult.solidarityTax > 0 || this.result.solidarityTax > 0,
+				},
+				{
+					key: 'churchTax',
+					label: 'Church tax',
+					glossaryTerm: 'Kirchensteuer',
+					show: this.isPayingChurchTax,
+				},
+			];
+			return lines
+				.filter(line => line.show)
+				.map(line => ({ ...line, priceDifference: this.result[line.key] - this.previousYearResult[line.key] }))
+				.sort((a, b) => b.priceDifference - a.priceDifference);
+		},
 
 		// UI stuff
 		salaryOrIncome() {
@@ -760,29 +804,9 @@ export default {
 				</div>
 			</div>
 			<div class="price-comparison" v-else>
-				<p class="price-line">
-					<glossary term="gesetzliche Krankenversicherung">Health insurance</glossary>
-					<price relative :amount="result.healthInsurance - previousYearResult.healthInsurance"></price>
-				</p>
-				<p v-if="previousYearResult.publicPension > 0 || result.publicPension > 0" class="price-line">
-					<glossary term="gesetzliche Rentenversicherung">Public pension</glossary>
-					<price relative :amount="result.publicPension - previousYearResult.publicPension"></price>
-				</p>
-				<p v-if="previousYearResult.unemploymentInsurance > 0 || result.unemploymentInsurance > 0" class="price-line">
-					<glossary term="Arbeitslosenversicherung">Unemployment insurance</glossary>
-					<price relative :amount="result.unemploymentInsurance - previousYearResult.unemploymentInsurance"></price>
-				</p>
-				<p v-if="previousYearResult.incomeTax > 0 || result.incomeTax > 0" class="price-line">
-					<glossary term="Einkommensteuer">Income tax</glossary>
-					<price relative :amount="result.incomeTax - previousYearResult.incomeTax"></price>
-				</p>
-				<p v-if="previousYearResult.solidarityTax > 0 || result.solidarityTax > 0" class="price-line">
-					<glossary term="Solidaritätszuschlag">Solidarity surcharge</glossary>
-					<price relative :amount="result.solidarityTax - previousYearResult.solidarityTax"></price>
-				</p>
-				<p v-if="isPayingChurchTax" class="price-line">
-					<glossary term="Kirchensteuer">Church tax</glossary>
-					<price relative :amount="result.churchTax - previousYearResult.churchTax"></price>
+				<p v-for="line in comparisonLines" :key="line.key" class="price-line">
+					<glossary :term="line.glossaryTerm">{{ line.label }}</glossary>
+					<price relative :amount="line.priceDifference"></price>
 				</p>
 				<p class="price-line highlighted total">
 					<span>Total change <span class="no-mobile">in {{ calculationYear }}</span></span>
