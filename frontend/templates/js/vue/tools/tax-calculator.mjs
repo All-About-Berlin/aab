@@ -207,6 +207,9 @@ export default {
 		previousYearResult() {
 			return this.calculateTaxesForYear(this.previousYear);
 		},
+		totalTaxChange() {
+			return this.result.totalDeductions - this.previousYearResult.totalDeductions;
+		},
 		comparisonLines() {
 			const lines = [
 				{
@@ -804,13 +807,26 @@ export default {
 				</div>
 			</div>
 			<div class="price-comparison" v-else>
+				<p>
+					In {{ calculationYear }}, your taxes
+					<template v-if="totalTaxChange > 0">
+						<strong>increase by <eur :amount="totalTaxChange"></eur></strong>. You pay <eur :amount="totalTaxChange / 12"></eur> more each month.
+					</template>
+					<template v-else-if="totalTaxChange < 0">
+						<strong>decrease by <eur :amount="-totalTaxChange"></eur></strong>. You pay <eur :amount="-totalTaxChange / 12"></eur> less each month.
+					</template>
+					<template v-else>
+						<strong>stay the same</strong>.
+					</template>
+				</p>
+				<hr>
 				<p v-for="line in comparisonLines" :key="line.key" class="price-line">
 					<glossary :term="line.glossaryTerm">{{ line.label }}</glossary>
 					<price relative :amount="line.priceDifference"></price>
 				</p>
 				<p class="price-line highlighted total">
 					<span>Total change <span class="no-mobile">in {{ calculationYear }}</span></span>
-					<price per-year relative :amount="result.totalDeductions - previousYearResult.totalDeductions"></price>
+					<price per-year relative :amount="totalTaxChange"></price>
 				</p>
 			</div>
 			<template v-if="privateHealthInsuranceSavings">
