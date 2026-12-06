@@ -45,21 +45,31 @@
             font-size: var(--f-s);
             margin: 0;
             padding: var(--s-relative) 0;
-        }
 
-        &:not(.total) + .total{
-            margin-top: var(--l-relative);
+            &:not(.total) + .total{
+                margin-top: var(--l-relative);
+            }
+
+            &.total{
+                font-size: var(--m);
+            }
         }
     }
 
-    .price.up{
-        color: var(--c-highlight);
-        font-weight: 600;
+    .price{
+        &.up{
+            color: var(--c-highlight);
+            font-weight: 600;
+        }
+        &.down .icon{
+            color: var(--c-text-light);
+        }
+        &.unchanged{
+            color: var(--c-text-light);
+        }
+
         small{
             color: inherit!important;
         }
-    }
-    .price.down .icon{
-        opacity: 0.5;
     }
 }
