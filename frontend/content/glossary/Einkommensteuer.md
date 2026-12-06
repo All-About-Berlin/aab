@@ -13,9 +13,13 @@ related_guides:
     - guides/gewerbesteuer.md
 ---
 
-Income tax (*Einkommensteuer*) is the percentage of your income that goes to the German tax office (*[[Finanzamt]]*). The amount of income tax you pay depends on your total income. The maximum income tax rate in Germany is {{INCOME_TAX_MAX_RATE}}%.[^0]
+If you live in Germany, you pay a tax on all your income (*Einkommensteuer*).
 
-The income tax is not the same as the wage tax (*[[Lohnsteuer]]*).
+In Germany, income tax is a progressive tax. It costs a percentage of your income. If you earn more, you are taxed a bigger percentage of your income.
+
+The maximum income tax rate is {{INCOME_TAX_MAX_RATE}}% of your income.[^0]{{ fail_on('2027')}}
+
+Income tax is not the same as the wage tax (*[[Lohnsteuer]]*). Income from investments is [taxed differently](/glossary/Kapitalertragsteuer).
 
 **[German income tax calculator ➞](/tools/tax-calculator)**
 
