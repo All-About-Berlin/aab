@@ -813,7 +813,7 @@ export default {
 					<price per-year relative :amount="result.totalDeductions - previousYearResult.totalDeductions"></price>
 				</p>
 			</div>
-			<template v-if="privateHealthInsuranceSavings && !showPreviousYearCalculation">
+			<template v-if="privateHealthInsuranceSavings">
 				<hr>
 				<p>
 					You can save up to <eur :amount="privateHealthInsuranceSavings"></eur></strong> per {{ monthOrYear }} if you <a target="_blank" href="/guides/german-health-insurance">switch to private health insurance</a>.
