@@ -207,19 +207,6 @@ export default {
 		previousYearResult() {
 			return this.calculateTaxesForYear(this.previousYear);
 		},
-		totalDeductionsChange() {
-			const diff = this.result.totalDeductions - this.previousYearResult.totalDeductions;
-			const isFuture = this.calculationYear > new Date().getFullYear();
-			const payingMore = diff >= 0;
-			let verb;
-			if(payingMore) verb = isFuture ? 'will pay' : 'paid';
-			else verb = isFuture ? 'will save' : 'saved';
-			return {
-				amount: Math.abs(diff),
-				verb,
-				suffix: payingMore ? ' more' : '',
-			};
-		},
 
 		// UI stuff
 		salaryOrIncome() {
@@ -255,9 +242,6 @@ export default {
 		},
 	},
 	methods: {
-		isSameCost(diff) {
-			return Math.round(diff) === 0;
-		},
 		calculateTaxesForYear(year) {
 			const calculationOptions = {
 				germanState: this.germanState,
@@ -374,7 +358,7 @@ export default {
 					tabindex="0">
 				<span class="range-suffix no-mobile no-print" @click="incrementIncome">€</span>
 				<button class="button link no-print" :class="showExtraQuestions ? 'hide-options' : 'show-options'" @click.prevent="toggleExtraQuestions">
-					{{ showExtraQuestions ? 'Hide options' : 'Show options' }}
+					{{ showExtraQuestions ? 'Hide settings' : 'Refine calculation' }}
 				</button>
 			</div>
 			<template v-if="showExtraQuestions">
@@ -544,7 +528,8 @@ export default {
 				</div>
 				<hr>
 				<div class="form-group">
-					<checkbox v-model="showPreviousYearCalculation">Show cost difference with {{ previousYear }}</checkbox>
+					<span class="label">Display options</span>
+					<checkbox v-model="showPreviousYearCalculation">Show cost difference between {{ previousYear }} and {{ calculationYear }}</checkbox>
 				</div>
 				<hr>
 			</template>
@@ -775,47 +760,36 @@ export default {
 				</div>
 			</div>
 			<div class="price-comparison" v-else>
-				<p>
-					In {{ calculationYear }}, <strong>you {{ totalDeductionsChange.verb }} {{ formatCurrency(totalDeductionsChange.amount) }}{{ totalDeductionsChange.suffix }}</strong> in taxes and social contributions.
-				</p>
-				<hr>
 				<p class="price-line">
 					<glossary term="gesetzliche Krankenversicherung">Health insurance</glossary>
-					<span v-if="isSameCost(result.healthInsurance - previousYearResult.healthInsurance)" class="price unchanged">no change</span>
-					<price v-else relative :amount="result.healthInsurance - previousYearResult.healthInsurance"></price>
+					<price relative :amount="result.healthInsurance - previousYearResult.healthInsurance"></price>
 				</p>
 				<p v-if="previousYearResult.publicPension > 0 || result.publicPension > 0" class="price-line">
 					<glossary term="gesetzliche Rentenversicherung">Public pension</glossary>
-					<span v-if="isSameCost(result.publicPension - previousYearResult.publicPension)" class="price unchanged">no change</span>
-					<price v-else relative :amount="result.publicPension - previousYearResult.publicPension"></price>
+					<price relative :amount="result.publicPension - previousYearResult.publicPension"></price>
 				</p>
 				<p v-if="previousYearResult.unemploymentInsurance > 0 || result.unemploymentInsurance > 0" class="price-line">
 					<glossary term="Arbeitslosenversicherung">Unemployment insurance</glossary>
-					<span v-if="isSameCost(result.unemploymentInsurance - previousYearResult.unemploymentInsurance)" class="price unchanged">no change</span>
-					<price v-else relative :amount="result.unemploymentInsurance - previousYearResult.unemploymentInsurance"></price>
+					<price relative :amount="result.unemploymentInsurance - previousYearResult.unemploymentInsurance"></price>
 				</p>
 				<p v-if="previousYearResult.incomeTax > 0 || result.incomeTax > 0" class="price-line">
 					<glossary term="Einkommensteuer">Income tax</glossary>
-					<span v-if="isSameCost(result.incomeTax - previousYearResult.incomeTax)" class="price unchanged">no change</span>
-					<price v-else relative :amount="result.incomeTax - previousYearResult.incomeTax"></price>
+					<price relative :amount="result.incomeTax - previousYearResult.incomeTax"></price>
 				</p>
 				<p v-if="previousYearResult.solidarityTax > 0 || result.solidarityTax > 0" class="price-line">
 					<glossary term="Solidaritätszuschlag">Solidarity surcharge</glossary>
-					<span v-if="isSameCost(result.solidarityTax - previousYearResult.solidarityTax)" class="price unchanged">no change</span>
-					<price v-else relative :amount="result.solidarityTax - previousYearResult.solidarityTax"></price>
+					<price relative :amount="result.solidarityTax - previousYearResult.solidarityTax"></price>
 				</p>
 				<p v-if="isPayingChurchTax" class="price-line">
 					<glossary term="Kirchensteuer">Church tax</glossary>
-					<span v-if="isSameCost(result.churchTax - previousYearResult.churchTax)" class="price unchanged">no change</span>
-					<price v-else relative :amount="result.churchTax - previousYearResult.churchTax"></price>
+					<price relative :amount="result.churchTax - previousYearResult.churchTax"></price>
 				</p>
 				<p class="price-line highlighted total">
-					Total change
-					<span v-if="isSameCost(result.totalDeductions - previousYearResult.totalDeductions)" class="price unchanged">no change</span>
-					<price v-else relative :amount="result.totalDeductions - previousYearResult.totalDeductions"></price>
+					<span>Total change <span class="no-mobile">in {{ calculationYear }}</span></span>
+					<price per-year relative :amount="result.totalDeductions - previousYearResult.totalDeductions"></price>
 				</p>
 			</div>
-			<template v-if="privateHealthInsuranceSavings">
+			<template v-if="privateHealthInsuranceSavings && !showPreviousYearCalculation">
 				<hr>
 				<p>
 					You can save up to <eur :amount="privateHealthInsuranceSavings"></eur></strong> per {{ monthOrYear }} if you <a target="_blank" href="/guides/german-health-insurance">switch to private health insurance</a>.
