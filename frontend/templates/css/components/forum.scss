@@ -129,30 +129,6 @@
     }
 }
 
-.header-with-buttons{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--l);
-
-    > *{
-        margin: 0 0 var(--m); // Same as h1
-    }
-
-    h1{
-        flex: 1;
-    }
-
-    .buttons{
-        grid-auto-flow: column;
-        display: flex;
-    }
-
-    @include only-phone{
-        display: block;
-    }
-}
-
 .username{
     justify-content: space-between;  // Floats the flair to the end on <h1> usernames
     display: flex;

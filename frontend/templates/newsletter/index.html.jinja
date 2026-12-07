@@ -50,7 +50,12 @@
 			</svg>
 		</header>
 		<section class="section" aria-label="Previous emails">
-			<h2>Previous newsletters</h2>
+			<header class="header-with-buttons">
+				<h2>Previous newsletters</h2>
+				<div class="buttons">
+					<a class="button link" href="/rss" title="Newsletter RSS feed">RSS <i class="icon rss" aria-hidden="true"></i></a>
+				</div>
+			</header>
 			{% with entries=get_entries('newsletter', sort_by='date_created', reverse=True), show_date_posted=true, show_description=true %}
 				{% include "_blocks/entryPreviews.html" %}
 			{% endwith %}
