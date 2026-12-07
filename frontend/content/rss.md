@@ -4,7 +4,7 @@ description: Get the monthly newsletter and get updates about new guides in your
 date_created: 2026-11-30
 ---
 
-All About Berlin has many RSS feeds that you can subscribe to:
+All About Berlin has many [RSS feeds](https://en.wikipedia.org/wiki/RSS):
 
 - **[All new content](/feed.rss)**  
     New guides, tools, docs and newsletters.
@@ -15,4 +15,4 @@ All About Berlin has many RSS feeds that you can subscribe to:
 - **[Forum](/forum/feed.rss)**  
     New forum threads.
 
-You can also [import all feeds at once](/rss.opml) with an OPML file.
+To follow RSS feeds, you need a feed reader. I use [Feedly](https://feedly.com/).
