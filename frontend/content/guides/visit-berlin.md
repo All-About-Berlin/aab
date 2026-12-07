@@ -216,9 +216,9 @@ Find club events on [Resident Advisor](https://ra.co/guide/de/berlin), or follow
 
 ### Typical Berlin dishes
 
-**[Cuisine of Berlin](https://en.wikipedia.org/wiki/Cuisine_of_Berlin)** - Wikipedia
+**[Cuisine of Berlin ➞](https://en.wikipedia.org/wiki/Cuisine_of_Berlin)**
 
-[Fleischerei Domke](https://goo.gl/maps/ZppQcDQJmj9JpyBF6) and [Englers Unikat](https://g.page/EnglersUnikat?share) have cheap, traditional working class dishes. For something fancier, try [Max und Moritz](https://maxundmoritzberlin.de/).
+[Fleischerei Domke](https://goo.gl/maps/ZppQcDQJmj9JpyBF6) has cheap, traditional working class dishes. For something fancier, try [Max und Moritz](https://maxundmoritzberlin.de/).
 
 ### Tipping in restaurants
 
