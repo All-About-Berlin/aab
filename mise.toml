@@ -186,9 +186,12 @@ pytest tests $@
 """
 
 [tasks.fix-snapshots]
+# --lfnf=none: do not run --update-snapshots on all tests if no tests failed when running test-ui
 run = """
-echo "[$(date +'%H:%M:%S')] Updating snapshots for UI tests..."
-mise test-ui || pytest tests --lf --update-snapshots
+echo "[$(date +'%H:%M:%S')] Running UI tests..."
+mise test-ui && exit 0
+echo "[$(date +'%H:%M:%S')] Updating snapshots for failed tests..."
+pytest tests --lf --lfnf=none --update-snapshots
 """
 
 [tasks.test]
