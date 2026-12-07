@@ -65,6 +65,7 @@
     --c-bg-widget: #00000009;
     --c-bg-widget-opaque: #f6f6f6;
     --c-bg-image: var(--c-bg-widget);
+    --c-bg-pie-chart: #ededed;  // Equivalent to --c-bg-widget over --c-bg-widget over --c-bg-page
     --c-border-box: #0002;
     --c-border-box-opaque: #ddd;
     --c-border-input: #0005;
@@ -121,6 +122,7 @@
         --c-bg-widget: #ffffff0c;
         --c-bg-widget-opaque: #2c2c2c;
         --c-bg-image: var(--c-bg-widget);
+        --c-bg-pie-chart: #353535;
         --c-bg-error: #9f3a2b44;
         --c-bg-input-error: #9f3a2b11;
         --c-border-box: #fff3;

@@ -1,6 +1,15 @@
 .tax-calculator{
     .pie-chart{
         transform: rotate(-90deg);
+
+        .highlighted{
+            fill: var(--c-highlight)!important;
+        }
+
+        // Slice style when another slice is highlighted
+        &:has(.highlighted) > :not(.highlighted){
+            fill: var(--c-bg-pie-chart)!important;
+        }
     }
     .column-with-pie-chart{
         display: grid;
@@ -24,7 +33,7 @@
                 margin:0 var(--m) 0 0;
                 display:inline-block;
                 vertical-align:middle;
-                color:var(--c-bg-image);
+                color:var(--c-bg-pie-chart);
             }
 
             p {
