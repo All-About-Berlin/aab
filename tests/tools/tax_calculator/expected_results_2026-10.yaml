@@ -1,0 +1,2040 @@
+- input:
+    age: 21
+    children_count: 0
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7285.39'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27599.00'
+    solidarity_surcharge: '862.63'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 0
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2089.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '406.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 1
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1044.50'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 0
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1044.50'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 1
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1055.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 0
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2230.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '380.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 0
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1115.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 1
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5222.50'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6898.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 0
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7777.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27393.00'
+    solidarity_surcharge: '838.11'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 1
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1055.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 1
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2089.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '406.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 0
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2230.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '380.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 0
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1115.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 0
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7777.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27393.00'
+    solidarity_surcharge: '838.11'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 0
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7285.39'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197531.00'
+    solidarity_surcharge: '10864.20'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 1
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7358.63'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27569.00'
+    solidarity_surcharge: '859.06'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 1
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2110.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '402.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 1
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7777.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197310.00'
+    solidarity_surcharge: '10852.05'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 2
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2060.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '411.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 2
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5150.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6921.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 1
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5275.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6881.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 1
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2110.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '402.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 1
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7358.63'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27569.00'
+    solidarity_surcharge: '859.06'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 0
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5222.50'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6898.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 2
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2060.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '411.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 2
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5150.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6921.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 1
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5275.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6881.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 1
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7358.63'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27569.00'
+    solidarity_surcharge: '859.06'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 0
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7777.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197310.00'
+    solidarity_surcharge: '10852.05'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 2
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7184.25'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27642.00'
+    solidarity_surcharge: '867.74'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 2
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2060.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '411.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 2
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7184.25'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27642.00'
+    solidarity_surcharge: '867.74'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 2
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7184.25'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197577.00'
+    solidarity_surcharge: '10866.73'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 0
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5575.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6788.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 1
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7358.63'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197498.00'
+    solidarity_surcharge: '10862.39'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 2
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1115.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 0
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7777.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197310.00'
+    solidarity_surcharge: '10852.05'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 2
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7184.25'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197577.00'
+    solidarity_surcharge: '10866.73'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 2
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7184.25'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27642.00'
+    solidarity_surcharge: '867.74'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 2
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5150.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6921.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 6
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '955.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 0
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5575.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6788.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 1
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7358.63'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197498.00'
+    solidarity_surcharge: '10862.39'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 6
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1115.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 2
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1030.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 2
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7184.25'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197577.00'
+    solidarity_surcharge: '10866.73'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 6
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '4775.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '7038.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 6
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1910.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '430.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 6
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '955.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 6
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '6661.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27861.00'
+    solidarity_surcharge: '893.80'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 6
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '6661.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197812.00'
+    solidarity_surcharge: '10879.66'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 2
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1030.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 6
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1910.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '430.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 0
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1055.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 6
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '6661.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27861.00'
+    solidarity_surcharge: '893.80'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 0
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2110.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '402.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 6
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '6661.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197812.00'
+    solidarity_surcharge: '10879.66'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 0
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1055.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 0
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2230.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '380.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 0
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1115.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 6
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '6661.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27861.00'
+    solidarity_surcharge: '893.80'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 0
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2230.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '380.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 6
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '6661.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197812.00'
+    solidarity_surcharge: '10879.66'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 0
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5275.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6881.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 0
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5575.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6788.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 6
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1910.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '430.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 0
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7777.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197310.00'
+    solidarity_surcharge: '10852.05'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 0
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7777.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27393.00'
+    solidarity_surcharge: '838.11'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 0
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7777.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27393.00'
+    solidarity_surcharge: '838.11'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 6
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '4775.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '7038.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 0
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7777.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197310.00'
+    solidarity_surcharge: '10852.05'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 1
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1115.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 0
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7358.63'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197498.00'
+    solidarity_surcharge: '10862.39'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 6
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-east
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '4775.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '7038.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 1
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2230.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '380.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 0
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5575.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6788.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 1
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1115.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 1
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2110.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '402.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 1
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1055.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 1
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2110.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '402.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 1
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5275.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6881.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 0
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7777.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27393.00'
+    solidarity_surcharge: '838.11'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 1
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5275.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6881.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 1
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7777.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27393.00'
+    solidarity_surcharge: '838.11'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 1
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7358.63'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27569.00'
+    solidarity_surcharge: '859.06'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 1
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7358.63'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27569.00'
+    solidarity_surcharge: '859.06'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 1
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7358.63'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197498.00'
+    solidarity_surcharge: '10862.39'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 1
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7358.63'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197498.00'
+    solidarity_surcharge: '10862.39'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 1
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5575.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6788.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 1
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7358.63'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197498.00'
+    solidarity_surcharge: '10862.39'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 2
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1030.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 2
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1030.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 2
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2060.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '411.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 2
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2060.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '411.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 2
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '2060.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '411.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 2
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5150.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6921.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 2
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5150.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6921.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 2
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7184.25'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27642.00'
+    solidarity_surcharge: '867.74'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 2
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1115.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 2
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7184.25'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27642.00'
+    solidarity_surcharge: '867.74'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 2
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7184.25'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27642.00'
+    solidarity_surcharge: '867.74'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 2
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7184.25'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197577.00'
+    solidarity_surcharge: '10866.73'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 2
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7184.25'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197577.00'
+    solidarity_surcharge: '10866.73'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 2
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '5150.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '6921.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 2
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '7184.25'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197577.00'
+    solidarity_surcharge: '10866.73'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 6
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '955.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 6
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '955.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 6
+    income: 10000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '955.00'
+    public_pension: '930.00'
+    unemployment_insurance: '130.00'
+    income_tax: '0.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 6
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1910.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '430.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 6
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1910.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '430.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 6
+    income: 20000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '1910.00'
+    public_pension: '1860.00'
+    unemployment_insurance: '260.00'
+    income_tax: '430.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 6
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '4775.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '7038.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 6
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '4775.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '7038.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 6
+    income: 50000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '4775.00'
+    public_pension: '4650.00'
+    unemployment_insurance: '650.00'
+    income_tax: '7038.00'
+    solidarity_surcharge: '0.00'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 6
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '6661.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27861.00'
+    solidarity_surcharge: '893.80'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 6
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '6661.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27861.00'
+    solidarity_surcharge: '893.80'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 6
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '6661.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197812.00'
+    solidarity_surcharge: '10879.66'
+    church_tax: '0.00'
+- input:
+    age: 31
+    children_count: 6
+    income: 110000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '6661.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '27861.00'
+    solidarity_surcharge: '893.80'
+    church_tax: '0.00'
+- input:
+    age: 23
+    children_count: 6
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '6661.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197812.00'
+    solidarity_surcharge: '10879.66'
+    church_tax: '0.00'
+- input:
+    age: 21
+    children_count: 6
+    income: 500000
+    is_married: false
+    occupation: employee
+    region: be-west
+    religion: null
+    tax_class: 1
+    zusatzbeitrag: 2.9
+  expected:
+    health_insurance: '6661.13'
+    public_pension: '9430.20'
+    unemployment_insurance: '1318.20'
+    income_tax: '197812.00'
+    solidarity_surcharge: '10879.66'
+    church_tax: '0.00'

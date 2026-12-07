@@ -79,7 +79,7 @@ export default {
 	template: `
 		<span class="price" :class="relativeDirection">
 			<small v-if="showFrom">From&nbsp;</small>
-			<span>{{ sign(from ?? amount) }}€<span class="currency" :data-currencies="fromTooltipText">{{ displayNumber(from ?? amount) }}</span><template v-if="showRange">&ndash;{{ sign(to) }}€<span class="currency" :data-currencies="toTooltipText">{{ displayNumber(to) }}</span></template></span>
+			<span>{{ sign(from ?? amount) }}€<span class="currency" :data-currencies="fromTooltipText">{{ displayNumber(from ?? amount) }}</span><template v-if="showRange">&ndash;<span class="currency" :data-currencies="toTooltipText">{{ displayNumber(to) }}</span></template></span>
 			<small v-if="perMonth">&nbsp;/&nbsp;month</small>
 			<small v-if="perYear">&nbsp;/&nbsp;year</small>
 			<span v-if="iconAttrs" v-bind="iconAttrs"></span>
