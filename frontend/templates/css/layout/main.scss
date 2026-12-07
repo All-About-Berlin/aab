@@ -134,8 +134,6 @@ main{
         }
 
         .breadcrumbs {
-            order: 999;
-
             li + li:before{ // Separator arrow
                 content: '';
                 display: inline-block;
@@ -154,17 +152,6 @@ main{
             // Hide current page in breadcrumbs
             li:has([aria-current]):not(:has([href*="/glossary/"])){
                 display: none;
-            }
-        }
-
-        .tags {
-            order: 999;
-            flex: 1 0 auto;
-            justify-content: flex-end;
-            ul{
-                display: flex;
-                gap: 0 var(--xs);
-                margin: 0;
             }
         }
 
