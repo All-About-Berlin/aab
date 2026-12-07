@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.syndication.views import Feed
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, Paginator
@@ -21,6 +22,7 @@ from django.utils.decorators import method_decorator
 from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView, View
 from django.views.generic.edit import FormMixin
 
+from api.jinja2 import safe_markdown
 from forum.forms import PostForm, ReplyForm, SettingsForm
 from forum.models import Category, FollowedPost, Post, RemovalReason, Reply, ReportedPost, ReportedReply, User
 
@@ -171,6 +173,34 @@ class IndexView(VersionedCacheMixin, ListView):
         category = self.request.GET.get("category")
         context["category"] = Category(category) if category else None
         return context
+
+
+class ForumFeed(Feed):
+    title = "All About Berlin forum"
+    link = "/forum"
+    description = "All About Berlin's most recent forum threads"
+    language = "en"
+
+    def items(self) -> list[Post]:
+        return list(Post.objects.visible().select_related("author").order_by("-creation_date")[:50])
+
+    def item_title(self, item: Post) -> str:
+        return item.title
+
+    def item_description(self, item: Post) -> str:
+        return safe_markdown(item.body, frozenset())
+
+    def item_pubdate(self, item: Post) -> datetime:
+        return item.creation_date
+
+    def item_link(self, item: Post) -> str:
+        return item.get_absolute_url()
+
+    def item_author_name(self, item: Post) -> str:
+        return item.author.username
+
+    def item_categories(self, item: Post) -> list[str]:
+        return [item.get_category_display()]
 
 
 class UserProfileView(LoginRequiredMixin, DetailView):

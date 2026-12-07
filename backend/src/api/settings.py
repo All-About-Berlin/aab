@@ -27,6 +27,7 @@ services_domain = os.environ.get("SERVICES_DOMAIN", "services.localhost")
 
 ALLOWED_HOSTS = [ssl_domain, services_domain]
 CSRF_TRUSTED_ORIGINS = [f"https://{ssl_domain}", f"https://{services_domain}"]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
     "django.contrib.humanize",
