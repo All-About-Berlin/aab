@@ -25,7 +25,12 @@
 			{% endwith %}
 		</section>
 		<section id="newest" class="section" aria-label="Newest guides">
-			<h2>Newest guides</h2>
+			<header class="header-with-buttons">
+				<h2>Newest guides</h2>
+				<div class="buttons">
+					<a class="button link" href="/rss" title="RSS feed for new guides">RSS <i class="icon rss" aria-hidden="true"></i></a>
+				</div>
+			</header>
 			{% set newEntries = get_entries('guides', sort_by='date_created', reverse=True)[0:10] %}
 			{% with entries=newEntries, show_date_posted=true %}
 				{% include "_blocks/entryPreviews.html" %}
