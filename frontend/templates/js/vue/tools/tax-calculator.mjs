@@ -16,7 +16,7 @@ import { formatCurrency, roundCurrency } from '/js/utils/currency.mjs';
 import { germanStateNames, isEastGerman } from '/js/utils/germanStates.mjs';
 import { pkvOptions } from '/js/utils/healthInsurance.mjs';
 import { formatPercent } from '/js/utils/number.mjs';
-import { isLowIncome, isEmployed, salaryOrIncome } from '/js/utils/occupations.mjs'
+import { isLowIncome, isEmployed, isUnemployed, salaryOrIncome } from '/js/utils/occupations.mjs'
 import { calculateTax } from '/js/utils/tax.mjs';
 import uniqueIdsMixin from '/js/vue/mixins/uniqueIds.mjs';
 import { userDefaults, userDefaultsMixin } from '/js/vue/mixins/userDefaults.mjs';
@@ -60,7 +60,6 @@ export default {
 			germanState: userDefaults.germanState,
 			healthInsuranceType: userDefaults.healthInsuranceType,
 			yearlyIncome: userDefaults.yearlyIncome,
-			inputIncome: 0,
 			isMarried: userDefaults.isMarried,
 			occupation: userDefaults.occupation,
 			privateHealthInsuranceCost: userDefaults.privateHealthInsuranceCost,
@@ -91,14 +90,6 @@ export default {
 			taxes,
 		}
 	},
-	mounted(){
-		if(this.useMonthlyIncome){
-			this.inputIncome = Math.round(this.yearlyIncome / 12);
-		}
-		else{
-			this.inputIncome = this.yearlyIncome;
-		}
-	},
 	computed: {
 		calculationYear() {
 			return this.year;
@@ -109,6 +100,27 @@ export default {
 		isEmployed() {
 			return isEmployed(this.occupation);
 		},
+		isUnemployed() {
+			return isUnemployed(this.occupation);
+		},
+		inputIncome: {
+			get() {
+				if (this.isUnemployed){
+					return 0
+				}
+				else if(this.useMonthlyIncome){
+					return Math.round(this.yearlyIncome / 12);
+				}
+				return this.yearlyIncome;
+			},
+			set(value) {
+				if (this.isUnemployed && value === 0) return;
+				if (this.isUnemployed) {
+					this.occupation = this.occupation === 'studentUnemployed' ? 'studentEmployee' : 'employee';
+				}
+				this.yearlyIncome = this.useMonthlyIncome ? value * 12 : value;
+			},
+		},
 		isPayingNormalHealthInsurancePrice() {
 			return !this.flag('kv-public-min-contribution') && !this.flag('kv-public-max-contribution')
 		},
@@ -116,8 +128,16 @@ export default {
 			return ['ehic', 'familienversicherung-spouse', 'familienversicherung-parents'].includes(this.healthInsuranceType);
 		},
 		disposableIncomeRatio() {
-			// Percentage you keep vs you pay as taxes
+			// Percentage you keep after taxes (bottoms out at 0)
+			if (this.isUnemployed) return 100;
 			return Math.round(Math.max(this.result.disposableIncome / this.inputIncome, 0) * 100)
+		},
+		percentageOfIncomeDeducted() {
+			// Percentage you pay as taxes (can exceed 100% when costs exceed income)
+			if (this.inputIncome === 0){
+				return '';
+			}
+			return formatPercent(Math.round(this.result.totalDeductions / this.inputIncome * 100));
 		},
 
 		isPayingChurchTax() { return this.church !== 'other' },
@@ -170,11 +190,11 @@ export default {
 		},
 
 		monthlyIncome() {
-			return this.useMonthlyIncome ? this.inputIncome : this.inputIncome / 12
+			return this.yearlyIncome / 12;
 		},
 		incomeInputRange() {
 			return {
-				min: this.useMonthlyIncome ? 250 : 5000,
+				min: 0,
 				max: this.useMonthlyIncome ? 12500 : 150000,
 				step: this.useMonthlyIncome ? 250 : 5000,
 			};
@@ -259,34 +279,43 @@ export default {
 		salaryOrIncome() {
 			return salaryOrIncome(this.occupation);
 		},
-		svgPaths() {
-			// Generate the paths for the SVG pie chart
-			let cumulativeRadians = 0;
-			return [
-				'healthInsurance', 'publicPension', 'unemploymentInsurance', 'incomeTax', 'solidarityTax', 'churchTax', 'disposableIncome',
-				'totalDeductions', // This must stay at the end
-			].reduce((paths, key) => {
-				const percentage = this.result[key] / this.inputIncome;
-				if(key === 'totalDeductions'){ cumulativeRadians = 0 } // The pie slice for totalDeductions starts over at 0deg
-				const circleStartCoordinates = [Math.cos(cumulativeRadians), Math.sin(cumulativeRadians)];
-				cumulativeRadians += 2 * Math.PI * percentage;
-				const circleEndCoordinates = [Math.cos(cumulativeRadians), Math.sin(cumulativeRadians)];
-				paths[key] = `
-					M ${circleStartCoordinates[0]} ${circleStartCoordinates[1]}
-					A 1 1 0 ${percentage > 0.5 ? 1 : 0} 1 ${circleEndCoordinates[0]} ${circleEndCoordinates[1]}
+		pieChartSvgPaths() {
+			const taxKeys = ['healthInsurance', 'publicPension', 'unemploymentInsurance', 'incomeTax', 'solidarityTax', 'churchTax'];
+
+			// Slices must cover 360 degrees and stay proportional, even with zero or negative post-tax income
+			
+			const sliceSizeAsDecimal = (sliceSizeInEuros) => {
+				const pieSizeInEuros = Math.max(this.inputIncome, this.result.totalDeductions);
+				if(pieSizeInEuros === 0) { // No income, no deductions
+					return 0;
+				}
+				return Math.max(0, sliceSizeInEuros) / pieSizeInEuros;
+			};
+
+			const arcPath = (startRadians, sliceSizeAsDecimal) => {
+				if (sliceSizeAsDecimal >= 1) {
+					// SVG can't draw a 360° arc in one A command — use two half-arcs
+					return 'M 1 0 A 1 1 0 1 1 -1 0 A 1 1 0 1 1 1 0 Z';
+				}
+				const endRadians = startRadians + 2 * Math.PI * sliceSizeAsDecimal;
+				return `
+					M ${Math.cos(startRadians)} ${Math.sin(startRadians)}
+					A 1 1 0 ${sliceSizeAsDecimal > 0.5 ? 1 : 0} 1 ${Math.cos(endRadians)} ${Math.sin(endRadians)}
 					L 0 0
 				`;
-				return paths;
-			}, {});
+			};
+
+			const slicePaths = {};
+			let cumulativeRadians = 0;
+			for (const key of taxKeys) {
+				const sliceSize = sliceSizeAsDecimal(this.result[key]);
+				slicePaths[key] = arcPath(cumulativeRadians, sliceSize);
+				cumulativeRadians += 2 * Math.PI * sliceSize;
+			}
+			slicePaths.disposableIncome = arcPath(cumulativeRadians, Math.max(0, 1 - cumulativeRadians / (2 * Math.PI)));
+			slicePaths.totalDeductions = arcPath(0, Math.min(1, sliceSizeAsDecimal(this.result.totalDeductions)));
+			return slicePaths;
 		}
-	},
-	watch: {
-		inputIncome(newIncome){
-			this.yearlyIncome = this.useMonthlyIncome ? newIncome * 12 : newIncome;
-		},
-		useMonthlyIncome(monthly){
-			this.yearlyIncome = monthly ? this.inputIncome * 12 : this.inputIncome;
-		},
 	},
 	methods: {
 		calculateTaxesForYear(year) {
@@ -320,7 +349,7 @@ export default {
 				}
 			}
 
-			const calculation = calculateTax(year, this.yearlyIncome, calculationOptions);
+			const calculation = calculateTax(year, this.isUnemployed ? 0 : this.yearlyIncome, calculationOptions);
 
 			if (this.useMonthlyIncome) {
 				calculation.churchTax = roundCurrency(calculation.churchTax / 12);
@@ -360,20 +389,20 @@ export default {
 				});
 			}
 		},
+		onCategoryHighlight(category){
+			this.highlightedSection = category;
+		},
+		isHighlighted(section){
+			return (
+				(this.highlightedSection === 'totalDeductions' && section !== 'disposableIncome')
+				|| this.highlightedSection === section
+			);
+		},
 		decrementIncome(){
 			this.inputIncome = Math.max(this.inputIncome - this.incomeInputRange.step, this.incomeInputRange.min);
 		},
 		incrementIncome(){
 			this.inputIncome = Math.min(this.inputIncome + this.incomeInputRange.step, this.incomeInputRange.max);
-		},
-		toggleUseMonthlyIncome(){
-			this.useMonthlyIncome = !this.useMonthlyIncome;
-			if(this.useMonthlyIncome){
-				this.inputIncome = Math.round(this.inputIncome / 12);
-			}
-			else{
-				this.inputIncome *= 12;
-			}
 		},
 		monthlyYearlyCost(monthlyAmount) {
 			return this.useMonthlyIncome ? monthlyAmount : monthlyAmount * 12;
@@ -409,24 +438,24 @@ export default {
 				</button>
 			</div>
 			<template v-if="showExtraQuestions">
-				<div class="form-group show-errors">
-					<label :for="uid('income')">
-						{{ salaryOrIncome === 'salary' ? 'Salary' : 'Income' }}
-					</label>
-					<div class="input-group">
-						<income-input :id="uid('income')" v-model="inputIncome"></income-input>&nbsp;€
-						<button class="toggle" @click="toggleUseMonthlyIncome">per {{ monthOrYear }}</button>
-					</div>
-				</div>
 				<div class="form-group">
 					<label :for="uid('occupation')">
 						Occupation
 					</label>
 					<occupation-input :id="uid('occupation')" v-model="occupation"></occupation-input>
 				</div>
+				<div class="form-group show-errors">
+					<label :for="uid('income')">
+						{{ salaryOrIncome === 'salary' ? 'Salary' : 'Income' }}
+					</label>
+					<div class="input-group">
+						<income-input :id="uid('income')" v-model="inputIncome"></income-input>&nbsp;€
+						<button class="toggle" @click="useMonthlyIncome = !useMonthlyIncome">per {{ monthOrYear }}</button>
+					</div>
+				</div>
 				<div class="form-group">
 					<label :for="uid('germanState')">
-						Where do you work?
+						{{ isUnemployed ? 'Where do you live?' : 'Where do you work?' }}
 					</label>
 					<state-input east-west-berlin :id="uid('germanState')" v-model="germanState"></state-input>
 				</div>
@@ -583,38 +612,39 @@ export default {
 			<div v-if="!showPreviousYearCalculation" class="column-with-pie-chart">
 				<svg viewBox="-1 -1 2 2" class="pie-chart">
 					<title>Pie chart of the taxes you pay in Germany</title>
-					<circle cx="0" cy="0" r="1" :fill="colors.disposableIncome"
-						@mouseEnter="highlightedSection = 'disposableIncome'" @mouseLeave="highlightedSection = null">
+					<circle cx="0" cy="0" r="1" :fill="colors.disposableIncome" :class="{ highlighted: isHighlighted('disposableIncome') }"
+						@mouseenter="onCategoryHighlight('disposableIncome')" @mouseleave="onCategoryHighlight(null)">
 						<title>Disposable income</title>
 					</circle>
-					<path :d="svgPaths.healthInsurance" :fill="colors.healthInsurance"
-						@mouseEnter="highlightedSection = 'healthInsurance'" @mouseLeave="highlightedSection = null">
+					<path :d="pieChartSvgPaths.healthInsurance" :fill="colors.healthInsurance" :class="{ highlighted: isHighlighted('healthInsurance') }"
+						@mouseenter="onCategoryHighlight('healthInsurance')" @mouseleave="onCategoryHighlight(null)">
 						<title>Health insurance</title>
 					</path>
-					<path :d="svgPaths.publicPension" :fill="colors.publicPension"
-						@mouseEnter="highlightedSection = 'publicPension'" @mouseLeave="highlightedSection = null">
+					<path :d="pieChartSvgPaths.publicPension" :fill="colors.publicPension" :class="{ highlighted: isHighlighted('publicPension') }"
+						@mouseenter="onCategoryHighlight('publicPension')" @mouseleave="onCategoryHighlight(null)">
 						<title>Public pension</title>
 					</path>
-					<path :d="svgPaths.unemploymentInsurance" :fill="colors.unemploymentInsurance"
-						@mouseEnter="highlightedSection = 'unemploymentInsurance'" @mouseLeave="highlightedSection = null">
+					<path :d="pieChartSvgPaths.unemploymentInsurance" :fill="colors.unemploymentInsurance" :class="{ highlighted: isHighlighted('unemploymentInsurance') }"
+						@mouseenter="onCategoryHighlight('unemploymentInsurance')" @mouseleave="onCategoryHighlight(null)">
 						<title>Unemployment insurance</title>
 					</path>
-					<path :d="svgPaths.incomeTax" :fill="colors.incomeTax"
-						@mouseEnter="highlightedSection = 'incomeTax'" @mouseLeave="highlightedSection = null">
+					<path :d="pieChartSvgPaths.incomeTax" :fill="colors.incomeTax" :class="{ highlighted: isHighlighted('incomeTax') }"
+						@mouseenter="onCategoryHighlight('incomeTax')" @mouseleave="onCategoryHighlight(null)">
 						<title>Income tax</title>
 					</path>
-					<path :d="svgPaths.solidarityTax" :fill="colors.solidarityTax"
-						@mouseEnter="highlightedSection = 'solidarityTax'" @mouseLeave="highlightedSection = null">
+					<path :d="pieChartSvgPaths.solidarityTax" :fill="colors.solidarityTax" :class="{ highlighted: isHighlighted('solidarityTax') }"
+						@mouseenter="onCategoryHighlight('solidarityTax')" @mouseleave="onCategoryHighlight(null)">
 						<title>Solidarity surcharge</title>
 					</path>
-					<path :d="svgPaths.churchTax" :fill="colors.churchTax"
-						@mouseEnter="highlightedSection = 'churchTax'" @mouseLeave="highlightedSection = null">
+					<path :d="pieChartSvgPaths.churchTax" :fill="colors.churchTax" :class="{ highlighted: isHighlighted('churchTax') }"
+						@mouseenter="onCategoryHighlight('churchTax')" @mouseleave="onCategoryHighlight(null)">
 						<title>Church tax</title>
 					</path>
 				</svg>
 				<div aria-label="List of the social contributions you pay">
 					<details>
-						<summary class="price-line" :class="{highlighted: highlightedSection === 'healthInsurance'}">
+						<summary class="price-line" :class="{highlighted: highlightedSection === 'healthInsurance'}"
+							@mouseenter="onCategoryHighlight('healthInsurance')" @mouseleave="onCategoryHighlight(null)">
 							<svg id="svg" viewBox="-1 -1 2 2" class="pie-chart" aria-hidden="true">
 								<circle cx="0" cy="0" r="0.7" :fill="colors.healthInsurance"/></circle>
 							</svg>
@@ -678,7 +708,8 @@ export default {
 						</template>
 					</details>
 					<details v-if="result.publicPension > 0">
-						<summary class="price-line" :class="{highlighted: highlightedSection === 'publicPension'}">
+						<summary class="price-line" :class="{highlighted: highlightedSection === 'publicPension'}"
+							@mouseenter="onCategoryHighlight('publicPension')" @mouseleave="onCategoryHighlight(null)">
 							<svg id="svg" viewBox="-1 -1 2 2" class="pie-chart" aria-hidden="true">
 								<circle cx="0" cy="0" r="0.7" :fill="colors.publicPension"/></circle>
 							</svg>
@@ -706,7 +737,8 @@ export default {
 						</p>
 					</details>
 					<details v-if="result.unemploymentInsurance > 0">
-						<summary class="price-line" :class="{highlighted: highlightedSection === 'unemploymentInsurance'}">
+						<summary class="price-line" :class="{highlighted: highlightedSection === 'unemploymentInsurance'}"
+							@mouseenter="onCategoryHighlight('unemploymentInsurance')" @mouseleave="onCategoryHighlight(null)">
 							<svg id="svg" viewBox="-1 -1 2 2" class="pie-chart" aria-hidden="true">
 								<circle cx="0" cy="0" r="0.7" :fill="colors.unemploymentInsurance"/></circle>
 							</svg>
@@ -734,7 +766,8 @@ export default {
 						</p>
 					</details>
 					<details v-if="result.incomeTax > 0">
-						<summary class="price-line" :class="{highlighted: highlightedSection === 'incomeTax'}">
+						<summary class="price-line" :class="{highlighted: highlightedSection === 'incomeTax'}"
+							@mouseenter="onCategoryHighlight('incomeTax')" @mouseleave="onCategoryHighlight(null)">
 							<svg id="svg" viewBox="-1 -1 2 2" class="pie-chart" aria-hidden="true">
 								<circle cx="0" cy="0" r="0.7" :fill="colors.incomeTax"/></circle>
 							</svg>
@@ -754,7 +787,8 @@ export default {
 						</p>
 					</details>
 					<details v-if="result.solidarityTax > 0">
-						<summary class="price-line" :class="{highlighted: highlightedSection === 'solidarityTax'}">
+						<summary class="price-line" :class="{highlighted: highlightedSection === 'solidarityTax'}"
+							@mouseenter="onCategoryHighlight('solidarityTax')" @mouseleave="onCategoryHighlight(null)">
 							<svg id="svg" viewBox="-1 -1 2 2" class="pie-chart" aria-hidden="true">
 								<circle cx="0" cy="0" r="0.7" :fill="colors.solidarityTax"/></circle>
 							</svg>
@@ -772,7 +806,8 @@ export default {
 						</p>
 					</details>
 					<details v-if="isPayingChurchTax">
-						<summary class="price-line" :class="{highlighted: highlightedSection === 'churchTax'}">
+						<summary class="price-line" :class="{highlighted: highlightedSection === 'churchTax'}"
+							@mouseenter="onCategoryHighlight('churchTax')" @mouseleave="onCategoryHighlight(null)">
 							<svg id="svg" viewBox="-1 -1 2 2" class="pie-chart" aria-hidden="true">
 								<circle cx="0" cy="0" r="0.7" :fill="colors.churchTax"/></circle>
 							</svg>
@@ -783,23 +818,25 @@ export default {
 						<p v-if="result.churchTax === 0 && result.incomeTax === 0">Your income is too low to pay income tax, so you don't pay church tax.</p>
 					</details>
 					<details class="total">
-						<summary class="price-line" :class="{highlighted: !highlightedSection}">
+						<summary class="price-line" :class="{highlighted: highlightedSection === 'totalDeductions' || !highlightedSection}"
+							@mouseenter="onCategoryHighlight('totalDeductions')" @mouseleave="onCategoryHighlight(null)">
 							<svg id="svg" viewBox="-1 -1 2 2" class="pie-chart" aria-hidden="true">
 								<circle cx="0" cy="0" r="1" fill="currentColor"/></circle>
-								<path :d="svgPaths.totalDeductions" :fill="colors.incomeTax"></path>
+								<path :d="pieChartSvgPaths.totalDeductions" :fill="colors.incomeTax"></path>
 							</svg>
-							You pay {{ formatPercent(100 - disposableIncomeRatio) }}
+							You pay {{ percentageOfIncomeDeducted }}
 							<price :amount="result.totalDeductions"></price>
 						</summary>
 						<p>This is what you pay for all taxes and social contributions. <template v-if="isEmployed">They take this from your paycheck.</template></p>
 					</details>
 					<details class="total">
-						<summary class="price-line" :class="{highlighted: highlightedSection === 'disposableIncome' || !highlightedSection}">
+						<summary class="price-line" :class="{highlighted: highlightedSection === 'disposableIncome' || !highlightedSection}"
+							@mouseenter="onCategoryHighlight('disposableIncome')" @mouseleave="onCategoryHighlight(null)">
 							<svg id="svg" viewBox="-1 -1 2 2" class="pie-chart" aria-hidden="true">
 								<circle cx="0" cy="0" r="1" fill="currentColor"/></circle>
-								<path :d="svgPaths.disposableIncome" :fill="colors.disposableIncome"></path>
+								<path :d="pieChartSvgPaths.disposableIncome" :fill="colors.disposableIncome"></path>
 							</svg>
-							You keep {{ formatPercent(disposableIncomeRatio) }}
+							You keep <template v-if="inputIncome > 0">{{ formatPercent(disposableIncomeRatio) }}</template>
 							<price :amount="result.disposableIncome"></price>
 						</summary>
 						<p>This is your <glossary term="Netto income">net income</glossary>. It's how much money you keep after taxes and other deductions. It's your money. You can spend it.</p>
