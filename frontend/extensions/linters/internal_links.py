@@ -20,6 +20,7 @@ class MarkdownInternalLinksLinter(OriginalInternalLinksLinter):
         re.compile("^/rss\\.opml$"),
         re.compile("^/feed\\.rss$"),
         re.compile("^/guides/feed\\.rss$"),
+        re.compile("^/forum/feed\\.rss$"),
         re.compile("^/newsletter/feed\\.rss$"),
     )
 

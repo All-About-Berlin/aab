@@ -1,5 +1,6 @@
 from allauth.account import views as allauth_views
 from django.urls import path, re_path
+from django.views.decorators.cache import cache_page
 
 from forum import views
 
@@ -7,6 +8,7 @@ from forum import views
 urlpatterns = [
     path("forum", views.IndexView.as_view(), name="forum_index"),
     path("forum/page-<int:page>", views.IndexView.as_view(), name="forum_index_page"),
+    path("forum/feed.rss", cache_page(60 * 5)(views.ForumFeed()), name="forum_feed"),
     path("forum/signup/welcome", views.SignupWelcomeView.as_view(), name="forum_signup_welcome"),
     path("forum/rules", views.RulesView.as_view(), name="forum_rules"),
     path("forum/login", allauth_views.login, name="account_login"),
