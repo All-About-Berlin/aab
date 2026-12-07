@@ -832,7 +832,7 @@ export default {
 			<template v-if="privateHealthInsuranceSavings">
 				<hr>
 				<details>
-					<summary>Save up to <eur :amount="privateHealthInsuranceSavings"></eur></strong> per {{ monthOrYear }} by switching to private health insurance</summary>
+					<summary class="private-health-insurance-hint">Save up to <eur :amount="privateHealthInsuranceSavings"></eur></strong> per {{ monthOrYear }} by switching to private health insurance</summary>
 					<p>For your age and income, <glossary term="private Krankenversicherung">private health insurance</glossary> might be better and cheaper.</p>
 					<p><strong><a class="internal-link" href="/guides/german-health-insurance" target="_blank">How to choose health insurance</a></strong></p>
 				</details>

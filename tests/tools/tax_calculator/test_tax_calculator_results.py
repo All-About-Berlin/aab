@@ -1,6 +1,10 @@
+from datetime import date
 from decimal import Decimal
+from pathlib import Path
+import fcntl
 import pytest
 import re
+import yaml
 
 
 @pytest.fixture(scope="session")
@@ -10,13 +14,61 @@ def session_context(browser):
     new_context.close()
 
 
-@pytest.fixture(scope="session")  # Reuse the same page for multiple calculations
+@pytest.fixture(scope="session")
 def external_tax_calculator(session_context):
-    page = session_context.new_page()
-    page.set_default_timeout(5000)
-    page.goto("https://www.tk-lex.tk.de/web/guest/rechner/-/ideskproductresources/2006/MIME/7546978/HI7546978.html")
-    yield page
-    page.close()
+    """
+    Gets results from the third-party TK tax calculator.
+    Caches the results per quarter in a YAML file.
+    """
+    quarter_month = ((date.today().month - 1) // 3) * 3 + 1
+    cache_file = Path(__file__).parent / f"expected_results_{date.today().year}-{quarter_month:02d}.yaml"
+    cached_entries = yaml.safe_load(cache_file.read_text()) if cache_file.exists() else []
+    tk_page = None
+
+    def get_results_from_cache(calculator_params: dict) -> dict | None:
+        for entry in cached_entries:
+            if entry["input"] == calculator_params:
+                return {field: Decimal(value) for field, value in entry["expected"].items()}
+        return None
+
+    def get_results_from_calculator(calculator_params: dict) -> dict:
+        nonlocal tk_page
+        if tk_page is None:
+            tk_page = session_context.new_page()
+            tk_page.set_default_timeout(5000)
+            tk_page.goto(
+                "https://www.tk-lex.tk.de/web/guest/rechner/-/ideskproductresources/2006/MIME/7546978/HI7546978.html"
+            )
+        return get_external_results(tk_page, **calculator_params)
+
+    def cache_result(calculator_params: dict, results: dict) -> None:
+        new_entry = {
+            "input": calculator_params,
+            "expected": {field: str(value) for field, value in results.items()},
+        }
+        cached_entries.append(new_entry)
+
+        # Tests are run in parallel. Use a file lock to merge cache additions properly.
+        cache_file.touch(exist_ok=True)
+        with cache_file.open("r+") as f:
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+            disk_entries = yaml.safe_load(f.read()) or []
+            if not any(entry["input"] == calculator_params for entry in disk_entries):
+                disk_entries.append(new_entry)
+                f.seek(0)
+                f.truncate()
+                f.write(yaml.safe_dump(disk_entries, sort_keys=False, allow_unicode=True))
+
+    def get_results(calculator_params: dict) -> dict:
+        if cached_results := get_results_from_cache(calculator_params):
+            return cached_results
+        calculator_results = get_results_from_calculator(calculator_params)
+        cache_result(calculator_params, calculator_results)
+        return calculator_results
+
+    yield get_results
+    if tk_page is not None:
+        tk_page.close()
 
 
 @pytest.fixture(scope="session")  # Reuse the same page for multiple calculations
@@ -24,7 +76,7 @@ def local_tax_calculator(session_context, base_url):
     page = session_context.new_page()
     page.set_default_timeout(2000)
     page.goto(f"{base_url}/tests/tools/tax-calculator")
-    page.get_by_role("button", name="Show options").click()
+    page.get_by_role("button", name="Refine calculation").click()
     yield page
     page.close()
 
@@ -33,7 +85,7 @@ def get_external_results(
     page, income, occupation, age, tax_class, children_count, is_married, zusatzbeitrag, religion, region
 ):
     def get_numerical_value(row_title):
-        content = page.locator("table.table", has_text=row_title).locator("td:last-child").first.text_content()
+        content = page.locator("table.table tr", has_text=row_title).locator("td:last-child").first.text_content()
         return Decimal(re.sub(r"[^0-9\,]", "", content).replace(",", ".")).quantize(Decimal("0.01"))
 
     # Period
@@ -101,9 +153,10 @@ def get_local_results(
     page.get_by_text(f"Tax class {tax_class}").click()
 
     def get_numerical_value(collapsible_title):
-        if page.locator("summary", has_text=collapsible_title).is_visible(timeout=0):
-            value = page.locator("summary", has_text=collapsible_title).locator(".currency").text_content()
-            return Decimal(re.sub(r"[^0-9\.]", "", value)).quantize(Decimal("0.01"))
+        results_line = page.locator("summary.price-line", has_text=collapsible_title)
+        if results_line.is_visible(timeout=0):
+            result_amount = results_line.locator(".currency").text_content()
+            return Decimal(re.sub(r"[^0-9\.]", "", result_amount)).quantize(Decimal("0.01"))
         else:
             return Decimal(0).quantize(Decimal("0.01"))
 
@@ -154,6 +207,6 @@ def test_results(local_tax_calculator, external_tax_calculator, age, children_co
     }
     compare_results(
         actual=get_local_results(local_tax_calculator, **tax_calculator_params),
-        expected=get_external_results(external_tax_calculator, **tax_calculator_params),
+        expected=external_tax_calculator(tax_calculator_params),
         tax_calculator_params=tax_calculator_params,
     )
