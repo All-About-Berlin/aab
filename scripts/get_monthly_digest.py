@@ -127,6 +127,40 @@ FEEDS: tuple[tuple[str, str], ...] = (
     ),
 )
 
+SOURCE_LABELS: dict[str, str] = {
+    "20percent": "20% Berlin, weekly Berlin news roundup",
+    "berlin-life": "The Berlin Life, expat newsletter",
+    "deutschland-de": "deutschland.de, German government portal in English",
+    "dlf": "Deutschlandfunk, national public radio news",
+    "dw-ger": "Deutsche Welle Germany section, in English",
+    "dw-top": "Deutsche Welle world top stories, in English",
+    "events-weekly": "Berlin Events Weekly, weekly event roundup",
+    "faz": "Frankfurter Allgemeine Zeitung, conservative national daily",
+    "gesetze": "Bundesgesetzblatt, federal law gazette",
+    "handelsblatt": "Handelsblatt, national business daily",
+    "handpicked": "Handpicked Berlin, lifestyle and startup content",
+    "iamexpat": "IamExpat, English news for expats in Germany",
+    "lea": "LEA, Berlin immigration office announcements",
+    "mitvergnuegen": "Mit Vergnügen, Berlin lifestyle and food",
+    "morgenpost": "Berliner Morgenpost, Berlin daily newspaper",
+    "netzpolitik": "netzpolitik.org, digital rights and tech policy blog",
+    "rbb24-aktuell": "rbb24, Berlin-Brandenburg public broadcaster, breaking news",
+    "rbb24-politik": "rbb24 Politics, Berlin-Brandenburg public broadcaster",
+    "rbb24-wirtschaft": "rbb24 Business, Berlin-Brandenburg public broadcaster",
+    "senat": "Berlin Senate and borough offices, press releases",
+    "spiegel": "Der Spiegel, national weekly magazine",
+    "sz": "Süddeutsche Zeitung, centre-left national daily",
+    "tagesschau": "Tagesschau, national public TV news",
+    "tagesspiegel": "Der Tagesspiegel, Berlin daily newspaper",
+    "taz": "taz, left-wing national daily newspaper",
+    "thelocal-berlin": "The Local Berlin, English news about Berlin",
+    "thelocal-de": "The Local Germany, English news about Germany",
+    "welt": "Die Welt, conservative national daily",
+    "zdf": "ZDF, national public TV news",
+    "zdf-politik": "ZDF Politics, national public TV",
+    "zeit": "Die Zeit, national weekly newspaper",
+}
+
 USER_AGENT = "Mozilla/5.0 (All About Berlin monthly digest research; contact@allaboutberlin.com)"
 TIMEOUT = 15
 FEED_FETCH_WORKERS = 10
@@ -379,7 +413,8 @@ def classify_batch(
 ) -> list[dict]:
     lines = []
     for index, headline in enumerate(batch):
-        lines.append(f"{index}. [{headline.date.isoformat()}] {headline.title}")
+        source_labels = " / ".join(SOURCE_LABELS[source] for source, _ in headline.sources)
+        lines.append(f"{index}. [{headline.date.isoformat()}] [{source_labels}] {headline.title}")
     user_prompt = "Headlines:\n\n" + "\n".join(lines)
 
     schema = {
