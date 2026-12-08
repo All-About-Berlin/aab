@@ -78,7 +78,7 @@ def remove_footnotes(text: str) -> str:
 
 
 def prepare_newsletter(slug: str) -> tuple[dict, str]:
-    source = Path(__file__).parent.parent / "content" / "newsletter" / f"{slug}.md"
+    source = Path(__file__).parent.parent / "frontend" / "content" / "newsletter" / f"{slug}.md"
     if not source.exists():
         sys.exit(f"Newsletter not found: {source}")
 
@@ -132,7 +132,7 @@ if __name__ == "__main__":
     parser.add_argument("slug", help="Newsletter slug, e.g. august-2026")
     args = parser.parse_args()
 
-    content_dir = Path(__file__).parent.parent / "content" / "newsletter"
+    content_dir = Path(__file__).parent.parent / "frontend" / "content" / "newsletter"
     draft = content_dir / f"_{args.slug}.md"
     final = content_dir / f"{args.slug}.md"
 

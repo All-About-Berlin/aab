@@ -11,9 +11,9 @@ from pathlib import Path
 
 from dateutil.relativedelta import relativedelta
 
-FRONTEND_DIR = Path(__file__).parent.parent
-CONTENT_DIR = FRONTEND_DIR / "content"
-SUBLIME_PROJECT = FRONTEND_DIR.parent.parent / "aab.sublime-project"
+REPO_DIR = Path(__file__).parent.parent
+CONTENT_DIR = REPO_DIR / "frontend" / "content"
+SUBLIME_PROJECT = REPO_DIR.parent / "aab.sublime-project"
 
 SECTIONS = {
     "guide": "guides",
@@ -69,7 +69,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     output = create(args.section, args.title or None)
-    print(f"Created: {output.relative_to(FRONTEND_DIR.parent)}")
+    print(f"Created: {output.relative_to(REPO_DIR)}")
 
     if SUBLIME_PROJECT.exists():
         subprocess.run(

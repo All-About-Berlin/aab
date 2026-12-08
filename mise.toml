@@ -155,7 +155,7 @@ arg "<section>" help="guide|tool|doc|document|glossary|term|newsletter"
 arg "[title]" help="Optional slug/title (defaults to today's date, or next month for newsletters)"
 '''
 run = """
-frontend/scripts/create_entry.py "${usage_section}" "${usage_title:-}"
+scripts/create_entry.py "${usage_section}" "${usage_title:-}"
 """
 
 [tasks.publish-newsletter]
@@ -164,8 +164,12 @@ usage = '''
 arg "<slug>" help="Newsletter slug, e.g. august-2026"
 '''
 run = """
-frontend/scripts/publish_newsletter.py "${usage_slug}"
+scripts/publish_newsletter.py "${usage_slug}"
 """
+
+[tasks.monthly-digest]
+description = "Fetches, deduplicates, filters and curates German/Berlin news from the last 45 days"
+run = "scripts/get_monthly_digest.py $@"
 
 [tasks.create-screenshot-grid]
 description = "Create a grid with screenshots of every page format, to compare for consistency"
@@ -174,7 +178,7 @@ usage = '''
 arg "[output]" help="Output PNG path (default: ~/Downloads/page-grid.png)"
 '''
 run = """
-frontend/scripts/make_screenshot_grid.py "${usage_output:-$HOME/Downloads/page-grid.png}"
+scripts/make_screenshot_grid.py "${usage_output:-$HOME/Downloads/page-grid.png}"
 open "${usage_output:-$HOME/Downloads/page-grid.png}"
 """
 

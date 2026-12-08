@@ -18,3 +18,7 @@ pytest-playwright-visual-snapshot==0.5.1
 pytest-retry~=1.7
 pytest-xdist~=3.8
 pytest>=8
+
+# Monthly digest script
+openai~=2.7
+rapidfuzz~=3.14
