@@ -9,6 +9,7 @@ date_created: 2026-10-29
 ### Berlin events in February
 
 - [Berlinale film festival](https://www.berlinale.de/en/home.html) (February 10 to 21)
+- [Penumbral Lunar Eclipse](https://www.timeanddate.com/eclipse/in/germany/berlin?iso=20270220) (February 21, 00:12)
 
 ![“” by ](/images/.jpg "“” by ")
 
