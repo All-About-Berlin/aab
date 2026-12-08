@@ -176,6 +176,10 @@ Find live music on [Resident Advisor](https://ra.co/guide/de/berlin), [Bandsinto
     The *Zug der Liebe* is a big parade with techno, dance and a lot of happy people.
 - **[Berlin Pride](https://en.wikipedia.org/wiki/Christopher_Street_Day)** (CSD) - End of July  
     A big LGBTQ+ parade with music trucks. It's one of the largest Pride events in the world.
+- **[Rave the Planet](https://www.ravetheplanet.com/)** - August  
+    Electronic dance music parade with music trucks.
+- **[Festival of Lights](https://festival-of-lights.de/en/)** - October  
+    Projectors change the facade of famous buildings and landmarks. The light shows are free.
 - **[Christmas markets](https://www.visitberlin.de/en/christmas-markets-berlin)** - Middle of November until end of December  
     Germany is famous for its Christmas markets. Berlin has dozens of different markets, including alternative markets like the Japanese Christmas market and the Naughty Xmas Market.
 
