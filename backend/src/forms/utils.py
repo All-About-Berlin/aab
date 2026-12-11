@@ -1,12 +1,12 @@
 from datetime import timedelta
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.utils.crypto import get_random_string
 from django.utils import timezone
 from email_validator import validate_email as original_validate_email, EmailNotValidError
 from typing import List, Tuple
 import functools
 import logging
-import random
 import requests
 
 
@@ -22,7 +22,7 @@ def relative_default_date(**kwargs):
 
 
 def random_key() -> str:
-    return "{k:032x}".format(k=random.getrandbits(128))
+    return get_random_string(length=32, allowed_chars="0123456789abcdef")
 
 
 def fuzzy_readable_duration(days: int) -> Tuple[int, str]:
