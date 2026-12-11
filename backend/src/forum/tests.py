@@ -539,6 +539,36 @@ class NewPostAutoFollowTests(TestCase):
         self.assertFalse(FollowedPost.objects.filter(user=user, post=post).exists())
 
 
+class AuthorIpTests(TestCase):
+    def test_creating_a_post_saves_author_ip(self):
+        user = get_user_model().objects.create_user(username="alice", password="pw")
+        self.client.force_login(user)
+
+        self.client.post(
+            reverse("forum_new_post"),
+            {"title": "Hello there", "category": "other", "body": "This is the body of the post"},
+            HTTP_X_REAL_IP="1.2.3.4",
+        )
+
+        post = Post.objects.get(title="Hello there")
+        self.assertEqual(post.author_ip, "1.2.3.4")
+
+    def test_creating_a_reply_saves_author_ip(self):
+        author = get_user_model().objects.create_user(username="bob")
+        post = Post.objects.create(author=author, title="Hello there", body="This is the body of the post")
+        user = get_user_model().objects.create_user(username="alice", password="pw")
+        self.client.force_login(user)
+
+        self.client.post(
+            reverse("forum_post", args=[post.pk]),
+            {"body": "This is a reply to the post"},
+            HTTP_X_REAL_IP="5.6.7.8",
+        )
+
+        reply = Reply.objects.get(post=post, author=user)
+        self.assertEqual(reply.author_ip, "5.6.7.8")
+
+
 class SignupAndLoginIpTests(TestCase):
     def test_signup_saves_signup_ip(self):
         self.client.post(
