@@ -78,6 +78,15 @@ def apply_rate_limit(model, user) -> None:
                     f"Wait before posting. New users can reply {pluralize(limit, f'once,{limit} times')} per hour."
                 )
 
+    elif model in (ReportedPost, ReportedReply):
+        report_filters = {"reported_by": user, "report_date__gte": a_day_ago}
+        report_count_in_last_24_hours = (
+            ReportedPost.objects.filter(**report_filters).count()
+            + ReportedReply.objects.filter(**report_filters).count()
+        )
+        if report_count_in_last_24_hours >= settings.FORUM_REPORTS_PER_USER_PER_DAY:
+            raise RateLimitError("You have reached the reporting limit.")
+
     elif model is User:
         if not user.signup_ip:
             return
@@ -334,6 +343,11 @@ class ReportPostView(LoginRequiredMixin, View):
         post = Post.objects.visible().filter(pk=pk).first()
         if post is None:
             raise Http404
+        try:
+            apply_rate_limit(ReportedPost, request.user)
+        except RateLimitError as error:
+            messages.error(request, str(error))
+            return redirect(post)
         ReportedPost.objects.get_or_create(reported_by=request.user, post=post)
         return redirect(post)
 
@@ -343,6 +357,11 @@ class ReportReplyView(LoginRequiredMixin, View):
         reply = Reply.objects.visible().filter(pk=pk).first()
         if reply is None:
             raise Http404
+        try:
+            apply_rate_limit(ReportedReply, request.user)
+        except RateLimitError as error:
+            messages.error(request, str(error))
+            return redirect(reply)
         ReportedReply.objects.get_or_create(reported_by=request.user, reply=reply)
         return redirect(reply)
 
