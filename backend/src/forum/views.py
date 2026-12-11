@@ -3,6 +3,7 @@ import hmac
 from datetime import datetime, timedelta
 
 from allauth.account.models import EmailAddress
+from allauth.account.views import SignupView as BaseSignupView
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -76,6 +77,25 @@ def apply_rate_limit(model, user) -> None:
                 raise RateLimitError(
                     f"Wait before posting. New users can reply {pluralize(limit, f'once,{limit} times')} per hour."
                 )
+
+    elif model is User:
+        if not user.signup_ip:
+            return
+
+        accounts_from_ip_last_hour = User.objects.filter(
+            Q(signup_ip=user.signup_ip, date_joined__gte=an_hour_ago)
+            | Q(last_login_ip=user.signup_ip, last_login__gte=an_hour_ago)
+        ).count()
+        accounts_from_ip_last_day = User.objects.filter(
+            Q(signup_ip=user.signup_ip, date_joined__gte=a_day_ago)
+            | Q(last_login_ip=user.signup_ip, last_login__gte=a_day_ago)
+        ).count()
+
+        if (
+            accounts_from_ip_last_hour >= settings.FORUM_SIGNUPS_PER_IP_PER_HOUR
+            or accounts_from_ip_last_day >= settings.FORUM_SIGNUPS_PER_IP_PER_DAY
+        ):
+            raise RateLimitError("Wait a bit. You are creating too many accounts.")
 
 
 def get_follow_unfollow_token(user: User, post_id: int | None = None) -> str:
@@ -449,6 +469,16 @@ class FollowToggleView(LoginRequiredMixin, View):
                 "You are following this post. You will get a notification when someone replies.",
             )
         return redirect(post)
+
+
+class SignupView(BaseSignupView):
+    def form_valid(self, form) -> HttpResponse:
+        try:
+            apply_rate_limit(User, User(signup_ip=self.request.META.get("HTTP_X_REAL_IP")))
+        except RateLimitError as error:
+            form.add_error(None, str(error))
+            return self.form_invalid(form)
+        return super().form_valid(form)
 
 
 class SignupWelcomeView(LoginRequiredMixin, TemplateView):

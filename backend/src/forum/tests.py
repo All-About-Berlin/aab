@@ -500,8 +500,8 @@ class SignupAndLoginIpTests(TestCase):
             {
                 "email": "alice@example.com",
                 "username": "alice",
-                "password1": "correct-horse-battery-staple",
-                "password2": "correct-horse-battery-staple",
+                "password1": "abc123",
+                "password2": "abc123",
             },
             HTTP_X_REAL_IP="1.2.3.4",
         )
@@ -510,16 +510,14 @@ class SignupAndLoginIpTests(TestCase):
         self.assertEqual(user.signup_ip, "1.2.3.4")
 
     def test_each_login_updates_last_login_ip_without_changing_signup_ip(self):
-        user = get_user_model().objects.create_user(
-            username="alice", email="alice@example.com", password="correct-horse-battery-staple"
-        )
+        user = get_user_model().objects.create_user(username="alice", email="alice@example.com", password="abc123")
         user.signup_ip = "1.2.3.4"
         user.save(update_fields=["signup_ip"])
         EmailAddress.objects.create(user=user, email="alice@example.com", verified=True, primary=True)
 
         self.client.post(
             reverse("account_login"),
-            {"login": "alice", "password": "correct-horse-battery-staple"},
+            {"login": "alice", "password": "abc123"},
             HTTP_X_REAL_IP="2.3.4.5",
         )
         user.refresh_from_db()
@@ -529,12 +527,107 @@ class SignupAndLoginIpTests(TestCase):
         self.client.post(reverse("account_logout"))
         self.client.post(
             reverse("account_login"),
-            {"login": "alice", "password": "correct-horse-battery-staple"},
+            {"login": "alice", "password": "abc123"},
             HTTP_X_REAL_IP="9.9.9.9",
         )
         user.refresh_from_db()
         self.assertEqual(user.last_login_ip, "9.9.9.9")
         self.assertEqual(user.signup_ip, "1.2.3.4")
+
+
+class SignupRateLimitTests(TestCase):
+    test_users = [
+        {"username": "alice", "email": "alice@example.com", "password": "abc123"},
+        {"username": "bob", "email": "bob@example.com", "password": "abc123"},
+        {"username": "charlie", "email": "charlie@example.com", "password": "abc123"},
+        {"username": "dave", "email": "dave@example.com", "password": "abc123"},
+        {"username": "eve", "email": "eve@example.com", "password": "abc123"},
+        {"username": "frank", "email": "frank@example.com", "password": "abc123"},
+    ]
+
+    def submit_signup_form(self, user: dict, ip: str):
+        return self.client.post(
+            reverse("account_signup"),
+            {
+                "email": user["email"],
+                "username": user["username"],
+                "password1": user["password"],
+                "password2": user["password"],
+            },
+            HTTP_X_REAL_IP=ip,
+        )
+
+    def test_second_signup_from_same_ip_within_an_hour_is_blocked(self):
+        get_user_model().objects.create_user(**self.test_users[0], signup_ip="1.2.3.4")
+
+        response = self.submit_signup_form(self.test_users[1], "1.2.3.4")
+
+        self.assertContains(response, "Wait a bit. You are creating too many accounts.")
+        self.assertFalse(get_user_model().objects.filter(username=self.test_users[1]["username"]).exists())
+
+    def test_signup_from_ip_used_for_recent_login_is_blocked(self):
+        user = get_user_model().objects.create_user(
+            **self.test_users[0],
+            signup_ip="9.9.9.9",
+            date_joined=timezone.now() - timedelta(days=30),
+        )
+        user.last_login_ip = "1.2.3.4"
+        user.last_login = timezone.now()
+        user.save(update_fields=["last_login_ip", "last_login"])
+
+        response = self.submit_signup_form(self.test_users[1], "1.2.3.4")
+
+        self.assertContains(response, "Wait a bit. You are creating too many accounts.")
+        self.assertFalse(get_user_model().objects.filter(username=self.test_users[1]["username"]).exists())
+
+    def test_signup_from_different_ip_succeeds(self):
+        get_user_model().objects.create_user(**self.test_users[0], signup_ip="1.2.3.4")
+
+        self.submit_signup_form(self.test_users[1], "5.6.7.8")
+
+        self.assertTrue(get_user_model().objects.filter(username=self.test_users[1]["username"]).exists())
+
+    def test_signup_exceeding_daily_ip_limit_is_blocked(self):
+        two_hours_ago = timezone.now() - timedelta(hours=2)
+        for user in self.test_users[:5]:
+            get_user_model().objects.create_user(
+                **user,
+                signup_ip="1.2.3.4",
+                date_joined=two_hours_ago,
+            )
+
+        response = self.submit_signup_form(self.test_users[5], "1.2.3.4")
+
+        self.assertContains(response, "Wait a bit. You are creating too many accounts.")
+        self.assertFalse(get_user_model().objects.filter(username=self.test_users[5]["username"]).exists())
+
+    def test_banned_users_count_against_rate_limit(self):
+        banned_user = get_user_model().objects.create_user(**self.test_users[0], signup_ip="1.2.3.4")
+        banned_user.ban(delete_posts=False)
+
+        response = self.submit_signup_form(self.test_users[1], "1.2.3.4")
+
+        self.assertContains(response, "Wait a bit. You are creating too many accounts.")
+        self.assertFalse(get_user_model().objects.filter(username=self.test_users[1]["username"]).exists())
+
+    def test_failed_signup_submissions_do_not_count_against_rate_limit(self):
+        for _ in range(3):
+            self.client.post(
+                reverse("account_signup"),
+                {
+                    "email": self.test_users[0]["email"],
+                    "username": self.test_users[0]["username"],
+                    "password1": self.test_users[0]["password"],
+                    "password2": "xyz987",
+                },
+                HTTP_X_REAL_IP="1.2.3.4",
+            )
+
+        self.assertFalse(get_user_model().objects.filter(username=self.test_users[0]["username"]).exists())
+
+        self.submit_signup_form(self.test_users[0], "1.2.3.4")
+
+        self.assertTrue(get_user_model().objects.filter(username=self.test_users[0]["username"]).exists())
 
 
 class DisposableEmailSignupTests(TestCase):
@@ -544,8 +637,8 @@ class DisposableEmailSignupTests(TestCase):
             {
                 "email": "test@mailinator.com",
                 "username": "alice",
-                "password1": "correct-horse-battery-staple",
-                "password2": "correct-horse-battery-staple",
+                "password1": "abc123",
+                "password2": "abc123",
             },
         )
         self.assertContains(response, "Do not use a temporary or disposable email addresses.")
@@ -557,8 +650,8 @@ class DisposableEmailSignupTests(TestCase):
             {
                 "email": "alice@gmail.com",
                 "username": "alice",
-                "password1": "correct-horse-battery-staple",
-                "password2": "correct-horse-battery-staple",
+                "password1": "abc123",
+                "password2": "abc123",
             },
         )
         self.assertTrue(get_user_model().objects.filter(username="alice").exists())
