@@ -37,7 +37,7 @@ For each person, you need...
 - [ ] **Registration certificate** (*[[Anmeldebestätigung]]*)  
     You might need a [recent copy](/guides/replacement-meldebescheinigung) of it (*[[Meldebescheinigung]]*) that is less than 3 weeks old.
 - [ ] **Income certificate** (*Einkommensbescheinigung*)  
-    Get it from your employer's human resources department. If you are self-employed, download [this form](/docs/einkommensbescheinigung-muster.pdf) and [ask an accountant](/guides/english-speaking-steuerberater-berlin) to review/sign it for you.
+    Get it from your employer's human resources department. If you are self-employed, download [this form](/documents/einkommensbescheinigung-muster.pdf) and [ask an accountant](/guides/english-speaking-steuerberater-berlin) to review/sign it for you.
 - [ ] **Certificate of no impediment to marriage** (*Ehefähigkeitszeugnis*)  
     You can usually get it from your embassy. To get this document, you might need to send more documents. It can take a few weeks. Some countries don't give a valid *Ehefähigkeitszeugnis*. Your certificate might need to be approved by a *Kammergericht* for around €75.
 - [ ] **Divorce certificate**  
