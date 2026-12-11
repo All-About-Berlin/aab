@@ -5,6 +5,7 @@ from allauth.account.forms import (
     SignupForm as BaseSignupForm,
 )
 from allauth.account.models import EmailAddress
+from disposable_email_domains import blocklist
 from django import forms
 from django.contrib.auth import get_user_model
 
@@ -23,7 +24,12 @@ class LoginForm(StripPlaceholdersMixin, BaseLoginForm):
 
 
 class SignupForm(StripPlaceholdersMixin, BaseSignupForm):
-    pass
+    def clean_email(self) -> str:
+        email = super().clean_email()
+        domain = email.rsplit("@", 1)[-1].lower()
+        if domain in blocklist:
+            raise forms.ValidationError("Do not use a temporary or disposable email addresses.")
+        return email
 
 
 class ResetPasswordForm(StripPlaceholdersMixin, BaseResetPasswordForm):
