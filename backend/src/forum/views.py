@@ -36,7 +36,7 @@ class RateLimitError(Exception):
     pass
 
 
-def apply_rate_limit(model, user) -> None:
+def apply_rate_limit(model, user, ip: str | None = None) -> None:
     now = timezone.now()
     a_minute_ago = now - timedelta(minutes=1)
     an_hour_ago = now - timedelta(hours=1)
@@ -67,16 +67,38 @@ def apply_rate_limit(model, user) -> None:
                     f"Wait before posting. New users can post {pluralize(limit, f'once,{limit} times')} a day."
                 )
 
+        if ip:
+            post_count_from_ip_last_24_hours = Post.objects.filter(author_ip=ip, creation_date__gte=a_day_ago).count()
+            if post_count_from_ip_last_24_hours >= settings.FORUM_POSTS_PER_IP_PER_DAY:
+                raise RateLimitError("Wait before posting. There is too much activity from this IP address.")
+
     elif model is Reply:
-        if Reply.objects.filter(author=user, creation_date__gte=a_minute_ago).exists():
+        replies_last_24_hours = list(
+            Reply.objects.filter(author=user, creation_date__gte=a_day_ago).values_list("creation_date", flat=True)
+        )
+        replies_last_hour = [reply_date for reply_date in replies_last_24_hours if reply_date >= an_hour_ago]
+        replies_last_minute = [reply_date for reply_date in replies_last_hour if reply_date > a_minute_ago]
+
+        if len(replies_last_minute):
             raise RateLimitError("Wait at least 60 seconds between replies.")
+
         if is_new_account:
-            replies_last_hour = Reply.objects.filter(author=user, creation_date__gte=an_hour_ago).count()
-            if replies_last_hour >= settings.FORUM_REPLIES_PER_NEW_USER_PER_HOUR:
+            if len(replies_last_hour) >= settings.FORUM_REPLIES_PER_NEW_USER_PER_HOUR:
                 limit = settings.FORUM_REPLIES_PER_NEW_USER_PER_HOUR
                 raise RateLimitError(
                     f"Wait before posting. New users can reply {pluralize(limit, f'once,{limit} times')} per hour."
                 )
+
+        if len(replies_last_24_hours) >= settings.FORUM_REPLIES_PER_USER_PER_DAY:
+            limit = settings.FORUM_REPLIES_PER_USER_PER_DAY
+            raise RateLimitError(
+                f"Wait before posting. You can reply {pluralize(limit, f'once,{limit} times')} per day."
+            )
+
+        if ip:
+            reply_count_from_ip_last_24_hours = Reply.objects.filter(author_ip=ip, creation_date__gte=a_day_ago).count()
+            if reply_count_from_ip_last_24_hours >= settings.FORUM_REPLIES_PER_IP_PER_DAY:
+                raise RateLimitError("Wait before replying. There is too much activity from this IP address.")
 
     elif model in (ReportedPost, ReportedReply):
         report_filters = {"reported_by": user, "report_date__gte": a_day_ago}
@@ -157,7 +179,7 @@ class NewPostView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         try:
-            apply_rate_limit(Post, self.request.user)
+            apply_rate_limit(Post, self.request.user, self.request.META.get("HTTP_X_REAL_IP"))
         except RateLimitError as error:
             form.add_error(None, str(error))
             return self.form_invalid(form)
@@ -450,7 +472,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
 
     def form_valid(self, form):
         try:
-            apply_rate_limit(Reply, self.request.user)
+            apply_rate_limit(Reply, self.request.user, self.request.META.get("HTTP_X_REAL_IP"))
         except RateLimitError as error:
             form.add_error(None, str(error))
             return self.form_invalid(form)
