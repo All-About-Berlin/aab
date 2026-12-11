@@ -90,6 +90,8 @@ ACCOUNT_RATE_LIMITS = {
     "signup": "1/h/ip,5/d/ip",
 }
 
+FORUM_POSTS_PER_USER_PER_DAY = 5
+
 AUTH_USER_MODEL = "forum.User"
 
 ROOT_URLCONF = "api.urls"

@@ -117,6 +117,9 @@ class Post(models.Model):
     def __str__(self):
         return self.title
 
+    class Meta:
+        verbose_name_plural = "posts"
+
 
 class Reply(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_replies")
@@ -152,6 +155,7 @@ class Reply(models.Model):
 
     class Meta:
         ordering = ["creation_date"]
+        verbose_name_plural = "replies"
 
 
 class FollowedPost(models.Model):

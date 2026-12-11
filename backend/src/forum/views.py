@@ -30,9 +30,24 @@ from forum.models import Category, FollowedPost, Post, RemovalReason, Reply, Rep
 RATE_LIMIT_INTERVAL = timedelta(minutes=1)
 
 
-def is_user_posting_too_fast(model, user) -> bool:
+class RateLimitError(Exception):
+    pass
+
+
+def apply_rate_limit(model, user) -> None:
     cutoff = timezone.now() - RATE_LIMIT_INTERVAL
-    return model.objects.filter(author=user, creation_date__gte=cutoff).exists()
+    if model.objects.filter(author=user, creation_date__gte=cutoff).exists():
+        raise RateLimitError(
+            f"Wait at least {RATE_LIMIT_INTERVAL.seconds} seconds between {model._meta.verbose_name_plural}."
+        )
+    if model is Post:
+        post_count_last_24_hours = Post.objects.filter(
+            author=user, creation_date__gte=timezone.now() - timedelta(days=1)
+        ).count()
+        if post_count_last_24_hours >= settings.FORUM_POSTS_PER_USER_PER_DAY:
+            raise RateLimitError(
+                f"Wait before posting. Users can create {settings.FORUM_POSTS_PER_USER_PER_DAY} {model._meta.verbose_name_plural} per day."
+            )
 
 
 def get_follow_unfollow_token(user: User, post_id: int | None = None) -> str:
@@ -84,10 +99,10 @@ class NewPostView(LoginRequiredMixin, CreateView):
     template_name = "forum/newPost.html"
 
     def form_valid(self, form):
-        if is_user_posting_too_fast(Post, self.request.user):
-            form.add_error(
-                None, f"You are posting too fast. Please wait {RATE_LIMIT_INTERVAL.seconds} seconds between posts."
-            )
+        try:
+            apply_rate_limit(Post, self.request.user)
+        except RateLimitError as error:
+            form.add_error(None, str(error))
             return self.form_invalid(form)
         form.instance.author = self.request.user
         form.instance.author_ip = self.request.META.get("HTTP_X_REAL_IP")
@@ -373,10 +388,10 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         return self.form_invalid(form)
 
     def form_valid(self, form):
-        if is_user_posting_too_fast(Reply, self.request.user):
-            form.add_error(
-                None, f"You are replying too fast. Please wait {RATE_LIMIT_INTERVAL.seconds} seconds between replies."
-            )
+        try:
+            apply_rate_limit(Reply, self.request.user)
+        except RateLimitError as error:
+            form.add_error(None, str(error))
             return self.form_invalid(form)
         reply = form.save(commit=False)
         reply.author = self.request.user

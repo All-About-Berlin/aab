@@ -638,3 +638,33 @@ class DisposableEmailSignupTests(TestCase):
             },
         )
         self.assertTrue(get_user_model().objects.filter(username="alice").exists())
+
+
+class DailyPostLimitTests(TestCase):
+    def test_limit_applies_to_user(self):
+        user = get_user_model().objects.create_user(username="alice", password="pw")
+        for _ in range(5):
+            Post.objects.create(author=user, title="An earlier post", body="This is the body of the post")
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("forum_new_post"),
+            {"title": "One more post", "category": "other", "body": "This is the body of the post"},
+        )
+
+        self.assertContains(response, "Users can create 5 posts per day.")
+        self.assertEqual(Post.objects.filter(author=user).count(), 5)
+
+    def test_limit_resets_after_24_hours(self):
+        user = get_user_model().objects.create_user(username="alice", password="pw")
+        for _ in range(5):
+            Post.objects.create(author=user, title="An earlier post", body="This is the body of the post")
+        Post.objects.filter(author=user).update(creation_date=timezone.now() - timedelta(hours=25))
+        self.client.force_login(user)
+
+        self.client.post(
+            reverse("forum_new_post"),
+            {"title": "One more post", "category": "other", "body": "This is the body of the post"},
+        )
+
+        self.assertEqual(Post.objects.filter(author=user).count(), 6)
