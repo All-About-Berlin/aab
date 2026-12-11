@@ -661,8 +661,12 @@ class RateLimitTests(TestCase):
     def test_user_cannot_exceed_daily_post_limit(self):
         limit = settings.FORUM_POSTS_PER_USER_PER_DAY
         user = get_user_model().objects.create_user(username="alice", password="pw")
+        user.date_joined = timezone.now() - timedelta(days=15)  # Prevents new user rate limit
+        user.save(update_fields=["date_joined"])
+
         for _ in range(limit):
             Post.objects.create(author=user, title="An earlier post", body="This is the body of the post")
+        Post.objects.filter(author=user).update(creation_date=timezone.now() - timedelta(minutes=5))
         self.client.force_login(user)
 
         response = self.client.post(

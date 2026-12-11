@@ -102,7 +102,7 @@ def send_email(
     reply_to: str | None = None,
     session: requests.Session | None = None,
 ):
-    if settings.DEBUG:
+    if settings.IS_RUNNING_TESTS or settings.DEBUG:
         if settings.DEBUG_EMAILS:
             reply_to_line = f"\tReply-To: {reply_to}\n" if reply_to else ""
             logger.info(
