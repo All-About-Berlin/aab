@@ -520,7 +520,7 @@ class NewPostAutoFollowTests(TestCase):
 
         self.client.post(
             reverse("forum_new_post"),
-            {"title": "Hello there", "category": "other", "body": "body", "follow_post": "on"},
+            {"title": "Hello there", "category": "other", "body": "This is the body of the post", "follow_post": "on"},
         )
 
         post = Post.objects.get(title="Hello there")
@@ -532,7 +532,7 @@ class NewPostAutoFollowTests(TestCase):
 
         self.client.post(
             reverse("forum_new_post"),
-            {"title": "Hello there", "category": "other", "body": "body"},
+            {"title": "Hello there", "category": "other", "body": "This is the body of the post"},
         )
 
         post = Post.objects.get(title="Hello there")
