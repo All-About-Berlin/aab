@@ -611,3 +611,30 @@ class SignupAndLoginIpTests(TestCase):
         user.refresh_from_db()
         self.assertEqual(user.last_login_ip, "9.9.9.9")
         self.assertEqual(user.signup_ip, "1.2.3.4")
+
+
+class DisposableEmailSignupTests(TestCase):
+    def test_signup_with_disposable_email_fails(self):
+        response = self.client.post(
+            reverse("account_signup"),
+            {
+                "email": "test@mailinator.com",
+                "username": "alice",
+                "password1": "correct-horse-battery-staple",
+                "password2": "correct-horse-battery-staple",
+            },
+        )
+        self.assertContains(response, "Do not use a temporary or disposable email addresses.")
+        self.assertFalse(get_user_model().objects.filter(username="alice").exists())
+
+    def test_signup_with_real_email_succeeds(self):
+        self.client.post(
+            reverse("account_signup"),
+            {
+                "email": "alice@gmail.com",
+                "username": "alice",
+                "password1": "correct-horse-battery-staple",
+                "password2": "correct-horse-battery-staple",
+            },
+        )
+        self.assertTrue(get_user_model().objects.filter(username="alice").exists())
