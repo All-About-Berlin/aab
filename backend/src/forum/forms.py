@@ -24,6 +24,10 @@ class LoginForm(StripPlaceholdersMixin, BaseLoginForm):
 
 
 class SignupForm(StripPlaceholdersMixin, BaseSignupForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].help_text = "3 to 20 characters. Only letters, numbers, dots, dashes and underscores."
+
     def clean_email(self) -> str:
         email = super().clean_email()
         domain = email.rsplit("@", 1)[-1].lower()
