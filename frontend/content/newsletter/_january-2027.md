@@ -11,7 +11,7 @@ date_created: 2026-11-25
 - International Green Week (January 15 to 24)
 - Berlin Fashion Week (January 29 to February 1)
 
-![“” by ](/images/.jpg "“” by ")
+![“Unter den Linden im Regen” by Lesser Ury](/images/lesser-ury-unter-den-linden-im-regen.jpg "“Unter den Linden im Regen” by Lesser Ury")
 
 ## What's new in Germany
 
