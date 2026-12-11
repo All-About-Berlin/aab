@@ -16,6 +16,7 @@ from django.db.models import Count, F, Max, Prefetch, Q
 from django.db.models.functions import Coalesce
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
+from django.template.defaultfilters import pluralize
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -35,19 +36,46 @@ class RateLimitError(Exception):
 
 
 def apply_rate_limit(model, user) -> None:
-    cutoff = timezone.now() - RATE_LIMIT_INTERVAL
-    if model.objects.filter(author=user, creation_date__gte=cutoff).exists():
-        raise RateLimitError(
-            f"Wait at least {RATE_LIMIT_INTERVAL.seconds} seconds between {model._meta.verbose_name_plural}."
-        )
+    now = timezone.now()
+    a_minute_ago = now - timedelta(minutes=1)
+    an_hour_ago = now - timedelta(hours=1)
+    a_day_ago = now - timedelta(hours=24)
+    is_new_account = user.date_joined >= a_day_ago
+
     if model is Post:
-        post_count_last_24_hours = Post.objects.filter(
-            author=user, creation_date__gte=timezone.now() - timedelta(days=1)
-        ).count()
+        if Post.objects.filter(author=user, creation_date__gte=a_minute_ago).exists():
+            raise RateLimitError("Wait at least 60 seconds between posts.")
+
+        post_count_last_24_hours = Post.objects.filter(author=user, creation_date__gte=a_day_ago).count()
         if post_count_last_24_hours >= settings.FORUM_POSTS_PER_USER_PER_DAY:
+            limit = settings.FORUM_POSTS_PER_USER_PER_DAY
             raise RateLimitError(
-                f"Wait before posting. Users can create {settings.FORUM_POSTS_PER_USER_PER_DAY} {model._meta.verbose_name_plural} per day."
+                f"Wait before posting. You can post {pluralize(limit, f'once,{limit} times')} per day."
             )
+
+        if is_new_account:
+            posts_last_hour = Post.objects.filter(author=user, creation_date__gte=an_hour_ago).count()
+            if posts_last_hour >= settings.FORUM_POSTS_PER_NEW_USER_PER_HOUR:
+                limit = settings.FORUM_POSTS_PER_NEW_USER_PER_HOUR
+                raise RateLimitError(
+                    f"Wait before posting. New users can post {pluralize(limit, f'once,{limit} times')} per hour."
+                )
+            if post_count_last_24_hours >= settings.FORUM_POSTS_PER_NEW_USER_PER_DAY:
+                limit = settings.FORUM_POSTS_PER_NEW_USER_PER_DAY
+                raise RateLimitError(
+                    f"Wait before posting. New users can post {pluralize(limit, f'once,{limit} times')} a day."
+                )
+
+    elif model is Reply:
+        if Reply.objects.filter(author=user, creation_date__gte=a_minute_ago).exists():
+            raise RateLimitError("Wait at least 60 seconds between replies.")
+        if is_new_account:
+            replies_last_hour = Reply.objects.filter(author=user, creation_date__gte=an_hour_ago).count()
+            if replies_last_hour >= settings.FORUM_REPLIES_PER_NEW_USER_PER_HOUR:
+                limit = settings.FORUM_REPLIES_PER_NEW_USER_PER_HOUR
+                raise RateLimitError(
+                    f"Wait before posting. New users can reply {pluralize(limit, f'once,{limit} times')} per hour."
+                )
 
 
 def get_follow_unfollow_token(user: User, post_id: int | None = None) -> str:
