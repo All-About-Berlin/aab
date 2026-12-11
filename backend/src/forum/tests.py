@@ -11,6 +11,8 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from allauth.account.models import EmailAddress
+
 from api.jinja2 import safe_markdown
 from forum.management.commands.send_forum_email_digests import get_digest_email_subject
 from forum.models import Post, Reply, FollowedPost
@@ -535,3 +537,47 @@ class NewPostAutoFollowTests(TestCase):
 
         post = Post.objects.get(title="Hello there")
         self.assertFalse(FollowedPost.objects.filter(user=user, post=post).exists())
+
+
+class SignupAndLoginIpTests(TestCase):
+    def test_signup_saves_signup_ip(self):
+        self.client.post(
+            reverse("account_signup"),
+            {
+                "email": "alice@example.com",
+                "username": "alice",
+                "password1": "correct-horse-battery-staple",
+                "password2": "correct-horse-battery-staple",
+            },
+            HTTP_X_REAL_IP="1.2.3.4",
+        )
+
+        user = get_user_model().objects.get(username="alice")
+        self.assertEqual(user.signup_ip, "1.2.3.4")
+
+    def test_each_login_updates_last_login_ip_without_changing_signup_ip(self):
+        user = get_user_model().objects.create_user(
+            username="alice", email="alice@example.com", password="correct-horse-battery-staple"
+        )
+        user.signup_ip = "1.2.3.4"
+        user.save(update_fields=["signup_ip"])
+        EmailAddress.objects.create(user=user, email="alice@example.com", verified=True, primary=True)
+
+        self.client.post(
+            reverse("account_login"),
+            {"login": "alice", "password": "correct-horse-battery-staple"},
+            HTTP_X_REAL_IP="2.3.4.5",
+        )
+        user.refresh_from_db()
+        self.assertEqual(user.last_login_ip, "2.3.4.5")
+        self.assertEqual(user.signup_ip, "1.2.3.4")
+
+        self.client.post(reverse("account_logout"))
+        self.client.post(
+            reverse("account_login"),
+            {"login": "alice", "password": "correct-horse-battery-staple"},
+            HTTP_X_REAL_IP="9.9.9.9",
+        )
+        user.refresh_from_db()
+        self.assertEqual(user.last_login_ip, "9.9.9.9")
+        self.assertEqual(user.signup_ip, "1.2.3.4")
