@@ -6,6 +6,10 @@ from forms.utils import send_email
 
 
 class ForumAccountAdapter(DefaultAccountAdapter):
+    def save_user(self, request, user, form, commit=True):
+        user.signup_ip = request.META.get("HTTP_X_REAL_IP")
+        return super().save_user(request, user, form, commit=commit)
+
     def send_mail(self, template_prefix, email, context):
         subject = render_to_string(f"{template_prefix}_subject.txt", context).strip()
         body = render_to_string(f"{template_prefix}_message.html", context)

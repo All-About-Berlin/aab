@@ -16,6 +16,8 @@ MENTION_REGEX = rf"\B@({USERNAME_REGEX})(?![A-Za-z0-9._\-])"
 class User(AbstractUser):
     email_notifications = models.BooleanField(default=True)
     last_email_digest_date = models.DateTimeField(null=True, blank=True)
+    signup_ip = models.GenericIPAddressField(null=True, blank=True)
+    last_login_ip = models.GenericIPAddressField(null=True, blank=True)
 
     @property
     def display_username(self) -> str:
