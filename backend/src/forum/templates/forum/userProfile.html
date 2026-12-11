@@ -77,7 +77,7 @@
 							<a class="u-url" href="{{ SITE_URL }}{{ url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}"><time class="dt-published" itemprop="datePublished" datetime="{{ reply.creation_date.isoformat() }}">{{ reply.creation_date|short_datetime }}</time></a>
 						</div>
 					</div>
-					<div class="article-body e-content" itemprop="text">{{ reply.body|safe_markdown(usernames_to_highlight) }}</div>
+					<div class="article-body e-content" itemprop="text">{{ reply.body|safe_markdown }}</div>
 				</li>
 			{% endfor %}
 		</ol>

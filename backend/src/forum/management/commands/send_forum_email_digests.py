@@ -45,34 +45,8 @@ def get_new_replies_by_user(since_date: datetime) -> dict[str, list[tuple[Post, 
     return new_replies_by_user
 
 
-def get_new_mentions_by_user(since_date: datetime) -> dict[str, list[Post | Reply]]:
-    new_posts = (
-        Post.objects.visible().filter(creation_date__gte=since_date, body__contains="@").select_related("author")
-    )
-    new_replies = (
-        Reply.objects.visible()
-        .filter(creation_date__gte=since_date, body__contains="@")
-        .select_related("post", "author")
-    )
-    new_posts_and_replies: list[Post | Reply] = sorted(
-        [*new_posts, *new_replies],
-        key=lambda item: item.creation_date,
-        reverse=True,
-    )
-
-    mentions_by_user: dict[str, list[Post | Reply]] = {}
-    for mention in new_posts_and_replies:
-        for username in mention.user_mentions:
-            if mention.author.username == username:
-                continue
-            mentions_by_user.setdefault(username, []).append(mention)
-    return mentions_by_user
-
-
-def get_digest_email_subject(mention_count: int, reply_count: int, post_count: int) -> str:
+def get_digest_email_subject(reply_count: int, post_count: int) -> str:
     parts = []
-    if mention_count:
-        parts.append(f"{mention_count} {'mention' if mention_count == 1 else 'mentions'}")
     if reply_count:
         parts.append(f"{reply_count} {'reply' if reply_count == 1 else 'replies'}")
     if post_count:
@@ -97,14 +71,12 @@ class Command(BaseCommand):
         self,
         user: User,
         since_date: datetime,
-        mentions_by_user: dict[str, list[Post | Reply]],
         replies_by_user: dict[str, list[tuple[Post, list[Reply]]]],
         new_posts: list[Post],
     ) -> tuple[str, str] | None:
         last_summary_date = max(user.last_email_digest_date or user.date_joined, since_date)
         hit_cap = last_summary_date == since_date
 
-        user_mentions = [m for m in mentions_by_user.get(user.username, []) if m.creation_date >= last_summary_date]
         user_replies = []
         for post, replies in replies_by_user.get(user.username, []):
             count = sum(1 for reply in replies if reply.creation_date >= last_summary_date)
@@ -118,20 +90,19 @@ class Command(BaseCommand):
                 )
         user_new_posts = [post for post in new_posts if post.creation_date >= last_summary_date]
 
-        should_send = bool(user_mentions or user_replies) or (hit_cap and user_new_posts)
+        should_send = bool(user_replies) or (hit_cap and user_new_posts)
         if not should_send:
             return None
 
         context = {
             "user": user,
             "last_summary_date": last_summary_date,
-            "new_mentions": user_mentions,
             "new_replies": user_replies,
             "new_posts": user_new_posts,
             "notifications_off_url": get_notifications_off_url(user),
         }
         reply_count = sum(item["count"] for item in user_replies)
-        subject = get_digest_email_subject(len(user_mentions), reply_count, len(user_new_posts))
+        subject = get_digest_email_subject(reply_count, len(user_new_posts))
         body = render_to_string("forum/email/digest.html", context)
         return subject, body
 
@@ -140,11 +111,10 @@ class Command(BaseCommand):
             now = timezone.now()
             since_date = now - timedelta(days=7)
 
-            mentions_by_user = get_new_mentions_by_user(since_date)
             replies_by_user = get_new_replies_by_user(since_date)
             new_posts = list(Post.objects.visible().filter(creation_date__gte=since_date).order_by("-creation_date"))
 
-            usernames_with_activity = set(mentions_by_user.keys()) | set(replies_by_user.keys())
+            usernames_with_activity = set(replies_by_user.keys())
 
             # Include users with activity, plus dormant users (last digest 7+ days ago, or never got one
             # and joined 7+ days ago) when there are new posts to show them.
@@ -160,7 +130,7 @@ class Command(BaseCommand):
 
             emails_to_send = []
             for user in users_to_notify:
-                digest = self.get_user_digest_email(user, since_date, mentions_by_user, replies_by_user, new_posts)
+                digest = self.get_user_digest_email(user, since_date, replies_by_user, new_posts)
                 if digest:
                     subject, body = digest
                     emails_to_send.append((user, subject, body))

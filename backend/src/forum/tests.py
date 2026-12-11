@@ -23,148 +23,94 @@ from forum.views import IndexView, get_follow_unfollow_token
 @override_settings(ALLOWED_HOSTS=["allaboutberlin.com", "services.allaboutberlin.com"])
 class SafeMarkdownTests(SimpleTestCase):
     def test_empty(self):
-        self.assertEqual(safe_markdown("", frozenset()), "")
+        self.assertEqual(safe_markdown(""), "")
 
     def test_paragraph(self):
         self.assertEqual(
-            safe_markdown("Paragraph one.\n\nParagraph two.", frozenset()),
+            safe_markdown("Paragraph one.\n\nParagraph two."),
             "<p>Paragraph one.</p>\n<p>Paragraph two.</p>",
         )
 
     def test_bold_italic_inline_code(self):
         self.assertEqual(
-            safe_markdown("**bold**, *italic*, `code`", frozenset()),
+            safe_markdown("**bold**, *italic*, `code`"),
             "<p><strong>bold</strong>, <em>italic</em>, <code>code</code></p>",
         )
 
     def test_unordered_list(self):
         self.assertEqual(
-            safe_markdown("- one\n- two", frozenset()),
+            safe_markdown("- one\n- two"),
             "<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
         )
 
     def test_ordered_list(self):
         self.assertEqual(
-            safe_markdown("1. first\n2. second", frozenset()),
+            safe_markdown("1. first\n2. second"),
             "<ol>\n<li>first</li>\n<li>second</li>\n</ol>",
         )
 
     def test_blockquote(self):
         self.assertEqual(
-            safe_markdown("> quoted line", frozenset()),
+            safe_markdown("> quoted line"),
             "<blockquote>\n<p>quoted line</p>\n</blockquote>",
         )
 
     def test_fenced_code_block(self):
         self.assertEqual(
-            safe_markdown("```\nline one\nline two\n```", frozenset()),
+            safe_markdown("```\nline one\nline two\n```"),
             "<pre><code>line one\nline two\n</code></pre>",
         )
 
     def test_image_stripped(self):
         self.assertEqual(
-            safe_markdown("![caption](/images/foo.png)", frozenset()),
+            safe_markdown("![caption](/images/foo.png)"),
             "<p></p>",
         )
 
     def test_external_link_gets_rel(self):
         self.assertEqual(
-            safe_markdown("[external](https://example.com/page)", frozenset()),
+            safe_markdown("[external](https://example.com/page)"),
             '<p><a href="https://example.com/page" rel="nofollow ugc noopener">external</a></p>',
         )
 
     def test_relative_link_has_no_rel(self):
         self.assertEqual(
-            safe_markdown("[guide](/guides/foo)", frozenset()),
+            safe_markdown("[guide](/guides/foo)"),
             '<p><a href="/guides/foo">guide</a></p>',
         )
 
     def test_same_domain_link_has_no_rel(self):
         self.assertEqual(
-            safe_markdown("[home](https://allaboutberlin.com/guides/foo)", frozenset()),
+            safe_markdown("[home](https://allaboutberlin.com/guides/foo)"),
             '<p><a href="https://allaboutberlin.com/guides/foo">home</a></p>',
         )
 
     def test_services_subdomain_has_no_rel(self):
         self.assertEqual(
-            safe_markdown("[services](https://services.allaboutberlin.com/x)", frozenset()),
+            safe_markdown("[services](https://services.allaboutberlin.com/x)"),
             '<p><a href="https://services.allaboutberlin.com/x">services</a></p>',
         )
 
     def test_script_tag_stripped(self):
         self.assertEqual(
-            safe_markdown("hello <script>alert(1)</script> world", frozenset()),
+            safe_markdown("hello <script>alert(1)</script> world"),
             "<p>hello  world</p>",
         )
 
     def test_event_handler_stripped(self):
         self.assertEqual(
-            safe_markdown('<a href="https://example.com" onclick="steal()">x</a>', frozenset()),
+            safe_markdown('<a href="https://example.com" onclick="steal()">x</a>'),
             '<p><a href="https://example.com" rel="nofollow ugc noopener">x</a></p>',
         )
 
     def test_iframe_stripped(self):
-        self.assertEqual(safe_markdown('<iframe src="https://evil.example.com"></iframe>', frozenset()), "")
+        self.assertEqual(safe_markdown('<iframe src="https://evil.example.com"></iframe>'), "")
 
     def test_javascript_href_stripped(self):
         self.assertEqual(
-            safe_markdown("[click](javascript:alert(1))", frozenset()),
+            safe_markdown("[click](javascript:alert(1))"),
             "<p><a>click</a></p>",
         )
-
-
-class MentionHighlightingTests(SimpleTestCase):
-    def test_rendered_body(self):
-        usernames = frozenset({"alice", "bob"})
-        cases = [
-            ("hi @alice", '<p>hi <a href="/forum/users/alice">@alice</a></p>'),
-            ("hi @nobody", "<p>hi @nobody</p>"),
-            ("hi @banned", "<p>hi @banned</p>"),
-            (
-                "hey @alice and @bob",
-                '<p>hey <a href="/forum/users/alice">@alice</a> and <a href="/forum/users/bob">@bob</a></p>',
-            ),
-            ("![caption @alice](/img.png)", "<p></p>"),
-            ("`@alice`", "<p><code>@alice</code></p>"),
-            ("```\n@alice\n```", "<pre><code>@alice\n</code></pre>"),
-            ("contact me at bob@example.com", "<p>contact me at bob@example.com</p>"),
-            ("**@alice**", '<p><strong><a href="/forum/users/alice">@alice</a></strong></p>'),
-            ("*@alice*", '<p><em><a href="/forum/users/alice">@alice</a></em></p>'),
-            ("_@alice_", '<p><em><a href="/forum/users/alice">@alice</a></em></p>'),
-            ("***@alice***", '<p><strong><em><a href="/forum/users/alice">@alice</a></em></strong></p>'),
-            ("[@alice](/foo)", '<p><a href="/foo">@alice</a></p>'),
-            ("[test](/foo/@alice)", '<p><a href="/foo/@alice">test</a></p>'),
-            ("[hi @alice](/foo)", '<p><a href="/foo">hi @alice</a></p>'),
-            ("look at /users/@alice here", '<p>look at /users/<a href="/forum/users/alice">@alice</a> here</p>'),
-        ]
-        for body, expected in cases:
-            with self.subTest(body=body):
-                self.assertEqual(safe_markdown(body, usernames), expected)
-
-
-class UserMentionsTests(SimpleTestCase):
-    def test_post_user_mentions(self):
-        cases = [
-            ("@alice hello", {"alice"}),
-            ("hey @alice and @bob", {"alice", "bob"}),
-            ("@alice and @alice again", {"alice"}),
-            ("@Alice and @alice", {"Alice", "alice"}),
-            ("@alice.b and @bob-c and @dev_1", {"alice.b", "bob-c", "dev_1"}),
-            ("hi (@alice)", {"alice"}),
-            ("line one\n@alice", {"alice"}),
-            ("email bob@gmail.com for help", set()),
-            ("see https://user@host/path", set()),
-            ("@ab is too short", set()),
-            ("@abcdefghijklmnopqrstuvwxyz is too long", set()),
-            ("hi @abc", {"abc"}),
-            ("hi @abcdefghijklmnopqrst done", {"abcdefghijklmnopqrst"}),
-        ]
-        for body, expected in cases:
-            with self.subTest(body=body):
-                self.assertEqual(Post(body=body).user_mentions, expected)
-
-    def test_reply_user_mentions(self):
-        self.assertEqual(Reply(body="thanks @alice").user_mentions, {"alice"})
 
 
 @override_settings(
@@ -255,27 +201,27 @@ class ForumPaginationMetadataTests(TestCase):
 
 
 class DigestEmailSubjectTests(SimpleTestCase):
-    def test_all_three_counts_plural(self):
+    def test_both_counts_plural(self):
         self.assertEqual(
-            get_digest_email_subject(2, 3, 4),
-            "Recently on the All About Berlin forum: 2 mentions, 3 replies, 4 posts",
+            get_digest_email_subject(3, 4),
+            "Recently on the All About Berlin forum: 3 replies, 4 posts",
         )
 
     def test_singular(self):
         self.assertEqual(
-            get_digest_email_subject(1, 1, 1),
-            "Recently on the All About Berlin forum: 1 mention, 1 reply, 1 post",
+            get_digest_email_subject(1, 1),
+            "Recently on the All About Berlin forum: 1 reply, 1 post",
         )
 
     def test_zero_counts_are_omitted(self):
         self.assertEqual(
-            get_digest_email_subject(0, 2, 0),
+            get_digest_email_subject(2, 0),
             "Recently on the All About Berlin forum: 2 replies",
         )
 
     def test_only_posts(self):
         self.assertEqual(
-            get_digest_email_subject(0, 0, 5),
+            get_digest_email_subject(0, 5),
             "Recently on the All About Berlin forum: 5 posts",
         )
 
@@ -296,21 +242,6 @@ class SendForumDigestCommandTests(TestCase):
         send_email.assert_called_once()
         self.assertEqual(send_email.call_args.args[0], ["alice@example.com"])
 
-    def test_mention_triggers_daily_email(self, send_email):
-        Post.objects.create(author=self.bob, title="Hey", body="hey @alice")
-
-        call_command("send_forum_email_digests")
-
-        send_email.assert_called_once()
-        self.assertEqual(send_email.call_args.args[0], ["alice@example.com"])
-
-    def test_mention_of_own_username_does_not_trigger_email(self, send_email):
-        Post.objects.create(author=self.alice, title="Hey", body="hey @alice")
-
-        call_command("send_forum_email_digests")
-
-        send_email.assert_not_called()
-
     def test_reply_to_own_post_does_not_trigger_email(self, send_email):
         post = Post.objects.create(author=self.alice, title="Hi", body="body")
         FollowedPost.objects.create(user=self.alice, post=post)
@@ -324,14 +255,13 @@ class SendForumDigestCommandTests(TestCase):
         followed = Post.objects.create(author=self.alice, title="Hi", body="body")
         FollowedPost.objects.create(user=self.alice, post=followed)
         Reply.objects.create(author=self.bob, post=followed, body="reply", removal_date=timezone.now())
-        Post.objects.create(author=self.bob, title="Mention", body="hey @alice", removal_date=timezone.now())
 
         call_command("send_forum_email_digests")
 
         send_email.assert_not_called()
 
     def test_only_new_posts_skips_user(self, send_email):
-        Post.objects.create(author=self.bob, title="Unrelated", body="no mentions")
+        Post.objects.create(author=self.bob, title="Unrelated", body="body")
 
         call_command("send_forum_email_digests")
 
@@ -351,7 +281,9 @@ class SendForumDigestCommandTests(TestCase):
     def test_no_email_sent_to_banned_user(self, send_email):
         self.alice.is_active = False
         self.alice.save()
-        Post.objects.create(author=self.bob, title="Hey", body="hey @alice")
+        post = Post.objects.create(author=self.alice, title="Hi", body="body")
+        FollowedPost.objects.create(user=self.alice, post=post)
+        Reply.objects.create(author=self.bob, post=post, body="reply")
 
         call_command("send_forum_email_digests")
 
@@ -389,39 +321,28 @@ class SendForumDigestCommandTests(TestCase):
 
         send_email.assert_not_called()
 
-    def test_only_include_mentions_since_last_digest(self, send_email):
-        self.alice.last_email_digest_date = timezone.now() - timedelta(days=3)
-        self.alice.save()
-        mention = Post.objects.create(author=self.bob, title="Older mention", body="hey @alice")
-        Post.objects.filter(pk=mention.pk).update(creation_date=timezone.now() - timedelta(days=5))
-
-        call_command("send_forum_email_digests")
-
-        send_email.assert_not_called()
-
-    def test_body_contains_all_three_sections(self, send_email):
+    def test_body_contains_replies_and_posts_sections(self, send_email):
         self.alice.last_email_digest_date = timezone.now() - timedelta(days=8)
         self.alice.save()
         followed = Post.objects.create(author=self.alice, title="My thread", body="body")
         FollowedPost.objects.create(user=self.alice, post=followed)
         Reply.objects.create(author=self.bob, post=followed, body="a reply")
-        Post.objects.create(author=self.bob, title="You there?", body="hey @alice")
         Post.objects.create(author=self.bob, title="Fresh thread", body="unrelated")
 
         call_command("send_forum_email_digests")
 
         send_email.assert_called_once()
         subject, body = send_email.call_args.args[1], send_email.call_args.args[2]
-        self.assertEqual(subject, "Recently on the All About Berlin forum: 1 mention, 1 reply, 3 posts")
-        self.assertIn("<h2>Mentions</h2>", body)
+        self.assertEqual(subject, "Recently on the All About Berlin forum: 1 reply, 2 posts")
         self.assertIn("<h2>Replies to posts you follow</h2>", body)
         self.assertIn("<h2>New posts</h2>", body)
-        self.assertIn("You there?", body)
         self.assertIn("My thread", body)
         self.assertIn("Fresh thread", body)
 
     def test_last_email_digest_date_is_updated(self, send_email):
-        Post.objects.create(author=self.bob, title="Hey", body="hey @alice")
+        post = Post.objects.create(author=self.alice, title="Hello", body="body")
+        FollowedPost.objects.create(user=self.alice, post=post)
+        Reply.objects.create(author=self.bob, post=post, body="reply!")
         before = timezone.now()
 
         call_command("send_forum_email_digests")
@@ -431,7 +352,9 @@ class SendForumDigestCommandTests(TestCase):
         self.assertGreaterEqual(self.alice.last_email_digest_date, before)
 
     def test_notifications_off_url_in_email_disables_notifications(self, send_email):
-        Post.objects.create(author=self.bob, title="Hey", body="hey @alice")
+        post = Post.objects.create(author=self.alice, title="Hello", body="body")
+        FollowedPost.objects.create(user=self.alice, post=post)
+        Reply.objects.create(author=self.bob, post=post, body="reply!")
 
         call_command("send_forum_email_digests")
 

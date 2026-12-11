@@ -1,16 +1,9 @@
-import re
-
 from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, AbstractUser, AnonymousUser
 from django.core.validators import MaxLengthValidator, MinLengthValidator
 from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
-
-from forum.validators import USERNAME_REGEX
-
-
-MENTION_REGEX = rf"\B@({USERNAME_REGEX})(?![A-Za-z0-9._\-])"
 
 
 class User(AbstractUser):
@@ -95,10 +88,6 @@ class Post(models.Model):
         return self.locked_date is not None
 
     @property
-    def user_mentions(self) -> set[str]:
-        return set(re.findall(MENTION_REGEX, self.body))
-
-    @property
     def post(self) -> "Post":
         return self
 
@@ -136,10 +125,6 @@ class Reply(models.Model):
     @property
     def removed(self) -> bool:
         return self.removal_date is not None
-
-    @property
-    def user_mentions(self) -> set[str]:
-        return set(re.findall(MENTION_REGEX, self.body))
 
     @property
     def report_count(self) -> int:
