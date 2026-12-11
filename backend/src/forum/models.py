@@ -74,6 +74,7 @@ class PostAndReplyQuerySet(models.QuerySet):
 
 class Post(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_posts")
+    author_ip = models.GenericIPAddressField(null=True, blank=True)
     title = models.CharField(max_length=100, validators=[MinLengthValidator(10)])
     body = models.TextField(validators=[MinLengthValidator(10), MaxLengthValidator(30000)])
     category = models.CharField(max_length=32, choices=Category, default=Category.OTHER)
@@ -119,6 +120,7 @@ class Post(models.Model):
 
 class Reply(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_replies")
+    author_ip = models.GenericIPAddressField(null=True, blank=True)
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="replies")
     body = models.TextField(validators=[MinLengthValidator(10), MaxLengthValidator(30000)])
     creation_date = models.DateTimeField(auto_now_add=True, db_index=True)

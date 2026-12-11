@@ -90,6 +90,7 @@ class NewPostView(LoginRequiredMixin, CreateView):
             )
             return self.form_invalid(form)
         form.instance.author = self.request.user
+        form.instance.author_ip = self.request.META.get("HTTP_X_REAL_IP")
         response = super().form_valid(form)
         if form.cleaned_data["follow_post"]:
             FollowedPost.objects.create(user=self.request.user, post=self.object)
@@ -379,6 +380,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
             return self.form_invalid(form)
         reply = form.save(commit=False)
         reply.author = self.request.user
+        reply.author_ip = self.request.META.get("HTTP_X_REAL_IP")
         reply.post = self.object
         reply.save()
         if form.cleaned_data["follow_post"]:
