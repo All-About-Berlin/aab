@@ -14,7 +14,8 @@ If you have [public health insurance](/glossary/gesetzliche%20Krankenversicherun
 
 You only get *Kinderkrankengeld* if...
 
-- Your child is under 12 years old
+- You have public health insurance
+- and your child is under 12 years old
 - and you get *unpaid* leave from your employer
 - and you apply for it
 
