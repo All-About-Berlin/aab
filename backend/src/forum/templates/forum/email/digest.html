@@ -2,15 +2,6 @@
 
 <p>This is what happened on the <a href="{{ SITE_URL }}{{ url('forum_index') }}">All About Berlin forum</a> since your last summary on {{ last_summary_date|date('F j') }}:</p>
 
-{% if new_mentions %}
-	<h2>Mentions</h2>
-	<ul>
-		{% for mention in new_mentions %}
-			<li>{{ mention.author.display_username }} mentioned you in <a href="{{ SITE_URL }}{{ mention.get_absolute_url() }}">{{ mention.post.title }}</a>.</li>
-		{% endfor %}
-	</ul>
-{% endif %}
-
 {% if new_replies %}
 	<h2>Replies to posts you follow</h2>
 	<ul>

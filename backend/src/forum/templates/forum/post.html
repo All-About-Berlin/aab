@@ -49,7 +49,7 @@
 			You have reported this post. <button type="submit" class="button link">Undo</button>
 		</form>
 	{% endif %}
-	<div class="article-body e-content" itemprop="articleBody">{{ post.body|safe_markdown(usernames_to_highlight) }}</div>
+	<div class="article-body e-content" itemprop="articleBody">{{ post.body|safe_markdown }}</div>
 	{% if user.is_authenticated %}
 		<hr>
 		{% if not post.locked or user.is_staff %}

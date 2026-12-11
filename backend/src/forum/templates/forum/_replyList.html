@@ -50,7 +50,7 @@
 								You have reported this reply. <button type="submit" class="button link">Undo</button>
 							</form>
 						{% endif %}
-						{{ reply.body|safe_markdown(usernames_to_highlight) }}
+						{{ reply.body|safe_markdown }}
 					</div>
 				</li>
 			{% endif %}
