@@ -755,12 +755,16 @@ class RateLimitTests(TestCase):
 
         self.assertEqual(Post.objects.filter(author=user).count(), limit + 1)
 
-    def test_new_user_cannot_exceed_hourly_reply_limit(self):
-        limit = settings.FORUM_REPLIES_PER_NEW_USER_PER_HOUR
+    def test_user_cannot_exceed_daily_reply_limit(self):
+        daily_limit = settings.FORUM_REPLIES_PER_USER_PER_DAY
         author = get_user_model().objects.create_user(username="bob")
         post = Post.objects.create(author=author, title="A post", body="This is the body of the post")
-        user = get_user_model().objects.create_user(username="alice", password="pw")
-        for _ in range(limit):
+        user = get_user_model().objects.create_user(
+            username="alice",
+            password="pw",
+            date_joined=timezone.now() - timedelta(days=15),  # Prevents new user rate limit
+        )
+        for _ in range(daily_limit):
             Reply.objects.create(author=user, post=post, body="An earlier reply")
         Reply.objects.filter(author=user).update(creation_date=timezone.now() - timedelta(minutes=5))
         self.client.force_login(user)
@@ -770,15 +774,54 @@ class RateLimitTests(TestCase):
             {"body": "One more reply from alice"},
         )
 
-        self.assertContains(response, f"New users can reply {limit} times per hour.")
-        self.assertEqual(Reply.objects.filter(author=user).count(), limit)
+        self.assertContains(response, f"You can reply {daily_limit} times per day.")
+        self.assertEqual(Reply.objects.filter(author=user).count(), daily_limit)
 
-    def test_new_user_hourly_reply_limit_resets_after_1_hour(self):
-        limit = settings.FORUM_REPLIES_PER_NEW_USER_PER_HOUR
+    def test_user_daily_reply_limit_resets_after_24_hours(self):
+        daily_limit = settings.FORUM_REPLIES_PER_USER_PER_DAY
+        author = get_user_model().objects.create_user(username="bob")
+        post = Post.objects.create(author=author, title="A post", body="This is the body of the post")
+        user = get_user_model().objects.create_user(
+            username="alice",
+            password="pw",
+            date_joined=timezone.now() - timedelta(days=15),  # Prevents new user rate limit
+        )
+        for _ in range(daily_limit):
+            Reply.objects.create(author=user, post=post, body="An earlier reply")
+        Reply.objects.filter(author=user).update(creation_date=timezone.now() - timedelta(hours=25))
+        self.client.force_login(user)
+
+        self.client.post(
+            reverse("forum_post", args=[post.pk]),
+            {"body": "One more reply from alice"},
+        )
+
+        self.assertEqual(Reply.objects.filter(author=user).count(), daily_limit + 1)
+
+    def test_new_user_cannot_exceed_hourly_reply_limit(self):
+        hourly_limit = settings.FORUM_REPLIES_PER_NEW_USER_PER_HOUR
         author = get_user_model().objects.create_user(username="bob")
         post = Post.objects.create(author=author, title="A post", body="This is the body of the post")
         user = get_user_model().objects.create_user(username="alice", password="pw")
-        for _ in range(limit):
+        for _ in range(hourly_limit):
+            Reply.objects.create(author=user, post=post, body="An earlier reply")
+        Reply.objects.filter(author=user).update(creation_date=timezone.now() - timedelta(minutes=5))
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("forum_post", args=[post.pk]),
+            {"body": "One more reply from alice"},
+        )
+
+        self.assertContains(response, f"New users can reply {hourly_limit} times per hour.")
+        self.assertEqual(Reply.objects.filter(author=user).count(), hourly_limit)
+
+    def test_new_user_hourly_reply_limit_resets_after_1_hour(self):
+        hourly_limit = settings.FORUM_REPLIES_PER_NEW_USER_PER_HOUR
+        author = get_user_model().objects.create_user(username="bob")
+        post = Post.objects.create(author=author, title="A post", body="This is the body of the post")
+        user = get_user_model().objects.create_user(username="alice", password="pw")
+        for _ in range(hourly_limit):
             Reply.objects.create(author=user, post=post, body="An earlier reply")
         Reply.objects.filter(author=user).update(creation_date=timezone.now() - timedelta(hours=2))
         self.client.force_login(user)
@@ -788,7 +831,61 @@ class RateLimitTests(TestCase):
             {"body": "One more reply from alice"},
         )
 
-        self.assertEqual(Reply.objects.filter(author=user).count(), limit + 1)
+        self.assertEqual(Reply.objects.filter(author=user).count(), hourly_limit + 1)
+
+    def test_user_cannot_exceed_daily_post_limit_per_ip(self):
+        daily_limit = settings.FORUM_POSTS_PER_IP_PER_DAY
+        first_user = get_user_model().objects.create_user(
+            username="alice",
+            date_joined=timezone.now() - timedelta(days=15),
+        )
+        for _ in range(daily_limit):
+            Post.objects.create(
+                author=first_user, title="An earlier post", body="This is the body of the post", author_ip="1.2.3.4"
+            )
+        Post.objects.filter(author=first_user).update(creation_date=timezone.now() - timedelta(minutes=5))
+        other_user = get_user_model().objects.create_user(
+            username="bob",
+            password="pw",
+            date_joined=timezone.now() - timedelta(days=15),
+        )
+        self.client.force_login(other_user)
+
+        response = self.client.post(
+            reverse("forum_new_post"),
+            {"title": "One more post", "category": "other", "body": "This is the body of the post"},
+            HTTP_X_REAL_IP="1.2.3.4",
+        )
+
+        self.assertContains(response, "Wait before posting. There is too much activity from this IP address.")
+        self.assertFalse(Post.objects.filter(author=other_user).exists())
+
+    def test_user_cannot_exceed_daily_reply_limit_per_ip(self):
+        daily_limit = settings.FORUM_REPLIES_PER_IP_PER_DAY
+        author = get_user_model().objects.create_user(username="carol")
+        post = Post.objects.create(author=author, title="A post", body="This is the body of the post")
+        first_user = get_user_model().objects.create_user(
+            username="alice",
+            date_joined=timezone.now() - timedelta(days=15),
+        )
+        for _ in range(daily_limit):
+            Reply.objects.create(author=first_user, post=post, body="An earlier reply", author_ip="1.2.3.4")
+        Reply.objects.filter(author=first_user).update(creation_date=timezone.now() - timedelta(minutes=5))
+        other_user = get_user_model().objects.create_user(
+            username="bob",
+            password="pw",
+            date_joined=timezone.now() - timedelta(days=15),
+        )
+        self.client.force_login(other_user)
+
+        response = self.client.post(
+            reverse("forum_post", args=[post.pk]),
+            {"body": "One more reply from bob"},
+            HTTP_X_REAL_IP="1.2.3.4",
+        )
+
+        self.assertContains(response, "Wait before replying. There is too much activity from this IP address.")
+        self.assertFalse(Reply.objects.filter(author=other_user).exists())
 
     def test_user_cannot_exceed_daily_report_limit(self):
         daily_limit = settings.FORUM_REPORTS_PER_USER_PER_DAY
