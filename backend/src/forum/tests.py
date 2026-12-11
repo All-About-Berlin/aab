@@ -16,7 +16,7 @@ from allauth.account.models import EmailAddress
 
 from api.jinja2 import safe_markdown
 from forum.management.commands.send_forum_email_digests import get_digest_email_subject
-from forum.models import Post, Reply, FollowedPost
+from forum.models import Post, Reply, FollowedPost, ReportedPost, ReportedReply
 from forum.views import IndexView, get_follow_unfollow_token
 
 
@@ -660,10 +660,11 @@ class DisposableEmailSignupTests(TestCase):
 class RateLimitTests(TestCase):
     def test_user_cannot_exceed_daily_post_limit(self):
         limit = settings.FORUM_POSTS_PER_USER_PER_DAY
-        user = get_user_model().objects.create_user(username="alice", password="pw")
-        user.date_joined = timezone.now() - timedelta(days=15)  # Prevents new user rate limit
-        user.save(update_fields=["date_joined"])
-
+        user = get_user_model().objects.create_user(
+            username="alice",
+            password="pw",
+            date_joined=timezone.now() - timedelta(days=15),  # Prevents new user rate limit
+        )
         for _ in range(limit):
             Post.objects.create(author=user, title="An earlier post", body="This is the body of the post")
         Post.objects.filter(author=user).update(creation_date=timezone.now() - timedelta(minutes=5))
@@ -677,7 +678,7 @@ class RateLimitTests(TestCase):
         self.assertContains(response, f"You can post {limit} times per day.")
         self.assertEqual(Post.objects.filter(author=user).count(), limit)
 
-    def test_daily_post_limit_resets_after_24_hours(self):
+    def test_user_daily_post_limit_resets_after_24_hours(self):
         limit = settings.FORUM_POSTS_PER_USER_PER_DAY
         user = get_user_model().objects.create_user(username="alice", password="pw")
         for _ in range(limit):
@@ -742,8 +743,6 @@ class RateLimitTests(TestCase):
     def test_new_user_daily_post_limit_resets_after_24_hours(self):
         limit = settings.FORUM_POSTS_PER_NEW_USER_PER_DAY
         user = get_user_model().objects.create_user(username="alice", password="pw")
-        user.date_joined = timezone.now() - timedelta(hours=25)
-        user.save(update_fields=["date_joined"])
         for _ in range(limit):
             Post.objects.create(author=user, title="An earlier post", body="This is the body of the post")
         Post.objects.filter(author=user).update(creation_date=timezone.now() - timedelta(hours=25))
@@ -790,3 +789,47 @@ class RateLimitTests(TestCase):
         )
 
         self.assertEqual(Reply.objects.filter(author=user).count(), limit + 1)
+
+    def test_user_cannot_exceed_daily_report_limit(self):
+        daily_limit = settings.FORUM_REPORTS_PER_USER_PER_DAY
+        author = get_user_model().objects.create_user(username="bob")
+        reporter = get_user_model().objects.create_user(username="alice", password="pw")
+        for index in range(daily_limit // 2):
+            reported_post = Post.objects.create(
+                author=author, title=f"Earlier post {index}", body="This is the body of the post"
+            )
+            ReportedPost.objects.create(reported_by=reporter, post=reported_post)
+        shared_post = Post.objects.create(author=author, title="A post", body="This is the body of the post")
+
+        for index in range(daily_limit - daily_limit // 2):
+            reported_reply = Reply.objects.create(author=author, post=shared_post, body=f"Earlier reply {index}")
+            ReportedReply.objects.create(reported_by=reporter, reply=reported_reply)
+
+        post_to_report = Post.objects.create(author=author, title="Target post", body="This is the body of the post")
+
+        self.client.force_login(reporter)
+
+        response = self.client.post(reverse("forum_report_post", args=[post_to_report.pk]), follow=True)
+
+        self.assertContains(response, "You have reached the reporting limit.")
+        self.assertFalse(ReportedPost.objects.filter(reported_by=reporter, post=post_to_report).exists())
+
+    def test_daily_report_limit_resets_after_24_hours(self):
+        daily_limit = settings.FORUM_REPORTS_PER_USER_PER_DAY
+        author = get_user_model().objects.create_user(username="bob")
+        reporter = get_user_model().objects.create_user(username="alice", password="pw")
+
+        for index in range(daily_limit):
+            reported = Post.objects.create(
+                author=author, title=f"Earlier post {index}", body="This is the body of the post"
+            )
+            ReportedPost.objects.create(reported_by=reporter, post=reported)
+
+        ReportedPost.objects.filter(reported_by=reporter).update(report_date=timezone.now() - timedelta(hours=25))
+
+        post_to_report = Post.objects.create(author=author, title="Target post", body="This is the body of the post")
+        self.client.force_login(reporter)
+
+        self.client.post(reverse("forum_report_post", args=[post_to_report.pk]))
+
+        self.assertTrue(ReportedPost.objects.filter(reported_by=reporter, post=post_to_report).exists())
