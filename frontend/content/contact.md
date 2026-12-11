@@ -12,8 +12,10 @@ Hi, I'm [Nicolas](/about). You can contact me to…
     Send me your fixes and suggestions. You can also [make a pull request](https://github.com/All-About-Berlin/aab).
 - **Say thanks**  
     I *love* to hear from happy readers! You can also [donate €10](/donate) to support my work.
+- **Add your business to a list**  
+    To amend a list of English-speaking businesses, click the "Add a place" button next to the map.
 - **Advertise your business**  
-    Read my [content policy](/terms#content-policy) and my [advertising policy](/terms#advertising-policy) first. I work with advertisers, but never at the readers' expense.
+    I work with advertisers, but never at my readers' expense. I don't sell ad space, favourable mentions or guest posts. There are other ways we can work together.
 
 ## Contact information
 
