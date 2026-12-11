@@ -35,9 +35,9 @@ To get from the airport to the city, you can...
 - **[Use public transit](/guides/public-transit)**{{ RECOMMENDED }}  
     Take a train from the airport to the city. It takes 30 to 45 minutes. Use [Google Maps](https://www.google.com/maps/place/BER+Airport+-+Terminal+1-2/@52.3647378,13.5089418,16.66z) or [BVG Fahrinfo](https://www.bvg.de/en/subscriptions-and-tickets/all-apps/fahrinfo-app) for directions. The airport is in [zone C](/guides/public-transit#tariff-zones), so you must buy an ABC ticket. It costs €{{BVG_ABC_TICKET|cur}}. [Buy a train ticket](/guides/public-transit#buy-a-ticket) on the train platform, or with the BVG app.[^2] [Validate](/guides/public-transit#validate-your-ticket) your ticket before you get on the train.
 - **Take a taxi**  
-    There are taxis outside the BER airport. A ride from the airport to the city centre costs at least €50.[^3] You can also book a taxi with [Uber](https://www.uber.com/global/en/airports/ber/) or [FreeNow](https://www.free-now.com/airports/). You can pay with cash or a credit card.[^4]
+    There are taxis outside the BER airport. A ride from the airport to the city centre costs at least €60.[^3]{{fail_on('2027-07')}} You can also book a taxi with [Uber](https://www.uber.com/global/en/airports/ber/) or [FreeNow](https://www.free-now.com/airports/). You can pay with cash or a credit card.[^4]
 - **Rent a car**  
-    You can rent a car at the airport. There are kiosks for different car rental companies. You can also rent a [Miles](https://miles-mobility.com/en-de/car-sharing/berlin) car.
+    There are cars you can rent at the airport. You can rent a [Miles](https://ber.berlin-airport.de/en/am_flughafen/cafes-shops-service/sgs-poi/163-miles-carsharing-t1.html) car just for one trip. You can also rent a car for your whole trip, but if you only stay in Berlin, it's not worth it.
 
 ### By intercity bus
 
@@ -360,7 +360,7 @@ Berlin is a safe city even at night, but crimes still happen. Pickpockets steal 
 [^0]: [Auswärtiges Amt](https://www.auswaertiges-amt.de/en/aamt/zugastimaa/buergerservice/faq/28-visa---eu-laender/606744)
 [^1]: [§ 46 AufenthV](https://www.buzer.de/46_AufenthV.htm)
 [^2]: [bvg.de](https://www.bvg.de/en/subscriptions-and-tickets/all-tickets/single-tickets/single-ticket)
-[^3]: [web.archive.org](https://web.archive.org/web/20210726054703if_/https://www.taxi-in-berlin.de/taxitarif/taxi-tarif-flughafen-ber/), [berlin.de](https://www.berlin.de/tourismus/infos/1756978-1721039-taxi-telefonnummern-preise-regeln.html)
+[^3]: [bz-berlin.de](https://www.bz-berlin.de/berlin/neue-flughafen-regel-fahrt-zum-ber-diese-taxi-alternativen-lohnen-sich-6ae07e6067fc5d0d0ce6702a#:~:text=einen%20richtwert%20von%2060%20bis%2070%20euro) (October 2026), [taxi-rechner.de](https://www.taxi-rechner.de/flughafen-taxi/BER) (October 2026)
 [^4]: [berlin.de](https://www.berlin.de/tourismus/infos/1756978-1721039-taxi-telefonnummern-preise-regeln.html)
 [^5]: [Reddit](https://old.reddit.com/r/berlinsocialclub/comments/1d07ae3/bought_a_ticket_to_about_blank_and_was_not_let_in/) (2024)
 [^6]: [berlin.de](https://www.berlin.de/ba-charlottenburg-wilmersdorf/verwaltung/aemter/ordnung/strassenverkehr-parken/artikel.217586.php), [hotel.de](https://www.hotel.de/blog/parken-in-berlin/)
