@@ -13,7 +13,7 @@ from django.contrib.syndication.views import Feed
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, Paginator
-from django.db.models import Count, F, Max, Prefetch, Q
+from django.db.models import Count, Exists, F, IntegerField, Max, OuterRef, Prefetch, Q, Subquery
 from django.db.models.functions import Coalesce
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
@@ -234,6 +234,37 @@ class SettingsView(LoginRequiredMixin, UpdateView):
         return reverse("forum_settings")
 
 
+def annotate_posts_with_report_info(queryset):
+    post_reports = (
+        ReportedPost.objects.filter(post=OuterRef("pk"), dismissed_date__isnull=True)
+        .values("post")
+        .annotate(count=Count("*"))
+        .values("count")
+    )
+    reported_replies = ReportedReply.objects.filter(
+        reply__post=OuterRef("pk"),
+        reply__removal_date__isnull=True,
+        dismissed_date__isnull=True,
+    )
+    reply_reports = reported_replies.values("reply__post").annotate(count=Count("*")).values("count")
+    first_reported_reply = reported_replies.order_by("reply__creation_date").values("reply_id")[:1]
+    return queryset.annotate(
+        pending_report_count=(
+            Coalesce(Subquery(post_reports, output_field=IntegerField()), 0)
+            + Coalesce(Subquery(reply_reports, output_field=IntegerField()), 0)
+        ),
+        is_reported=Exists(ReportedPost.objects.filter(post=OuterRef("pk"), dismissed_date__isnull=True)),
+        first_reported_reply_id=Subquery(first_reported_reply, output_field=IntegerField()),
+    )
+
+
+def attach_first_reported_replies(posts) -> None:
+    reply_ids = {post.first_reported_reply_id for post in posts if post.first_reported_reply_id}
+    replies_by_id = {reply.pk: reply for reply in Reply.objects.filter(pk__in=reply_ids)}
+    for post in posts:
+        post.first_reported_reply = replies_by_id.get(post.first_reported_reply_id)
+
+
 class IndexView(VersionedCacheMixin, ListView):
     template_name = "forum/index.html"
     paginate_by = settings.RESULTS_PER_PAGE
@@ -254,19 +285,20 @@ class IndexView(VersionedCacheMixin, ListView):
 
     def get_queryset(self):
         visible_replies = Q(replies__removal_date__isnull=True)
-        return (
-            self.get_base_queryset()
-            .annotate(
-                last_activity_date=Coalesce(Max("replies__creation_date", filter=visible_replies), F("creation_date")),
-                reply_count=Count("replies", filter=visible_replies),
-            )
-            .order_by("-last_activity_date")
+        queryset = self.get_base_queryset().annotate(
+            last_activity_date=Coalesce(Max("replies__creation_date", filter=visible_replies), F("creation_date")),
+            reply_count=Count("replies", filter=visible_replies),
         )
+        if self.request.user.is_staff:
+            return annotate_posts_with_report_info(queryset).order_by("-pending_report_count", "-last_activity_date")
+        return queryset.order_by("-last_activity_date")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         category = self.request.GET.get("category")
         context["category"] = Category(category) if category else None
+        if self.request.user.is_staff:
+            attach_first_reported_replies(context["page_obj"].object_list)
         return context
 
 
@@ -312,11 +344,15 @@ class UserProfileView(LoginRequiredMixin, DetailView):
             last_activity_date=Coalesce(Max("replies__creation_date"), F("creation_date")),
             reply_count=Count("replies"),
         ).order_by("-creation_date")
+        if self.request.user.is_staff:
+            posts = annotate_posts_with_report_info(posts)
         replies = user.forum_replies.select_related("post").order_by("-creation_date")
-        context["posts"] = posts[: settings.RESULTS_PER_PAGE]
+        context["posts"] = list(posts[: settings.RESULTS_PER_PAGE])
         context["replies"] = replies[: settings.RESULTS_PER_PAGE]
         context["post_count"] = posts.count()
         context["reply_count"] = replies.count()
+        if self.request.user.is_staff:
+            attach_first_reported_replies(context["posts"])
         return context
 
 
@@ -416,6 +452,17 @@ class DeleteReplyView(StaffRequiredMixin, View):
         return redirect(reply)
 
 
+class RestoreDeletedReplyView(StaffRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        reply = Reply.objects.filter(pk=pk, removal_date__isnull=False).first()
+        if reply is None:
+            raise Http404
+        reply.removal_date = None
+        reply.removal_reason = ""
+        reply.save()
+        return redirect(reply)
+
+
 class DismissReportedReplyView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         reply = Reply.objects.filter(pk=pk).first()
@@ -448,7 +495,12 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         context = super().get_context_data(**kwargs)
         replies = (
             self.object.replies.select_related("author")
-            .prefetch_related(Prefetch("reports", queryset=ReportedReply.objects.filter(dismissed_date__isnull=True)))
+            .prefetch_related(
+                Prefetch(
+                    "reports",
+                    queryset=ReportedReply.objects.filter(dismissed_date__isnull=True).select_related("reported_by"),
+                )
+            )
             .order_by("creation_date")
         )
         paginator = Paginator(replies, settings.RESULTS_PER_PAGE)

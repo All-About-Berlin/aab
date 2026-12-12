@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from forum.models import Post, Reply
+from forum.models import Post, Reply, ReportedPost, ReportedReply
 
 
 FIXTURE_PATH = Path(__file__).resolve().parent.parent.parent / "fixtures" / "test_data.json"
@@ -40,7 +40,7 @@ class Command(BaseCommand):
             user.set_password(u["username"])
             user.is_superuser = u["username"] == "superchief"
             user.is_staff = u["username"] in {"aylin_t", "superchief"}
-            user.is_active = u["username"] != "noor_farsi"
+            user.is_active = not u.get("banned", False)
             user.save()
             EmailAddress.objects.update_or_create(
                 user=user,
@@ -65,10 +65,8 @@ class Command(BaseCommand):
 
             post_date = now - timedelta(seconds=rng.randint(0, 365 * 24 * 60 * 60))
             post_removal_date = post_date + timedelta(hours=1) if t.get("removed") else None
-            Post.objects.filter(pk=post.pk).update(
-                creation_date=post_date,
-                removal_date=post_removal_date,
-            )
+            for reporter_username in t.get("reports", []):
+                ReportedPost.objects.create(post=post, reported_by=users[reporter_username])
 
             replies = [
                 Reply.objects.create(
@@ -79,6 +77,7 @@ class Command(BaseCommand):
                 )
                 for r in t.get("replies", [])
             ]
+            last_reply_date = post_date
             for reply, r in zip(replies, t.get("replies", [])):
                 reply_date = post_date + timedelta(seconds=rng.randint(60, 5 * 24 * 60 * 60))
                 reply_removal_date = reply_date + timedelta(hours=1) if r.get("removed") else None
@@ -86,6 +85,16 @@ class Command(BaseCommand):
                     creation_date=reply_date,
                     removal_date=reply_removal_date,
                 )
+                for reporter_username in r.get("reports", []):
+                    ReportedReply.objects.create(reply=reply, reported_by=users[reporter_username])
+                last_reply_date = max(last_reply_date, reply_date)
+
+            post_locked_date = last_reply_date + timedelta(minutes=5) if t.get("locked") else None
+            Post.objects.filter(pk=post.pk).update(
+                creation_date=post_date,
+                removal_date=post_removal_date,
+                locked_date=post_locked_date,
+            )
             created_posts += 1
 
         self.stdout.write(self.style.SUCCESS(f"Loaded {len(data['posts'])} posts ({created_posts} newly created)."))

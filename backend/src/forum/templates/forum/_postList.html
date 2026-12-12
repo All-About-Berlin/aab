@@ -1,16 +1,22 @@
 {% if posts %}
 	<ol class="h-feed" aria-label="Posts">
 		{% for post in posts %}
-			<li class="post h-entry">
+			<li class="post h-entry{% if post.removed %} deleted{% endif %}">
 				<h3 class="post-title"><a class="u-url p-name" href="{{ SITE_URL }}{{ url('forum_post', post.pk) }}">{{ post.title }}</a></h3>
 				<div class="post-meta" aria-label="Post author, publication date and category">
 					<div aria-label="{{ post.reply_count }} repl{{ post.reply_count|pluralize('y,ies') }}" title="{{ post.reply_count }} repl{{ post.reply_count|pluralize('y,ies') }}">
 						<i class="icon bubble" aria-hidden="true"></i> {{ post.reply_count }}
 					</div>
-					<div class="date" title="Last activity on {{ post.last_activity_date|date('F j, H:i') }}" aria-label="Last activity">
-						<i class="icon calendar" aria-hidden="true"></i>
-						<time class="dt-updated" datetime="{{ post.last_activity_date.isoformat() }}">{{ post.last_activity_date|short_datetime }}</time>
-					</div>
+					{% if user.is_staff and post.pending_report_count %}
+						<a class="pill error" href="{{ url('forum_post', post.pk) if post.is_reported else post.first_reported_reply.get_absolute_url() }}">
+							{{ post.pending_report_count }} report{{ post.pending_report_count|pluralize }}
+						</a>
+					{% else %}
+						<div class="date" title="Last activity on {{ post.last_activity_date|date('F j, H:i') }}" aria-label="Last activity">
+							<i class="icon calendar" aria-hidden="true"></i>
+							<time class="dt-updated" datetime="{{ post.last_activity_date.isoformat() }}">{{ post.last_activity_date|short_datetime }}</time>
+						</div>
+					{% endif %}
 				</div>
 			</li>
 		{% endfor %}
