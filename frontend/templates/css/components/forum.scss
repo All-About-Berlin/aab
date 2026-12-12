@@ -79,7 +79,8 @@
             border: 2px solid var(--c-border-clickable-hover);
         }
 
-        &.removed{
+        // The deleted reply placeholder
+        &.deleted:not(:has(.post-meta)){
             color: var(--c-text-light);
             grid-template-areas: none;
             text-align: center;
@@ -122,6 +123,10 @@
             }
         }
 
+        &.deleted .e-content{
+            color: var(--c-text-light);
+        }
+
         :is(.h-feed){
             grid-column: 2/-1;
             margin-top: var(--l);
@@ -131,7 +136,7 @@
 
 .username{
     justify-content: space-between;  // Floats the flair to the end on <h1> usernames
-    display: flex;
+    display: inline-flex;
     align-items: baseline;
     gap: var(--xs);
 

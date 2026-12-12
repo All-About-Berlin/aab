@@ -16,7 +16,7 @@ from allauth.account.models import EmailAddress
 
 from api.jinja2 import safe_markdown
 from forum.management.commands.send_forum_email_digests import get_digest_email_subject
-from forum.models import Post, Reply, FollowedPost, ReportedPost, ReportedReply
+from forum.models import Post, Reply, FollowedPost, RemovalReason, ReportedPost, ReportedReply
 from forum.views import IndexView, get_follow_unfollow_token
 
 
@@ -930,3 +930,31 @@ class RateLimitTests(TestCase):
         self.client.post(reverse("forum_report_post", args=[post_to_report.pk]))
 
         self.assertTrue(ReportedPost.objects.filter(reported_by=reporter, post=post_to_report).exists())
+
+
+class UnbanTests(TestCase):
+    def test_unban_does_not_restore_posts_removed_for_other_reasons(self):
+        user = get_user_model().objects.create_user(username="alice")
+        kept_post = Post.objects.create(author=user, title="Live post", body="This is the body of the post")
+        mod_removed_post = Post.objects.create(
+            author=user, title="Mod removed post", body="This is the body of the post"
+        )
+        mod_removed_post.removal_date = timezone.now()
+        mod_removed_post.removal_reason = RemovalReason.DELETED_BY_MODERATOR
+        mod_removed_post.save()
+        mod_removed_reply = Reply.objects.create(author=user, post=kept_post, body="Mod removed reply")
+        mod_removed_reply.removal_date = timezone.now()
+        mod_removed_reply.removal_reason = RemovalReason.DELETED_BY_MODERATOR
+        mod_removed_reply.save()
+
+        user.ban(delete_posts=True)
+        user.unban()
+
+        kept_post.refresh_from_db()
+        mod_removed_post.refresh_from_db()
+        mod_removed_reply.refresh_from_db()
+        self.assertFalse(kept_post.removed)
+        self.assertTrue(mod_removed_post.removed)
+        self.assertEqual(mod_removed_post.removal_reason, RemovalReason.DELETED_BY_MODERATOR)
+        self.assertTrue(mod_removed_reply.removed)
+        self.assertEqual(mod_removed_reply.removal_reason, RemovalReason.DELETED_BY_MODERATOR)

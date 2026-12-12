@@ -46,7 +46,8 @@
 	{% if post.is_reported_by(user) %}
 		<form class="notice warning" method="post" action="{{ url('forum_dismiss_reported_post', post.pk) }}">
 			{{ csrf_input }}
-			You have reported this post. <button type="submit" class="button link">Undo</button>
+			<button type="submit" class="button link">Undo</button>
+			You have reported this post.
 		</form>
 	{% endif %}
 	<div class="article-body e-content" itemprop="articleBody">{{ post.body|safe_markdown }}</div>
@@ -95,14 +96,15 @@
 			{% set base_url = url('forum_post', post.pk) %}
 		</section>
 		{% include "forum/_pagination.html" %}
-		{% if not user.is_authenticated %}
+		{% if post.locked %}
 			<hr>
 			<div class="login-paragraph" data-nosnippet>
-				{% if post.locked %}
-					This post is locked. New replies are not allowed.
-				{% else %}
-					To reply, <a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}">log in</a> or <a href="{{ url('account_signup') }}">create an account</a>.
-				{% endif %}
+				This post is locked. New replies are not allowed.
+			</div>
+		{% elif not user.is_authenticated %}
+			<hr>
+			<div class="login-paragraph" data-nosnippet>
+				To reply, <a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}">log in</a> or <a href="{{ url('account_signup') }}">create an account</a>.
 			</div>
 		{% endif %}
 	{% endif %}

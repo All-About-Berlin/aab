@@ -94,7 +94,8 @@
     },
     {
       "username": "noor_farsi",
-      "email": "noor_farsi@example.com"
+      "email": "noor_farsi@example.com",
+      "banned": true
     },
     {
       "username": "cheng_lin",
@@ -110,7 +111,8 @@
     },
     {
       "username": "dmitri-s",
-      "email": "dmitri-s@example.com"
+      "email": "dmitri-s@example.com",
+      "banned": true
     },
     {
       "username": "isabela_c",
@@ -158,7 +160,8 @@
     },
     {
       "username": "bogdan_m",
-      "email": "bogdan_m@example.com"
+      "email": "bogdan_m@example.com",
+      "banned": true
     },
     {
       "username": "carmen_gs",
@@ -3435,6 +3438,84 @@
           "body": "@mehmet-y good point, we'll add a short note back to the reporter when a report is actioned. Logging that as a follow-up."
         }
       ]
+    },
+    {
+      "author": "brendan_us",
+      "title": "If you have lived here 3+ years and still don't speak any German, that's on you",
+      "category": "living-in-germany",
+      "body": "Hard truth. I meet people at meetups who have been in Berlin five, seven, ten years and still can't order at a bakery without switching to English. The same people then complain that Germans are cold or that landlords ignore their emails.\n\nLearning German is not easy. Nobody is pretending otherwise. But at some point it becomes a choice. If you want to live here long term and you refuse to put in the time, don't act surprised when the country does not meet you halfway.",
+      "replies": [
+        {
+          "author": "mehmet-y",
+          "body": "Agree with the main point. Worth saying that B1 is enough for most daily life. You don't need to be fluent to handle the Bürgeramt or your Hausverwaltung, you need enough to read a letter and ask a question."
+        },
+        {
+          "author": "tomas_bcn",
+          "body": "I have been here four years working at an English-only company 50 hours a week. By the time I get home the last thing I can do is study verb tables. Not everyone has the same free time. Don't assume."
+        },
+        {
+          "author": "brendan_us",
+          "body": "Then move back if it's that hard. Nobody forced you to come. Other people manage, you can too.",
+          "removed": true,
+          "removal_reason": "deleted_by_moderator",
+          "reports": ["tomas_bcn", "priya_sh", "giulia-r"]
+        },
+        {
+          "author": "priya_sh",
+          "body": "Nobody asked for the 'move back' line. You can make the point without telling people to leave the country."
+        },
+        {
+          "author": "dmitri-s",
+          "body": "Honestly most English-only expats here are leeches. Take jobs, pay less than they should, complain about everything. The numbers back me up and I am tired of pretending otherwise.",
+          "removed": true,
+          "removal_reason": "user_banned",
+          "reports": ["priya_sh", "tomas_bcn", "zara_ali", "sofia_ramos"]
+        },
+        {
+          "author": "sofia_ramos",
+          "body": "The 'leeches' framing is exactly why these threads turn into a mess. Everyone in this thread pays taxes here. This is not a serious contribution."
+        },
+        {
+          "author": "bogdan_m",
+          "body": "@dmitri-s is right. Half the people on this forum wouldn't last a week without Google Translate. Go home if you can't be bothered to learn the language. Not racist, just realistic.",
+          "removed": true,
+          "removal_reason": "user_banned",
+          "reports": ["sofia_ramos", "zara_ali", "giulia-r"]
+        },
+        {
+          "author": "zara_ali",
+          "body": "Reported. Not engaging with any of this."
+        },
+        {
+          "author": "giulia-r",
+          "body": "I arrived with zero German. Four years of evening classes while working full time to get past B1. It is not a willpower issue, it is time, money and energy. Have some perspective before judging strangers at a meetup.",
+          "reports": ["brendan_us"]
+        },
+        {
+          "author": "wei_zhang",
+          "body": "Both sides have a point. Long term integration needs the language, that part is obvious. But it takes years, and the way some people here are framing it as a moral failing is doing nobody any favours."
+        },
+        {
+          "author": "brendan_us",
+          "body": "Fair. I stand by the main point but 'move back' was out of line and I shouldn't have said it."
+        },
+        {
+          "author": "nadia_r",
+          "body": "Appreciate the walk-back. Thread still went off a cliff though."
+        },
+        {
+          "author": "noor_farsi",
+          "body": "This forum has become a safe space for people who can't handle disagreement. The mods will probably delete this too. Prove me right.",
+          "removed": true,
+          "removal_reason": "user_banned"
+        },
+        {
+          "author": "aylin_t",
+          "body": "Locking this thread.\n\n- @dmitri-s and @bogdan_m are banned. Calling other members 'leeches' or telling them to 'go home' is a personal attack under the forum rules and there is no version of that we tolerate.\n- Several replies removed on the same grounds, including an earlier reply from the OP.\n- The underlying question (how much German should long term residents learn) is a reasonable one. The delivery here was not.\n\nThanks to everyone who used the report button instead of piling on."
+        }
+      ],
+      "locked": true,
+      "reports": ["giulia-r", "sofia_ramos"]
     }
   ]
 }

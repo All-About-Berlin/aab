@@ -136,7 +136,13 @@ class Reply(models.Model):
         return any(report.reported_by_id == user.pk for report in self.reports.all())
 
     def get_absolute_url(self) -> str:
-        return f"{reverse('forum_post', args=[self.post.pk])}#reply-{self.pk}"
+        earlier_replies = Reply.objects.visible().filter(post=self.post, creation_date__lt=self.creation_date).count()
+        page = earlier_replies // settings.RESULTS_PER_PAGE + 1
+        if page > 1:
+            url = reverse("forum_post_page", args=[self.post.pk, page])
+        else:
+            url = reverse("forum_post", args=[self.post.pk])
+        return f"{url}#reply-{self.pk}"
 
     class Meta:
         ordering = ["creation_date"]

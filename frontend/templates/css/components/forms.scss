@@ -490,6 +490,12 @@ input[type=range] {
         color: var(--c-text-warning);
         background-color: var(--c-bg-warning);
     }
+
+    .button{
+        float: right;
+        margin-left: var(--m);
+        color: inherit;
+    }
 }
 
 
@@ -533,6 +539,11 @@ output.placeholder, .recommended:before, .pill{
         }
         color: #fff!important;
         background: var(--c-success);
+    }
+
+    &.error{
+        color: var(--c-text-error)!important;
+        background: var(--c-bg-error);
     }
 }
 

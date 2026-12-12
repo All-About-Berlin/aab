@@ -48,9 +48,17 @@
 		</div>
 	</div>
 	{% if not profile_user.is_active %}
-		<p class="notice error">
-			This user is banned.
-		</p>
+		{% if request.user.is_staff and request.user != profile_user %}
+			<form class="notice error" method="post" action="{{ url('forum_unban_user', profile_user.username) }}">
+				{{ csrf_input }}
+				<button type="submit" class="button link">Undo</button>
+				This user is banned.
+			</form>
+		{% else %}
+			<p class="notice error">
+				This user is banned.
+			</p>
+		{% endif %}
 	{% endif %}
 </article>
 

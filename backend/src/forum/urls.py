@@ -61,6 +61,11 @@ urlpatterns = [
         name="forum_delete_reply",
     ),
     path(
+        "forum/replies/<int:pk>/restore",
+        views.RestoreDeletedReplyView.as_view(),
+        name="forum_restore_reply",
+    ),
+    path(
         "forum/replies/<int:pk>/delete-and-ban",
         views.DeleteReplyView.as_view(ban_author=True),
         name="forum_delete_reply_and_ban_user",
