@@ -173,67 +173,6 @@ class VersionedCacheMixin:
         return response
 
 
-class NewPostView(LoginRequiredMixin, CreateView):
-    form_class = PostForm
-    template_name = "forum/newPost.html"
-
-    def form_valid(self, form):
-        try:
-            apply_rate_limit(Post, self.request.user, self.request.META.get("HTTP_X_REAL_IP"))
-        except RateLimitError as error:
-            form.add_error(None, str(error))
-            return self.form_invalid(form)
-        form.instance.author = self.request.user
-        form.instance.author_ip = self.request.META.get("HTTP_X_REAL_IP")
-        response = super().form_valid(form)
-        if form.cleaned_data["follow_post"]:
-            FollowedPost.objects.create(user=self.request.user, post=self.object)
-        return response
-
-    def get_success_url(self):
-        return self.object.get_absolute_url()
-
-
-class SettingsView(LoginRequiredMixin, UpdateView):
-    model = User
-    form_class = SettingsForm
-    template_name = "forum/settings.html"
-
-    def get_object(self, queryset=None) -> User:
-        return self.request.user
-
-    def form_valid(self, form) -> HttpResponse:
-        new_email = form.cleaned_data["email"].lower()
-        email_changed = new_email != self.request.user.email.lower()
-        response = super().form_valid(form)
-        if email_changed:
-            EmailAddress.objects.add_new_email(self.request, self.request.user, new_email)
-
-            # Helps ForumAccountAdapter decide what page to show after validating the email: rules or settings
-            self.request.session["forum_email_change_pending"] = True
-
-            messages.success(
-                self.request,
-                f"Confirmation email sent to {new_email}. Click the link in the email to update your email address.",
-            )
-        else:
-            messages.success(self.request, "Settings saved.")
-        return response
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["pending_email"] = (
-            EmailAddress.objects.filter(user=self.request.user, verified=False).order_by("pk").last()
-        )
-        context["followed_posts"] = (
-            Post.objects.visible().filter(followed_posts__user=self.request.user).order_by("-modification_date")
-        )
-        return context
-
-    def get_success_url(self) -> str:
-        return reverse("forum_settings")
-
-
 def annotate_posts_with_report_info(queryset):
     post_reports = (
         ReportedPost.objects.filter(post=OuterRef("pk"), dismissed_date__isnull=True)
@@ -263,6 +202,17 @@ def attach_first_reported_replies(posts) -> None:
     replies_by_id = {reply.pk: reply for reply in Reply.objects.filter(pk__in=reply_ids)}
     for post in posts:
         post.first_reported_reply = replies_by_id.get(post.first_reported_reply_id)
+
+
+class StaffRequiredMixin(LoginRequiredMixin):
+    """
+    Only mods and admins
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.is_staff:
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
 
 
 class IndexView(VersionedCacheMixin, ListView):
@@ -302,7 +252,7 @@ class IndexView(VersionedCacheMixin, ListView):
         return context
 
 
-class ForumFeed(Feed):
+class IndexRssFeed(Feed):
     title = "All About Berlin forum"
     link = "/forum"
     description = "All About Berlin's most recent forum threads"
@@ -330,149 +280,29 @@ class ForumFeed(Feed):
         return [item.get_category_display()]
 
 
-class UserProfileView(LoginRequiredMixin, DetailView):
-    model = get_user_model()
-    template_name = "forum/userProfile.html"
-    slug_field = "username"
-    slug_url_kwarg = "username"
-    context_object_name = "profile_user"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        user = self.object
-        posts = user.forum_posts.annotate(
-            last_activity_date=Coalesce(Max("replies__creation_date"), F("creation_date")),
-            reply_count=Count("replies"),
-        ).order_by("-creation_date")
-        if self.request.user.is_staff:
-            posts = annotate_posts_with_report_info(posts)
-        replies = user.forum_replies.select_related("post").order_by("-creation_date")
-        context["posts"] = list(posts[: settings.RESULTS_PER_PAGE])
-        context["replies"] = replies[: settings.RESULTS_PER_PAGE]
-        context["post_count"] = posts.count()
-        context["reply_count"] = replies.count()
-        if self.request.user.is_staff:
-            attach_first_reported_replies(context["posts"])
-        return context
+class RulesView(TemplateView):
+    template_name = "forum/rules.html"
 
 
-class StaffRequiredMixin(LoginRequiredMixin):
-    """
-    Only mods and admins
-    """
+class NewPostView(LoginRequiredMixin, CreateView):
+    form_class = PostForm
+    template_name = "forum/newPost.html"
 
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated and not request.user.is_staff:
-            raise PermissionDenied
-        return super().dispatch(request, *args, **kwargs)
-
-
-class BanUserView(StaffRequiredMixin, View):
-    def post(self, request: HttpRequest, username: str) -> HttpResponse:
-        user = get_user_model().objects.filter(username=username).first()
-        if user is None:
-            raise Http404
-        delete_posts = request.GET.get("delete_posts") == "1"
-        user.ban(delete_posts=delete_posts)
-        return redirect(user)
-
-
-class UnbanUserView(StaffRequiredMixin, View):
-    def post(self, request: HttpRequest, username: str) -> HttpResponse:
-        user = get_user_model().objects.filter(username=username).first()
-        if user is None:
-            raise Http404
-        user.unban()
-        return redirect(user)
-
-
-class LockPostView(StaffRequiredMixin, View):
-    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        post = Post.objects.visible().filter(pk=pk).first()
-        if post is None:
-            raise Http404
-        post.locked_date = None if post.locked else timezone.now()
-        post.save()
-        return redirect(post)
-
-
-class ReportPostView(LoginRequiredMixin, View):
-    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        post = Post.objects.visible().filter(pk=pk).first()
-        if post is None:
-            raise Http404
+    def form_valid(self, form):
         try:
-            apply_rate_limit(ReportedPost, request.user)
+            apply_rate_limit(Post, self.request.user, self.request.META.get("HTTP_X_REAL_IP"))
         except RateLimitError as error:
-            messages.error(request, str(error))
-            return redirect(post)
-        ReportedPost.objects.get_or_create(reported_by=request.user, post=post)
-        return redirect(post)
+            form.add_error(None, str(error))
+            return self.form_invalid(form)
+        form.instance.author = self.request.user
+        form.instance.author_ip = self.request.META.get("HTTP_X_REAL_IP")
+        response = super().form_valid(form)
+        if form.cleaned_data["follow_post"]:
+            FollowedPost.objects.create(user=self.request.user, post=self.object)
+        return response
 
-
-class ReportReplyView(LoginRequiredMixin, View):
-    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        reply = Reply.objects.visible().filter(pk=pk).first()
-        if reply is None:
-            raise Http404
-        try:
-            apply_rate_limit(ReportedReply, request.user)
-        except RateLimitError as error:
-            messages.error(request, str(error))
-            return redirect(reply)
-        ReportedReply.objects.get_or_create(reported_by=request.user, reply=reply)
-        return redirect(reply)
-
-
-class DismissReportedPostView(LoginRequiredMixin, View):
-    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        post = Post.objects.filter(pk=pk).first()
-        if post is None:
-            raise Http404
-        if request.user.is_staff:
-            ReportedPost.objects.filter(post=post, dismissed_date__isnull=True).update(dismissed_date=timezone.now())
-        else:
-            ReportedPost.objects.filter(post=post, reported_by=request.user).delete()
-        return redirect(post)
-
-
-class DeleteReplyView(StaffRequiredMixin, View):
-    ban_author = False
-
-    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        reply = Reply.objects.visible().filter(pk=pk).select_related("author").first()
-        if reply is None:
-            raise Http404
-        if self.ban_author:
-            reply.author.ban(delete_posts=True)
-        else:
-            reply.removal_date = timezone.now()
-            reply.removal_reason = RemovalReason.DELETED_BY_MODERATOR
-            reply.save()
-        return redirect(reply)
-
-
-class RestoreDeletedReplyView(StaffRequiredMixin, View):
-    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        reply = Reply.objects.filter(pk=pk, removal_date__isnull=False).first()
-        if reply is None:
-            raise Http404
-        reply.removal_date = None
-        reply.removal_reason = ""
-        reply.save()
-        return redirect(reply)
-
-
-class DismissReportedReplyView(LoginRequiredMixin, View):
-    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        reply = Reply.objects.filter(pk=pk).first()
-        if reply is None:
-            raise Http404
-        if request.user.is_staff:
-            ReportedReply.objects.filter(reply=reply, dismissed_date__isnull=True).update(dismissed_date=timezone.now())
-        else:
-            ReportedReply.objects.filter(reply=reply, reported_by=request.user).delete()
-        return redirect(reply)
+    def get_success_url(self):
+        return self.object.get_absolute_url()
 
 
 class PostView(VersionedCacheMixin, FormMixin, DetailView):
@@ -544,6 +374,42 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         return redirect(f"{url}#reply-{reply.pk}")
 
 
+class LockPostView(StaffRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        post = Post.objects.visible().filter(pk=pk).first()
+        if post is None:
+            raise Http404
+        post.locked_date = None if post.locked else timezone.now()
+        post.save()
+        return redirect(post)
+
+
+class ReportPostView(LoginRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        post = Post.objects.visible().filter(pk=pk).first()
+        if post is None:
+            raise Http404
+        try:
+            apply_rate_limit(ReportedPost, request.user)
+        except RateLimitError as error:
+            messages.error(request, str(error))
+            return redirect(post)
+        ReportedPost.objects.get_or_create(reported_by=request.user, post=post)
+        return redirect(post)
+
+
+class DismissReportedPostView(LoginRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        post = Post.objects.filter(pk=pk).first()
+        if post is None:
+            raise Http404
+        if request.user.is_staff:
+            ReportedPost.objects.filter(post=post, dismissed_date__isnull=True).update(dismissed_date=timezone.now())
+        else:
+            ReportedPost.objects.filter(post=post, reported_by=request.user).delete()
+        return redirect(post)
+
+
 class FollowToggleView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         post = Post.objects.visible().filter(pk=pk).first()
@@ -562,61 +428,6 @@ class FollowToggleView(LoginRequiredMixin, View):
                 "You are following this post. You will get a notification when someone replies.",
             )
         return redirect(post)
-
-
-class SignupView(BaseSignupView):
-    def form_valid(self, form) -> HttpResponse:
-        try:
-            apply_rate_limit(User, User(signup_ip=self.request.META.get("HTTP_X_REAL_IP")))
-        except RateLimitError as error:
-            form.add_error(None, str(error))
-            return self.form_invalid(form)
-        return super().form_valid(form)
-
-
-class SignupWelcomeView(LoginRequiredMixin, TemplateView):
-    template_name = "forum/signup/welcome.html"
-
-
-class RulesView(TemplateView):
-    template_name = "forum/rules.html"
-
-
-class TurnOffNotificationsView(View):
-    """
-    The URL requires an unguessable HMAC hash to prevent one user from
-    turning off notifications for another.
-    """
-
-    template_name = "forum/turnOffAllNotifications.html"
-
-    def get_user_from_params(self, params):
-        user = get_user_model().objects.filter(username=params["user"]).first()
-        if user is None:
-            raise KeyError
-        if not hmac.compare_digest(get_follow_unfollow_token(user), params["token"]):
-            raise KeyError
-        return user
-
-    def get(self, request, *args, **kwargs):
-        try:
-            user = self.get_user_from_params(request.GET)
-        except KeyError:
-            return HttpResponseBadRequest()
-        return render(
-            request,
-            self.template_name,
-            {"token_user": user, "token": request.GET["token"]},
-        )
-
-    def post(self, request, *args, **kwargs):
-        try:
-            user = self.get_user_from_params(request.POST)
-        except KeyError:
-            return HttpResponseBadRequest()
-        user.email_notifications = False
-        user.save()
-        return render(request, self.template_name, {"token_user": user})
 
 
 class UnfollowPostView(View):
@@ -663,3 +474,192 @@ class UnfollowPostView(View):
             self.template_name,
             {"token_user": user, "post": post, "is_following": False},
         )
+
+
+class ReportReplyView(LoginRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        reply = Reply.objects.visible().filter(pk=pk).first()
+        if reply is None:
+            raise Http404
+        try:
+            apply_rate_limit(ReportedReply, request.user)
+        except RateLimitError as error:
+            messages.error(request, str(error))
+            return redirect(reply)
+        ReportedReply.objects.get_or_create(reported_by=request.user, reply=reply)
+        return redirect(reply)
+
+
+class DismissReportedReplyView(LoginRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        reply = Reply.objects.filter(pk=pk).first()
+        if reply is None:
+            raise Http404
+        if request.user.is_staff:
+            ReportedReply.objects.filter(reply=reply, dismissed_date__isnull=True).update(dismissed_date=timezone.now())
+        else:
+            ReportedReply.objects.filter(reply=reply, reported_by=request.user).delete()
+        return redirect(reply)
+
+
+class DeleteReplyView(StaffRequiredMixin, View):
+    ban_author = False
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        reply = Reply.objects.visible().filter(pk=pk).select_related("author").first()
+        if reply is None:
+            raise Http404
+        if self.ban_author:
+            reply.author.ban(delete_posts=True)
+        else:
+            reply.removal_date = timezone.now()
+            reply.removal_reason = RemovalReason.DELETED_BY_MODERATOR
+            reply.save()
+        return redirect(reply)
+
+
+class RestoreDeletedReplyView(StaffRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        reply = Reply.objects.filter(pk=pk, removal_date__isnull=False).first()
+        if reply is None:
+            raise Http404
+        reply.removal_date = None
+        reply.removal_reason = ""
+        reply.save()
+        return redirect(reply)
+
+
+class UserSignupView(BaseSignupView):
+    def form_valid(self, form) -> HttpResponse:
+        try:
+            apply_rate_limit(User, User(signup_ip=self.request.META.get("HTTP_X_REAL_IP")))
+        except RateLimitError as error:
+            form.add_error(None, str(error))
+            return self.form_invalid(form)
+        return super().form_valid(form)
+
+
+class UserSignupWelcomeView(LoginRequiredMixin, TemplateView):
+    template_name = "forum/signup/welcome.html"
+
+
+class UserSettingsView(LoginRequiredMixin, UpdateView):
+    model = User
+    form_class = SettingsForm
+    template_name = "forum/settings.html"
+
+    def get_object(self, queryset=None) -> User:
+        return self.request.user
+
+    def form_valid(self, form) -> HttpResponse:
+        new_email = form.cleaned_data["email"].lower()
+        email_changed = new_email != self.request.user.email.lower()
+        response = super().form_valid(form)
+        if email_changed:
+            EmailAddress.objects.add_new_email(self.request, self.request.user, new_email)
+
+            # Helps ForumAccountAdapter decide what page to show after validating the email: rules or settings
+            self.request.session["forum_email_change_pending"] = True
+
+            messages.success(
+                self.request,
+                f"Confirmation email sent to {new_email}. Click the link in the email to update your email address.",
+            )
+        else:
+            messages.success(self.request, "Settings saved.")
+        return response
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["pending_email"] = (
+            EmailAddress.objects.filter(user=self.request.user, verified=False).order_by("pk").last()
+        )
+        context["followed_posts"] = (
+            Post.objects.visible().filter(followed_posts__user=self.request.user).order_by("-modification_date")
+        )
+        return context
+
+    def get_success_url(self) -> str:
+        return reverse("forum_settings")
+
+
+class UserProfileView(LoginRequiredMixin, DetailView):
+    model = get_user_model()
+    template_name = "forum/userProfile.html"
+    slug_field = "username"
+    slug_url_kwarg = "username"
+    context_object_name = "profile_user"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.object
+        posts = user.forum_posts.annotate(
+            last_activity_date=Coalesce(Max("replies__creation_date"), F("creation_date")),
+            reply_count=Count("replies"),
+        ).order_by("-creation_date")
+        if self.request.user.is_staff:
+            posts = annotate_posts_with_report_info(posts)
+        replies = user.forum_replies.select_related("post").order_by("-creation_date")
+        context["posts"] = list(posts[: settings.RESULTS_PER_PAGE])
+        context["replies"] = replies[: settings.RESULTS_PER_PAGE]
+        context["post_count"] = posts.count()
+        context["reply_count"] = replies.count()
+        if self.request.user.is_staff:
+            attach_first_reported_replies(context["posts"])
+        return context
+
+
+class BanUserView(StaffRequiredMixin, View):
+    def post(self, request: HttpRequest, username: str) -> HttpResponse:
+        user = get_user_model().objects.filter(username=username).first()
+        if user is None:
+            raise Http404
+        delete_posts = request.GET.get("delete_posts") == "1"
+        user.ban(delete_posts=delete_posts)
+        return redirect(user)
+
+
+class UnbanUserView(StaffRequiredMixin, View):
+    def post(self, request: HttpRequest, username: str) -> HttpResponse:
+        user = get_user_model().objects.filter(username=username).first()
+        if user is None:
+            raise Http404
+        user.unban()
+        return redirect(user)
+
+
+class TurnOffNotificationsView(View):
+    """
+    The URL requires an unguessable HMAC hash to prevent one user from
+    turning off notifications for another.
+    """
+
+    template_name = "forum/turnOffAllNotifications.html"
+
+    def get_user_from_params(self, params):
+        user = get_user_model().objects.filter(username=params["user"]).first()
+        if user is None:
+            raise KeyError
+        if not hmac.compare_digest(get_follow_unfollow_token(user), params["token"]):
+            raise KeyError
+        return user
+
+    def get(self, request, *args, **kwargs):
+        try:
+            user = self.get_user_from_params(request.GET)
+        except KeyError:
+            return HttpResponseBadRequest()
+        return render(
+            request,
+            self.template_name,
+            {"token_user": user, "token": request.GET["token"]},
+        )
+
+    def post(self, request, *args, **kwargs):
+        try:
+            user = self.get_user_from_params(request.POST)
+        except KeyError:
+            return HttpResponseBadRequest()
+        user.email_notifications = False
+        user.save()
+        return render(request, self.template_name, {"token_user": user})
