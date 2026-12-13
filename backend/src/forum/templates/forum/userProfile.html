@@ -73,25 +73,7 @@
 
 <section class="section replies" aria-label="Replies">
 	<h2>Recent replies by {{ profile_user.display_username }}</h2>
-	{% if replies %}
-		<ol class="h-feed">
-			{% for reply in replies %}
-				<li class="h-entry reply" id="reply-{{ reply.pk }}"{% if not reply.removed %} itemprop="comment" itemscope itemtype="https://schema.org/Comment"{% endif %}>
-					<link itemprop="url" href="{{ SITE_URL }}{{ url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}">
-					<div class="post-meta">
-						<a class="post-title" href="{{ SITE_URL }}{{ url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}">{{ reply.post.title }}</a>
-						<div class="date" title="Posted on {{ reply.creation_date|date('F j, Y') }}" aria-label="Reply date">
-							<i class="icon calendar" aria-hidden="true"></i>
-							<a class="u-url" href="{{ SITE_URL }}{{ url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}"><time class="dt-published" itemprop="datePublished" datetime="{{ reply.creation_date.isoformat() }}">{{ reply.creation_date|short_datetime }}</time></a>
-						</div>
-					</div>
-					<div class="article-body e-content" itemprop="text">{{ reply.body|safe_markdown }}</div>
-				</li>
-			{% endfor %}
-		</ol>
-	{% else %}
-		<p class="empty">This user has not replied to any posts.</p>
-	{% endif %}
+	{% with show_post_title = True, show_actions = False %}{% include "forum/_replyList.html" %}{% endwith %}
 </section>
 {% endblock %}
 

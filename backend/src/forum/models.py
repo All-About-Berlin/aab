@@ -65,6 +65,19 @@ class PostAndReplyQuerySet(models.QuerySet):
         return self.filter(removal_date__isnull=True)
 
 
+class ReplyQuerySet(PostAndReplyQuerySet):
+    def with_author_and_reports(self):
+        """
+        Used to display the reply list
+        """
+        return self.select_related("author", "post").prefetch_related(
+            models.Prefetch(
+                "reports",
+                queryset=ReportedReply.objects.filter(dismissed_date__isnull=True).select_related("reported_by"),
+            )
+        )
+
+
 class Post(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_posts")
     author_ip = models.GenericIPAddressField(null=True, blank=True)
@@ -80,11 +93,11 @@ class Post(models.Model):
     objects = PostAndReplyQuerySet.as_manager()
 
     @property
-    def removed(self) -> bool:
+    def is_removed(self) -> bool:
         return self.removal_date is not None
 
     @property
-    def locked(self) -> bool:
+    def is_locked(self) -> bool:
         return self.locked_date is not None
 
     @property
@@ -120,10 +133,10 @@ class Reply(models.Model):
     removal_date = models.DateTimeField(null=True, blank=True)
     removal_reason = models.CharField(max_length=32, choices=RemovalReason, blank=True)
 
-    objects = PostAndReplyQuerySet.as_manager()
+    objects = ReplyQuerySet.as_manager()
 
     @property
-    def removed(self) -> bool:
+    def is_removed(self) -> bool:
         return self.removal_date is not None
 
     @property

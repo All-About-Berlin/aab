@@ -140,7 +140,6 @@ def environment(**options):
             "linebreaks": defaultfilters.linebreaks_filter,
             "linebreaksbr": defaultfilters.linebreaksbr,
             "escapejs": defaultfilters.escapejs_filter,
-            "default": defaultfilters.default,
             "default_if_none": defaultfilters.default_if_none,
             "yesno": defaultfilters.yesno,
             "add": defaultfilters.add,
