@@ -75,8 +75,24 @@
             }
         }
 
+        // Highlight the post when it's the URL #target
         &:target{
-            border: 2px solid var(--c-border-clickable-hover);
+            position: relative;
+            z-index: 2;
+            &:before{
+                content: '';
+                z-index: -1;
+                position: absolute;
+                width: 100%;
+                height: 100%;
+
+                // Place it under the element, and over the separators
+                top: -2px;
+                left: calc(var(--w-page-border) / -2);
+                padding: 0 calc(var(--w-page-border) / 2) var(--l);
+                border-radius: var(--b-radius);
+                border: 2px solid var(--c-border-box-opaque);
+            }
         }
 
         // The deleted reply placeholder
