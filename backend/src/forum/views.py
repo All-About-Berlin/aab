@@ -284,7 +284,7 @@ class RulesView(TemplateView):
     template_name = "forum/rules.html"
 
 
-class NewPostView(LoginRequiredMixin, CreateView):
+class PostNewView(LoginRequiredMixin, CreateView):
     form_class = PostForm
     template_name = "forum/newPost.html"
 
@@ -365,7 +365,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         return redirect(f"{url}#reply-{reply.pk}")
 
 
-class LockPostView(StaffRequiredMixin, View):
+class PostLockView(StaffRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         post = Post.objects.visible().filter(pk=pk).first()
         if post is None:
@@ -375,7 +375,7 @@ class LockPostView(StaffRequiredMixin, View):
         return redirect(post)
 
 
-class ReportPostView(LoginRequiredMixin, View):
+class PostReportView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         post = Post.objects.visible().filter(pk=pk).first()
         if post is None:
@@ -389,7 +389,7 @@ class ReportPostView(LoginRequiredMixin, View):
         return redirect(post)
 
 
-class DismissReportedPostView(LoginRequiredMixin, View):
+class PostDismissReportView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         post = Post.objects.filter(pk=pk).first()
         if post is None:
@@ -401,7 +401,7 @@ class DismissReportedPostView(LoginRequiredMixin, View):
         return redirect(post)
 
 
-class FollowToggleView(LoginRequiredMixin, View):
+class PostFollowToggleView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         post = Post.objects.visible().filter(pk=pk).first()
         if post is None:
@@ -421,7 +421,7 @@ class FollowToggleView(LoginRequiredMixin, View):
         return redirect(post)
 
 
-class UnfollowPostView(View):
+class PostUnfollowView(View):
     """
     The URL requires an unguessable HMAC hash to prevent one user from
     unfollowing a post on behalf of another.
@@ -467,7 +467,7 @@ class UnfollowPostView(View):
         )
 
 
-class ReportReplyView(LoginRequiredMixin, View):
+class ReplyReportView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         reply = Reply.objects.visible().filter(pk=pk).first()
         if reply is None:
@@ -481,7 +481,7 @@ class ReportReplyView(LoginRequiredMixin, View):
         return redirect(reply)
 
 
-class DismissReportedReplyView(LoginRequiredMixin, View):
+class ReplyDismissReportView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         reply = Reply.objects.filter(pk=pk).first()
         if reply is None:
@@ -493,7 +493,7 @@ class DismissReportedReplyView(LoginRequiredMixin, View):
         return redirect(reply)
 
 
-class DeleteReplyView(StaffRequiredMixin, View):
+class ReplyDeleteView(StaffRequiredMixin, View):
     ban_author = False
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
@@ -509,7 +509,7 @@ class DeleteReplyView(StaffRequiredMixin, View):
         return redirect(reply)
 
 
-class RestoreDeletedReplyView(StaffRequiredMixin, View):
+class ReplyRestoreView(StaffRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         reply = Reply.objects.filter(pk=pk, removal_date__isnull=False).first()
         if reply is None:
@@ -606,7 +606,7 @@ class UserProfileView(LoginRequiredMixin, DetailView):
         return context
 
 
-class BanUserView(StaffRequiredMixin, View):
+class UserBanView(StaffRequiredMixin, View):
     def post(self, request: HttpRequest, username: str) -> HttpResponse:
         user = get_user_model().objects.filter(username=username).first()
         if user is None:
@@ -616,7 +616,7 @@ class BanUserView(StaffRequiredMixin, View):
         return redirect(user)
 
 
-class UnbanUserView(StaffRequiredMixin, View):
+class UserUnbanView(StaffRequiredMixin, View):
     def post(self, request: HttpRequest, username: str) -> HttpResponse:
         user = get_user_model().objects.filter(username=username).first()
         if user is None:
@@ -625,7 +625,7 @@ class UnbanUserView(StaffRequiredMixin, View):
         return redirect(user)
 
 
-class TurnOffNotificationsView(View):
+class UserTurnOffNotificationsView(View):
     """
     The URL requires an unguessable HMAC hash to prevent one user from
     turning off notifications for another.
