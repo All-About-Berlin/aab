@@ -371,7 +371,7 @@ class SendForumDigestCommandTests(TestCase):
         self.assertFalse(self.alice.email_notifications)
 
 
-class TurnOffNotificationsViewTests(TestCase):
+class UserTurnOffNotificationsViewTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username="alice", email_notifications=True)
         self.token = get_follow_unfollow_token(self.user)
@@ -395,7 +395,7 @@ class TurnOffNotificationsViewTests(TestCase):
         self.assertTrue(self.user.email_notifications)
 
 
-class UnfollowPostViewTests(TestCase):
+class PostUnfollowViewTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username="alice")
         self.author = get_user_model().objects.create_user(username="bob")
