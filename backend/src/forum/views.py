@@ -323,16 +323,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        replies = (
-            self.object.replies.select_related("author")
-            .prefetch_related(
-                Prefetch(
-                    "reports",
-                    queryset=ReportedReply.objects.filter(dismissed_date__isnull=True).select_related("reported_by"),
-                )
-            )
-            .order_by("creation_date")
-        )
+        replies = self.object.replies.with_author_and_reports().order_by("creation_date")
         paginator = Paginator(replies, settings.RESULTS_PER_PAGE)
         try:
             context["page_obj"] = paginator.page(self.kwargs.get("page", 1))
@@ -345,7 +336,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
     @method_decorator(login_required)
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
-        if self.object.locked:
+        if self.object.is_locked:
             raise PermissionDenied
         form = self.get_form()
         if form.is_valid():
@@ -379,7 +370,7 @@ class LockPostView(StaffRequiredMixin, View):
         post = Post.objects.visible().filter(pk=pk).first()
         if post is None:
             raise Http404
-        post.locked_date = None if post.locked else timezone.now()
+        post.locked_date = None if post.is_locked else timezone.now()
         post.save()
         return redirect(post)
 
@@ -593,17 +584,23 @@ class UserProfileView(LoginRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.object
+
         posts = user.forum_posts.annotate(
             last_activity_date=Coalesce(Max("replies__creation_date"), F("creation_date")),
             reply_count=Count("replies"),
         ).order_by("-creation_date")
         if self.request.user.is_staff:
             posts = annotate_posts_with_report_info(posts)
-        replies = user.forum_replies.select_related("post").order_by("-creation_date")
+
+        replies = user.forum_replies.with_author_and_reports().order_by("-creation_date")
+        if not self.request.user.is_staff:
+            replies = replies.visible()
+
         context["posts"] = list(posts[: settings.RESULTS_PER_PAGE])
         context["replies"] = replies[: settings.RESULTS_PER_PAGE]
         context["post_count"] = posts.count()
         context["reply_count"] = replies.count()
+
         if self.request.user.is_staff:
             attach_first_reported_replies(context["posts"])
         return context

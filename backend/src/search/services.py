@@ -55,7 +55,7 @@ def to_reply_document(reply: Reply) -> dict:
 
 
 def index_post(post: Post):
-    if post.removed:
+    if post.is_removed:
         remove_post(post.id)
         return
     try:
@@ -65,7 +65,7 @@ def index_post(post: Post):
 
 
 def index_reply(reply: Reply):
-    if reply.removed:
+    if reply.is_removed:
         remove_reply(reply.id)
         return
     try:
