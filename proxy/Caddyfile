@@ -12,7 +12,25 @@
         request_header @hasCfIp X-Real-IP {header.CF-Connecting-IP}
         @noCfIp not header CF-Connecting-IP *
         request_header @noCfIp X-Real-IP {remote_host}
-        reverse_proxy backend:80
+
+        # The forum is a frontend, not an API. Let Caddy render its 404 and 410 pages
+        @forumPath path /forum /forum/*
+        handle @forumPath {
+            reverse_proxy backend:80 {
+                @forum404 status 404
+                handle_response @forum404 {
+                    error 404
+                }
+                @forum410 status 410
+                handle_response @forum410 {
+                    error 410
+                }
+            }
+        }
+
+        handle {
+            reverse_proxy backend:80
+        }
     }
 }
 

@@ -50,3 +50,9 @@ def test_trailing_slash_redirect(path, expected_location, base_url):
     response = requests.get(base_url.replace("http://", "https://") + path, allow_redirects=False, verify=False)
     assert response.status_code == 301
     assert response.headers["Location"] == expected_location
+
+
+def test_forum_404_template_rendered(base_url):
+    response = requests.get(base_url.replace("http://", "https://") + "/forum/9999999", verify=False)
+    assert response.status_code == 404
+    assert "Page not found - All About Berlin" in response.text
