@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 from datetime import datetime, timedelta
+from urllib.parse import urlencode
 
 from allauth.account.models import EmailAddress
 from allauth.account.views import SignupView as BaseSignupView
@@ -145,6 +146,9 @@ class VersionedCacheMixin:
 
     cached_methods = {"GET", "HEAD"}
 
+    # Only those GET params are considered for the cache key
+    cache_querystring_params: tuple[str, ...] = ()
+
     def get_content_modification_date(self, request: HttpRequest) -> datetime | None:
         raise NotImplementedError
 
@@ -156,7 +160,11 @@ class VersionedCacheMixin:
         if content_timestamp is None:
             return super().dispatch(request, *args, **kwargs)
 
-        cache_key = f"{type(self).__name__}:{request.get_full_path()}:{content_timestamp.isoformat()}"
+        allowed_querystring_params = [
+            (key, value) for key in sorted(self.cache_querystring_params) for value in request.GET.getlist(key)
+        ]
+        sorted_querystring = urlencode(allowed_querystring_params)
+        cache_key = f"{type(self).__name__}:{request.path}:{sorted_querystring}:{content_timestamp.isoformat()}"
         cached_response = cache.get(cache_key)
         if cached_response:
             cached_response["X-Cache"] = "HIT"
@@ -218,6 +226,7 @@ class StaffRequiredMixin(LoginRequiredMixin):
 class IndexView(VersionedCacheMixin, ListView):
     template_name = "forum/index.html"
     paginate_by = settings.RESULTS_PER_PAGE
+    cache_querystring_params = ("category",)
 
     def get_base_queryset(self):
         queryset = Post.objects.visible()
@@ -310,6 +319,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
     template_name = "forum/post.html"
     form_class = ReplyForm
     context_object_name = "post"
+    cache_querystring_params = ()
 
     def get_queryset(self):
         return (
