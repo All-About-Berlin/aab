@@ -504,18 +504,14 @@ class ReplyDismissReportView(LoginRequiredMixin, View):
 
 class PostOrReplyRemoveView(StaffRequiredMixin, View):
     model = None
-    ban_author = False
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         obj = self.model.objects.visible().filter(pk=pk).select_related("author").first()
         if obj is None:
             raise Http404
-        if self.ban_author:
-            obj.author.ban(remove_posts_and_comments=True)
-        else:
-            obj.removal_date = timezone.now()
-            obj.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
-            obj.save()
+        obj.removal_date = timezone.now()
+        obj.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
+        obj.save()
         return redirect(obj)
 
 

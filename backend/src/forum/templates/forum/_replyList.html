@@ -48,9 +48,6 @@
 										<button type="submit" formaction="{{ url('forum_restore_reply', reply.pk) }}" role="menuitem">Restore</button>
 									{% else %}
 										<button type="submit" formaction="{{ url('forum_remove_reply', reply.pk) }}" role="menuitem">Remove</button>
-										{% if reply.author.is_active %}
-											<button type="submit" formaction="{{ url('forum_remove_reply_and_ban_user', reply.pk) }}" role="menuitem">Remove and ban user</button>
-										{% endif %}
 									{% endif %}
 								{% endif %}
 							</form>
