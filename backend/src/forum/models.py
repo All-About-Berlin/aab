@@ -28,18 +28,29 @@ class User(AbstractUser):
         if remove_posts_and_comments:
             now = timezone.now()
             self.forum_posts.filter(removal_date__isnull=True).update(
-                removal_date=now, removal_reason=RemovalReason.USER_BANNED
+                removal_date=now, removal_reason=RemovalReason.USER_BANNED, modification_date=now
             )
-            self.forum_replies.filter(removal_date__isnull=True).update(
-                removal_date=now, removal_reason=RemovalReason.USER_BANNED
-            )
+            replies_to_remove = self.forum_replies.filter(removal_date__isnull=True)
+            parent_post_ids = list(replies_to_remove.values_list("post_id", flat=True).distinct())
+            replies_to_remove.update(removal_date=now, removal_reason=RemovalReason.USER_BANNED, modification_date=now)
+
+            # Invalidates the cache
+            Post.objects.filter(pk__in=parent_post_ids).update(modification_date=now)
 
     @transaction.atomic
     def unban(self) -> None:
         self.is_active = True
         self.save()
-        self.forum_posts.filter(removal_reason=RemovalReason.USER_BANNED).update(removal_date=None, removal_reason="")
-        self.forum_replies.filter(removal_reason=RemovalReason.USER_BANNED).update(removal_date=None, removal_reason="")
+        now = timezone.now()
+        self.forum_posts.filter(removal_reason=RemovalReason.USER_BANNED).update(
+            removal_date=None, removal_reason="", modification_date=now
+        )
+        replies_to_restore = self.forum_replies.filter(removal_reason=RemovalReason.USER_BANNED)
+        parent_post_ids = list(replies_to_restore.values_list("post_id", flat=True).distinct())
+        replies_to_restore.update(removal_date=None, removal_reason="", modification_date=now)
+
+        # Invalidates the cache
+        Post.objects.filter(pk__in=parent_post_ids).update(modification_date=now)
 
     def user_can_ban(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff and self.is_active and self != user
