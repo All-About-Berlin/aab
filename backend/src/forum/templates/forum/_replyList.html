@@ -1,7 +1,7 @@
 {% if replies %}
 	<ol class="h-feed">
 		{% for reply in replies %}
-			{% if reply.is_removed and not user.is_staff %}
+			{% if not reply.user_can_view(user) %}
 				<li class="reply removed" id="reply-{{ reply.pk }}">
 					{% if reply.removal_reason == 'user_banned' %}
 						This reply was removed because its author was banned.
@@ -34,17 +34,17 @@
 								<a class="u-url" href="{{ SITE_URL }}{{ url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}" role="menuitem">Link to this</a>
 								{% if not user.is_authenticated %}
 									<a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}" role="menuitem">Report this</a>
-								{% elif reply.is_reported_by(user) and not user.is_staff %}
+								{% elif reply.user_can_undo_report(user) and not user.is_staff %}
 									<button type="submit" formaction="{{ url('forum_dismiss_reported_reply', reply.pk) }}" role="menuitem">Undo report</button>
-								{% elif not reply.is_reported_by(user) %}
+								{% elif reply.user_can_report(user) %}
 									<button type="submit" formaction="{{ url('forum_report_reply', reply.pk) }}" role="menuitem">Report this</button>
 								{% endif %}
 								{% if user.is_staff %}
 									<hr role="separator">
-									{% if reply.report_count %}
+									{% if reply.user_can_dismiss_reports(user) %}
 										<button type="submit" formaction="{{ url('forum_dismiss_reported_reply', reply.pk) }}" role="menuitem">Dismiss {{ reply.report_count }} report{{ reply.report_count|pluralize }}</button>
 									{% endif %}
-									{% if reply.is_removed %}
+									{% if reply.user_can_restore(user) %}
 										<button type="submit" formaction="{{ url('forum_restore_reply', reply.pk) }}" role="menuitem">Restore</button>
 									{% else %}
 										<button type="submit" formaction="{{ url('forum_remove_reply', reply.pk) }}" role="menuitem">Remove</button>
@@ -55,7 +55,7 @@
 					</div>
 					<div class="article-body e-content" itemprop="text">
 						{% if user.is_staff %}
-							{% if reply.is_removed %}
+							{% if reply.user_can_restore(user) %}
 								<form class="notice warning" method="post" action="{{ url('forum_restore_reply', reply.pk) }}">
 									{{ csrf_input }}
 									<button type="submit" class="button link">Undo</button>
@@ -70,7 +70,7 @@
 									{% endif %}
 									Users can't see it.
 								</form>
-							{% elif reply.report_count %}
+							{% elif reply.user_can_dismiss_reports(user) %}
 								<form class="notice error" method="post" action="{{ url('forum_dismiss_reported_reply', reply.pk) }}">
 									{{ csrf_input }}
 									<button type="submit" class="button link">Dismiss</button>
@@ -81,7 +81,7 @@
 								</form>
 							{% endif %}
 						{% endif %}
-						{% if reply.is_reported_by(user) and not reply.is_removed %}
+						{% if reply.user_can_undo_report(user) and not reply.is_removed %}
 							<form class="notice warning" method="post" action="{{ url('forum_dismiss_reported_reply', reply.pk) }}">
 								{{ csrf_input }}
 								<button type="submit" class="button link">Undo</button>

@@ -19,12 +19,12 @@
 				<span class="pill moderator">Moderator</span>
 			{% endif %}
 		</h1>
-		{% if request.user.is_staff and request.user != profile_user %}
+		{% if profile_user.user_can_ban(request.user) or profile_user.user_can_unban(request.user) %}
 			<div class="buttons">
 				<button type="button" class="button" popovertarget="--moderation-menu" popovertargetaction="toggle" aria-haspopup="menu">Moderation</button>
 				<form id="--moderation-menu" popover role="menu" method="post">
 					{{ csrf_input }}
-					{% if profile_user.is_active %}
+					{% if profile_user.user_can_ban(request.user) %}
 						<button type="submit" formaction="{{ url('forum_ban_user', profile_user.username) }}" role="menuitem">Ban user</button>
 						<button type="submit" formaction="{{ url('forum_ban_user', profile_user.username) }}?remove_posts_and_comments=1" role="menuitem">Ban user, remove posts + replies</button>
 					{% else %}

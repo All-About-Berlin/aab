@@ -43,7 +43,7 @@
 			<time class="dt-published" itemprop="datePublished" datetime="{{ post.creation_date.isoformat() }}">{{ post.creation_date|short_datetime }}</time>
 		</div>
 	</div>
-	{% if post.is_removed %}
+	{% if post.user_can_restore(user) %}
 		<form class="notice warning" method="post" action="{{ url('forum_restore_post', post.pk) }}">
 			{{ csrf_input }}
 			<button type="submit" class="button link">Undo</button>
@@ -58,7 +58,7 @@
 			{% endif %}
 			Users can't see it.
 		</form>
-	{% elif post.is_reported_by(user) %}
+	{% elif post.user_can_undo_report(user) %}
 		<form class="notice warning" method="post" action="{{ url('forum_dismiss_reported_post', post.pk) }}">
 			{{ csrf_input }}
 			<button type="submit" class="button link">Undo</button>
@@ -73,7 +73,7 @@
 				{{ csrf_input }}
 				{% if page_obj.object_list %}
 					{# If there are no posts, the reply form is already onscreen, so no button needed #}
-					{% if not post.is_locked and not post.is_removed %}
+					{% if post.user_can_reply(user) %}
 						<a href="#reply" class="button primary">
 							<i class="icon bubble" aria-hidden="true"></i>
 							Reply
@@ -81,10 +81,10 @@
 					{% endif %}
 				{% endif %}
 				<button type="submit" class="button"><i class="icon notification"></i>{{ 'Unfollow this post' if is_following else 'Follow this post' }}</button>
-				{% if user.is_staff %}
+				{% if post.user_can_moderate(user) %}
 					<button type="button" class="button" popovertarget="--moderation-menu" popovertargetaction="toggle" aria-haspopup="menu">Moderation</button>
 					<div id="--moderation-menu" popover role="menu">
-						{% if post.is_removed %}
+						{% if post.user_can_restore(user) %}
 							<button type="submit" formaction="{{ url('forum_restore_post', post.pk) }}" role="menuitem">Restore post</button>
 						{% else %}
 							<button type="submit" formaction="{{ url('forum_lock_post', post.pk) }}" role="menuitem">{{ 'Unlock post' if post.is_locked else 'Lock post' }}</button>
@@ -129,7 +129,7 @@
 		{% endif %}
 	{% endif %}
 </article>
-{% if user.is_authenticated and not post.is_locked and not post.is_removed %}
+{% if post.user_can_reply(user) %}
 	<form id="reply" class="section" method="post" action="{{ url('forum_post', post.pk) }}#reply">
 		<h2>Reply to this post</h2>
 		<hr>

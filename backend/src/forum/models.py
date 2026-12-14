@@ -41,6 +41,12 @@ class User(AbstractUser):
         self.forum_posts.filter(removal_reason=RemovalReason.USER_BANNED).update(removal_date=None, removal_reason="")
         self.forum_replies.filter(removal_reason=RemovalReason.USER_BANNED).update(removal_date=None, removal_reason="")
 
+    def user_can_ban(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_staff and self.is_active and self != user
+
+    def user_can_unban(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_staff and not self.is_active
+
 
 class Category(models.TextChoices):
     HOUSING = "housing", "Housing"
@@ -62,12 +68,12 @@ class RemovalReason(models.TextChoices):
     OTHER = "other", "Other"
 
 
-class PostAndReplyQuerySet(models.QuerySet):
+class BaseEntryQuerySet(models.QuerySet):
     def visible(self):
         return self.filter(removal_date__isnull=True)
 
 
-class ReplyQuerySet(PostAndReplyQuerySet):
+class ReplyQuerySet(BaseEntryQuerySet):
     def with_author_and_reports(self):
         """
         Used to display the reply list
@@ -80,7 +86,43 @@ class ReplyQuerySet(PostAndReplyQuerySet):
         )
 
 
-class Post(models.Model):
+class BaseEntry(models.Model):
+    class Meta:
+        abstract = True
+
+    @property
+    def is_removed(self) -> bool:
+        return self.removal_date is not None
+
+    @property
+    def report_count(self) -> int:
+        return len(self.reports.all())
+
+    def is_reported_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        if not user.is_authenticated:
+            return False
+        return any(report.reported_by_id == user.pk for report in self.reports.all())
+
+    def user_can_view(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_staff or not self.is_removed
+
+    def user_can_remove(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_staff and not self.is_removed
+
+    def user_can_restore(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_staff and self.is_removed
+
+    def user_can_report(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_authenticated and not self.is_removed and not self.is_reported_by(user)
+
+    def user_can_undo_report(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return self.is_reported_by(user)
+
+    def user_can_dismiss_reports(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_staff and self.report_count > 0
+
+
+class Post(BaseEntry):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_posts")
     author_ip = models.GenericIPAddressField(null=True, blank=True)
     title = models.CharField(max_length=100, validators=[MinLengthValidator(10)])
@@ -92,11 +134,7 @@ class Post(models.Model):
     removal_reason = models.CharField(max_length=32, choices=RemovalReason, blank=True)
     locked_date = models.DateTimeField(null=True, blank=True)
 
-    objects = PostAndReplyQuerySet.as_manager()
-
-    @property
-    def is_removed(self) -> bool:
-        return self.removal_date is not None
+    objects = BaseEntryQuerySet.as_manager()
 
     @property
     def is_locked(self) -> bool:
@@ -106,14 +144,17 @@ class Post(models.Model):
     def post(self) -> "Post":
         return self
 
-    @property
-    def report_count(self) -> int:
-        return len(self.reports.all())
+    def user_can_reply(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_authenticated and not self.is_locked and not self.is_removed
 
-    def is_reported_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
-        if not user.is_authenticated:
-            return False
-        return any(report.reported_by_id == user.pk for report in self.reports.all())
+    def user_can_lock(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_staff and not self.is_removed
+
+    def user_can_follow(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_authenticated and not self.is_removed
+
+    def user_can_moderate(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_staff
 
     def get_absolute_url(self) -> str:
         return reverse("forum_post", args=[self.pk])
@@ -125,7 +166,7 @@ class Post(models.Model):
         verbose_name_plural = "posts"
 
 
-class Reply(models.Model):
+class Reply(BaseEntry):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_replies")
     author_ip = models.GenericIPAddressField(null=True, blank=True)
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="replies")
@@ -136,19 +177,6 @@ class Reply(models.Model):
     removal_reason = models.CharField(max_length=32, choices=RemovalReason, blank=True)
 
     objects = ReplyQuerySet.as_manager()
-
-    @property
-    def is_removed(self) -> bool:
-        return self.removal_date is not None
-
-    @property
-    def report_count(self) -> int:
-        return len(self.reports.all())
-
-    def is_reported_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
-        if not user.is_authenticated:
-            return False
-        return any(report.reported_by_id == user.pk for report in self.reports.all())
 
     def get_absolute_url(self) -> str:
         earlier_replies = Reply.objects.visible().filter(post=self.post, creation_date__lt=self.creation_date).count()
