@@ -935,15 +935,16 @@ class RateLimitTests(TestCase):
 class UnbanTests(TestCase):
     def test_unban_does_not_restore_posts_removed_for_other_reasons(self):
         user = get_user_model().objects.create_user(username="alice")
+        mod_removal_date = timezone.now()
         kept_post = Post.objects.create(author=user, title="Live post", body="This is the body of the post")
         mod_removed_post = Post.objects.create(
             author=user, title="Mod removed post", body="This is the body of the post"
         )
-        mod_removed_post.removal_date = timezone.now()
+        mod_removed_post.removal_date = mod_removal_date
         mod_removed_post.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
         mod_removed_post.save()
         mod_removed_reply = Reply.objects.create(author=user, post=kept_post, body="Mod removed reply")
-        mod_removed_reply.removal_date = timezone.now()
+        mod_removed_reply.removal_date = mod_removal_date
         mod_removed_reply.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
         mod_removed_reply.save()
 
@@ -956,8 +957,30 @@ class UnbanTests(TestCase):
         self.assertFalse(kept_post.is_removed)
         self.assertTrue(mod_removed_post.is_removed)
         self.assertEqual(mod_removed_post.removal_reason, RemovalReason.REMOVED_BY_MODERATOR)
+        self.assertEqual(mod_removed_post.removal_date, mod_removal_date)
         self.assertTrue(mod_removed_reply.is_removed)
         self.assertEqual(mod_removed_reply.removal_reason, RemovalReason.REMOVED_BY_MODERATOR)
+        self.assertEqual(mod_removed_reply.removal_date, mod_removal_date)
+
+    def test_unban_does_not_restore_replies_removed_for_other_reasons(self):
+        user = get_user_model().objects.create_user(username="alice")
+        mod_removal_date = timezone.now()
+        post = Post.objects.create(author=user, title="Post", body="This is the body of the post")
+        kept_reply = Reply.objects.create(author=user, post=post, body="Live reply")
+        mod_removed_reply = Reply.objects.create(author=user, post=post, body="Mod removed reply")
+        mod_removed_reply.removal_date = mod_removal_date
+        mod_removed_reply.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
+        mod_removed_reply.save()
+
+        user.ban(remove_posts_and_comments=True)
+        user.unban()
+
+        kept_reply.refresh_from_db()
+        mod_removed_reply.refresh_from_db()
+        self.assertFalse(kept_reply.is_removed)
+        self.assertTrue(mod_removed_reply.is_removed)
+        self.assertEqual(mod_removed_reply.removal_reason, RemovalReason.REMOVED_BY_MODERATOR)
+        self.assertEqual(mod_removed_reply.removal_date, mod_removal_date)
 
 
 @override_settings(
