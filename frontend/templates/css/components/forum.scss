@@ -70,7 +70,7 @@
 
             > .username + *{
                 // Add long space between username and post date + actions
-                flex: 2!important;
+                flex: 2 0 auto!important;
                 justify-content: flex-end;
             }
         }
@@ -154,33 +154,32 @@
     justify-content: space-between;  // Floats the flair to the end on <h1> usernames
     display: inline-flex;
     align-items: baseline;
+    flex-wrap: wrap; // For <h1> usernames
     gap: var(--xs);
 
-    &:after{
-        font-weight: normal;
-    }
-
-    &.pill a{color: inherit;}
-
     &.banned{
+        color: var(--c-text-light)!important;
+        font-weight: normal!important;
+
         &:after{
             content: ' (banned)';
         }
-        color: var(--c-text-light)!important;
     }
 
-    &.admin:after{
-        content: ' | Admin';
-        opacity: 0.7;
-    }
-    &.moderator:after{
-        content: ' | Moderator';
-        opacity: 0.7;
+    &:has(.flair) a{
+        color: var(--c-text-success);
     }
 
-    &.staff{
-        color: var(--c-text-error)!important;
-        background: var(--c-bg-error);
+    &.staff a{
+        color: var(--c-text-error);
+    }
+
+    .flair{
+        font-weight: normal;
+        &:before{
+            content: ' | ';
+            opacity: 0.7;
+        }
     }
 
     // h1 username

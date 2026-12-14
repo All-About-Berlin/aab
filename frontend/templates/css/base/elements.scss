@@ -7,12 +7,11 @@
 h1{
     font-size: var(--xxl);
     margin: 0 0 var(--m);
-
-    + .post-meta{
-        margin: 0 0 var(--xl);
-        padding: 0 0 var(--xl);
-        border-bottom: var(--b-box);
-    }
+}
+:is(h1, .header-with-buttons) + .post-meta{
+    margin: 0 0 var(--xl);
+    padding: 0 0 var(--xl);
+    border-bottom: var(--b-box);
 }
 
 h2{

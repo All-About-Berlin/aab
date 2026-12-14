@@ -11,6 +11,8 @@ class User(AbstractUser):
     last_email_digest_date = models.DateTimeField(null=True, blank=True)
     signup_ip = models.GenericIPAddressField(null=True, blank=True)
     last_login_ip = models.GenericIPAddressField(null=True, blank=True)
+    flair = models.CharField(max_length=25, blank=True)
+    description = models.TextField(blank=True)
 
     @property
     def display_username(self) -> str:
