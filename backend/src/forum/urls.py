@@ -60,11 +60,6 @@ urlpatterns = [
         views.PostOrReplyRestoreView.as_view(model=Post),
         name="forum_restore_post",
     ),
-    path(
-        "forum/<int:pk>/remove-and-ban",
-        views.PostOrReplyRemoveView.as_view(model=Post, ban_author=True),
-        name="forum_remove_post_and_ban_user",
-    ),
     path("forum/replies/<int:pk>/report", views.ReplyReportView.as_view(), name="forum_report_reply"),
     path(
         "forum/replies/<int:pk>/reports/dismiss",
@@ -80,10 +75,5 @@ urlpatterns = [
         "forum/replies/<int:pk>/restore",
         views.PostOrReplyRestoreView.as_view(model=Reply),
         name="forum_restore_reply",
-    ),
-    path(
-        "forum/replies/<int:pk>/remove-and-ban",
-        views.PostOrReplyRemoveView.as_view(model=Reply, ban_author=True),
-        name="forum_remove_reply_and_ban_user",
     ),
 ]

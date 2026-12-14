@@ -89,9 +89,6 @@
 						{% else %}
 							<button type="submit" formaction="{{ url('forum_lock_post', post.pk) }}" role="menuitem">{{ 'Unlock post' if post.is_locked else 'Lock post' }}</button>
 							<button type="submit" formaction="{{ url('forum_remove_post', post.pk) }}" role="menuitem">Remove post</button>
-							{% if post.author.is_active %}
-								<button type="submit" formaction="{{ url('forum_remove_post_and_ban_user', post.pk) }}" role="menuitem">Remove post and ban user</button>
-							{% endif %}
 						{% endif %}
 					</div>
 				{% endif %}

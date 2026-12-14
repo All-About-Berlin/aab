@@ -1003,24 +1003,6 @@ class RemoveRestorePostTests(TestCase):
         self.assertIsNone(self.post.removal_date)
         self.assertEqual(self.post.removal_reason, "")
 
-    def test_remove_and_ban(self):
-        other_post_from_user = Post.objects.create(
-            author=self.author, title="Another post", body="Another body of a post"
-        )
-        other_reply_from_user = Reply.objects.create(author=self.author, post=self.post, body="A reply by the author")
-        self.client.force_login(self.staff_user)
-
-        self.client.post(reverse("forum_remove_post_and_ban_user", args=[self.post.pk]))
-
-        self.author.refresh_from_db()
-        self.assertFalse(self.author.is_active)
-        self.post.refresh_from_db()
-        other_post_from_user.refresh_from_db()
-        other_reply_from_user.refresh_from_db()
-        self.assertEqual(self.post.removal_reason, "user_banned")
-        self.assertEqual(other_post_from_user.removal_reason, "user_banned")
-        self.assertEqual(other_reply_from_user.removal_reason, "user_banned")
-
     def test_removed_post_returns_410_for_anonymous_users(self):
         self.post.removal_date = timezone.now()
         self.post.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
