@@ -9,7 +9,9 @@
 	<header class="header-with-buttons">
 		<h1 class="username p-name">
 			User {{ profile_user.display_username }}
-			{% if profile_user.is_superuser %}
+			{% if not profile_user.is_active %}
+				<span class="pill error">Banned</span>
+			{% elif profile_user.is_superuser %}
 				<span class="pill admin">Admin</span>
 			{% elif profile_user.flair %}
 				<span class="pill p-job-title" itemprop="jobTitle">{{ profile_user.flair }}</span>
@@ -49,21 +51,11 @@
 			{{ post_count }} post{{ post_count|pluralize }}, {{ reply_count }} repl{{ reply_count|pluralize('y,ies') }}
 		</div>
 	</div>
-	{% if profile_user.description %}
+	{% if profile_user.description and profile_user.is_active %}
 		<div class="article-body p-note" itemprop="description">{{ profile_user.description|safe_markdown }}</div>
-	{% endif %}
-	{% if not profile_user.is_active %}
-		{% if request.user.is_staff and request.user != profile_user %}
-			<form class="notice error" method="post" action="{{ url('forum_unban_user', profile_user.username) }}">
-				{{ csrf_input }}
-				<button type="submit" class="button link">Undo</button>
-				This user is banned.
-			</form>
-		{% else %}
-			<p class="notice error">
-				This user is banned.
-			</p>
-		{% endif %}
+	{% elif profile_user.description and request.user.is_staff %}
+		<p class="notice warning">This user is banned. Other users can't see their profile text.</p>
+		<div class="article-body p-note" itemprop="description">{{ profile_user.description|safe_markdown }}</div>
 	{% endif %}
 </article>
 
