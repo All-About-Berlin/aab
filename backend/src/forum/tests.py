@@ -958,3 +958,162 @@ class UnbanTests(TestCase):
         self.assertEqual(mod_removed_post.removal_reason, RemovalReason.DELETED_BY_MODERATOR)
         self.assertTrue(mod_removed_reply.is_removed)
         self.assertEqual(mod_removed_reply.removal_reason, RemovalReason.DELETED_BY_MODERATOR)
+
+
+@override_settings(
+    CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "forum-delete-restore"}}
+)
+class DeleteRestorePostTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.author = get_user_model().objects.create_user(username="alice")
+        self.staff_user = get_user_model().objects.create_user(username="mod", password="pw", is_staff=True)
+        self.regular_user = get_user_model().objects.create_user(username="bob", password="pw")
+        self.post = Post.objects.create(author=self.author, title="A post title", body="This is the body of the post")
+
+    def test_staff_can_delete_post(self):
+        self.client.force_login(self.staff_user)
+
+        response = self.client.post(reverse("forum_delete_post", args=[self.post.pk]))
+
+        self.assertRedirects(response, reverse("forum_post", args=[self.post.pk]))
+        self.post.refresh_from_db()
+        self.assertIsNotNone(self.post.removal_date)
+        self.assertEqual(self.post.removal_reason, "deleted_by_moderator")
+
+    def test_non_staff_cannot_delete_post(self):
+        self.client.force_login(self.regular_user)
+
+        response = self.client.post(reverse("forum_delete_post", args=[self.post.pk]))
+
+        self.assertEqual(response.status_code, 403)
+        self.post.refresh_from_db()
+        self.assertFalse(self.post.is_removed)
+
+    def test_staff_can_restore_post(self):
+        self.post.removal_date = timezone.now()
+        self.post.removal_reason = RemovalReason.DELETED_BY_MODERATOR
+        self.post.save()
+        self.client.force_login(self.staff_user)
+
+        response = self.client.post(reverse("forum_restore_post", args=[self.post.pk]))
+
+        self.assertRedirects(response, reverse("forum_post", args=[self.post.pk]))
+        self.post.refresh_from_db()
+        self.assertIsNone(self.post.removal_date)
+        self.assertEqual(self.post.removal_reason, "")
+
+    def test_delete_and_ban(self):
+        other_post_from_user = Post.objects.create(
+            author=self.author, title="Another post", body="Another body of a post"
+        )
+        other_reply_from_user = Reply.objects.create(author=self.author, post=self.post, body="A reply by the author")
+        self.client.force_login(self.staff_user)
+
+        self.client.post(reverse("forum_delete_post_and_ban_user", args=[self.post.pk]))
+
+        self.author.refresh_from_db()
+        self.assertFalse(self.author.is_active)
+        self.post.refresh_from_db()
+        other_post_from_user.refresh_from_db()
+        other_reply_from_user.refresh_from_db()
+        self.assertEqual(self.post.removal_reason, "user_banned")
+        self.assertEqual(other_post_from_user.removal_reason, "user_banned")
+        self.assertEqual(other_reply_from_user.removal_reason, "user_banned")
+
+    def test_removed_post_returns_410_for_anonymous_users(self):
+        self.post.removal_date = timezone.now()
+        self.post.removal_reason = RemovalReason.DELETED_BY_MODERATOR
+        self.post.save()
+
+        response = self.client.get(reverse("forum_post", args=[self.post.pk]))
+
+        self.assertEqual(response.status_code, 410)
+
+    def test_removed_post_visible_to_staff(self):
+        self.post.removal_date = timezone.now()
+        self.post.removal_reason = RemovalReason.DELETED_BY_MODERATOR
+        self.post.save()
+        self.client.force_login(self.staff_user)
+
+        response = self.client.get(reverse("forum_post", args=[self.post.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "This post was removed by a moderator.")
+
+    def test_deleting_a_post_invalidates_cached_page(self):
+        primed = self.client.get(reverse("forum_post", args=[self.post.pk]))
+        self.assertEqual(primed.status_code, 200)
+        self.assertEqual(primed["X-Cache"], "MISS")
+        self.assertNotContains(primed, "This post was removed by a moderator.")
+        cached = self.client.get(reverse("forum_post", args=[self.post.pk]))
+        self.assertEqual(cached["X-Cache"], "HIT")
+
+        self.client.force_login(self.staff_user)
+        self.client.post(reverse("forum_delete_post", args=[self.post.pk]))
+
+        staff_view = self.client.get(reverse("forum_post", args=[self.post.pk]))
+        self.assertEqual(staff_view.status_code, 200)
+        self.assertContains(staff_view, "This post was removed by a moderator.")
+
+        self.client.logout()
+        anonymous_view = self.client.get(reverse("forum_post", args=[self.post.pk]))
+        self.assertEqual(anonymous_view.status_code, 410)
+
+
+class ReplyOnRemovedOrLockedPostTests(TestCase):
+    def setUp(self):
+        self.author = get_user_model().objects.create_user(username="alice")
+        self.user = get_user_model().objects.create_user(username="bob", password="pw")
+        self.staff_user = get_user_model().objects.create_user(username="mod", password="pw", is_staff=True)
+        self.post = Post.objects.create(author=self.author, title="A post title", body="This is the body of the post")
+
+    def test_reply_to_removed_post_is_rejected(self):
+        self.post.removal_date = timezone.now()
+        self.post.removal_reason = RemovalReason.DELETED_BY_MODERATOR
+        self.post.save()
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("forum_post", args=[self.post.pk]),
+            {"body": "A reply to a removed post"},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Reply.objects.filter(post=self.post).exists())
+
+    def test_reply_to_locked_post_is_rejected(self):
+        self.post.locked_date = timezone.now()
+        self.post.save()
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("forum_post", args=[self.post.pk]),
+            {"body": "A reply to a locked post"},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Reply.objects.filter(post=self.post).exists())
+
+    def test_reply_form_hidden_on_locked_post(self):
+        self.post.locked_date = timezone.now()
+        self.post.save()
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("forum_post", args=[self.post.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Reply to this post")
+        self.assertContains(response, "This post is locked.")
+
+    def test_reply_form_hidden_on_removed_post_for_staff(self):
+        self.post.removal_date = timezone.now()
+        self.post.removal_reason = RemovalReason.DELETED_BY_MODERATOR
+        self.post.save()
+        self.client.force_login(self.staff_user)
+
+        response = self.client.get(reverse("forum_post", args=[self.post.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Reply to this post")
+        self.assertContains(response, "This post was removed by a moderator.")
