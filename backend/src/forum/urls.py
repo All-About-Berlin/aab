@@ -3,6 +3,7 @@ from django.urls import path, re_path
 from django.views.decorators.cache import cache_page
 
 from forum import views
+from forum.models import Post, Reply
 
 
 urlpatterns = [
@@ -49,6 +50,21 @@ urlpatterns = [
         views.PostDismissReportView.as_view(),
         name="forum_dismiss_reported_post",
     ),
+    path(
+        "forum/<int:pk>/delete",
+        views.PostOrReplyDeleteView.as_view(model=Post),
+        name="forum_delete_post",
+    ),
+    path(
+        "forum/<int:pk>/restore",
+        views.PostOrReplyRestoreView.as_view(model=Post),
+        name="forum_restore_post",
+    ),
+    path(
+        "forum/<int:pk>/delete-and-ban",
+        views.PostOrReplyDeleteView.as_view(model=Post, ban_author=True),
+        name="forum_delete_post_and_ban_user",
+    ),
     path("forum/replies/<int:pk>/report", views.ReplyReportView.as_view(), name="forum_report_reply"),
     path(
         "forum/replies/<int:pk>/reports/dismiss",
@@ -57,17 +73,17 @@ urlpatterns = [
     ),
     path(
         "forum/replies/<int:pk>/delete",
-        views.ReplyDeleteView.as_view(ban_author=False),
+        views.PostOrReplyDeleteView.as_view(model=Reply),
         name="forum_delete_reply",
     ),
     path(
         "forum/replies/<int:pk>/restore",
-        views.ReplyRestoreView.as_view(),
+        views.PostOrReplyRestoreView.as_view(model=Reply),
         name="forum_restore_reply",
     ),
     path(
         "forum/replies/<int:pk>/delete-and-ban",
-        views.ReplyDeleteView.as_view(ban_author=True),
+        views.PostOrReplyDeleteView.as_view(model=Reply, ban_author=True),
         name="forum_delete_reply_and_ban_user",
     ),
 ]

@@ -15,7 +15,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, Paginator
 from django.db.models import Count, Exists, F, IntegerField, Max, OuterRef, Prefetch, Q, Subquery
 from django.db.models.functions import Coalesce
-from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest, HttpResponseGone
 from django.shortcuts import redirect, render
 from django.template.defaultfilters import pluralize
 from django.urls import reverse
@@ -313,13 +313,19 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
 
     def get_queryset(self):
         return (
-            Post.objects.visible()
+            Post.objects.all()
             .select_related("author")
             .prefetch_related(Prefetch("reports", queryset=ReportedPost.objects.filter(dismissed_date__isnull=True)))
         )
 
     def get_content_modification_date(self, request: HttpRequest) -> datetime | None:
         return self.get_queryset().filter(pk=self.kwargs["pk"]).values_list("modification_date", flat=True).first()
+
+    def get(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        self.object = self.get_object()
+        if self.object.is_removed and not request.user.is_staff:
+            return HttpResponseGone()
+        return super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -335,8 +341,11 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
 
     @method_decorator(login_required)
     def post(self, request, *args, **kwargs):
+        """
+        Add a reply to this post
+        """
         self.object = self.get_object()
-        if self.object.is_locked:
+        if self.object.is_locked or self.object.is_removed:
             raise PermissionDenied
         form = self.get_form()
         if form.is_valid():
@@ -493,31 +502,34 @@ class ReplyDismissReportView(LoginRequiredMixin, View):
         return redirect(reply)
 
 
-class ReplyDeleteView(StaffRequiredMixin, View):
+class PostOrReplyDeleteView(StaffRequiredMixin, View):
+    model = None
     ban_author = False
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        reply = Reply.objects.visible().filter(pk=pk).select_related("author").first()
-        if reply is None:
+        obj = self.model.objects.visible().filter(pk=pk).select_related("author").first()
+        if obj is None:
             raise Http404
         if self.ban_author:
-            reply.author.ban(delete_posts=True)
+            obj.author.ban(delete_posts=True)
         else:
-            reply.removal_date = timezone.now()
-            reply.removal_reason = RemovalReason.DELETED_BY_MODERATOR
-            reply.save()
-        return redirect(reply)
+            obj.removal_date = timezone.now()
+            obj.removal_reason = RemovalReason.DELETED_BY_MODERATOR
+            obj.save()
+        return redirect(obj)
 
 
-class ReplyRestoreView(StaffRequiredMixin, View):
+class PostOrReplyRestoreView(StaffRequiredMixin, View):
+    model = None
+
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        reply = Reply.objects.filter(pk=pk, removal_date__isnull=False).first()
-        if reply is None:
+        obj = self.model.objects.filter(pk=pk, removal_date__isnull=False).first()
+        if obj is None:
             raise Http404
-        reply.removal_date = None
-        reply.removal_reason = ""
-        reply.save()
-        return redirect(reply)
+        obj.removal_date = None
+        obj.removal_reason = ""
+        obj.save()
+        return redirect(obj)
 
 
 class UserSignupView(BaseSignupView):

@@ -18,7 +18,7 @@
 {% endblock %}
 
 {% block content %}
-<article class="section h-entry" itemscope itemtype="https://schema.org/DiscussionForumPosting"{% if page_obj.object_list %} itemref="{% for reply in page_obj %}reply-{{ reply.pk }}{% if not loop.last %} {% endif %}{% endfor %}"{% endif %}>
+<article class="section h-entry{% if post.is_removed %} deleted{% endif %}" itemscope itemtype="https://schema.org/DiscussionForumPosting"{% if page_obj.object_list %} itemref="{% for reply in page_obj %}reply-{{ reply.pk }}{% if not loop.last %} {% endif %}{% endfor %}"{% endif %}>
 	{% if user.is_authenticated %}
 		{% include "forum/_messages.html" %}
 	{% endif %}
@@ -43,7 +43,22 @@
 			<time class="dt-published" itemprop="datePublished" datetime="{{ post.creation_date.isoformat() }}">{{ post.creation_date|short_datetime }}</time>
 		</div>
 	</div>
-	{% if post.is_reported_by(user) %}
+	{% if post.is_removed %}
+		<form class="notice warning" method="post" action="{{ url('forum_restore_post', post.pk) }}">
+			{{ csrf_input }}
+			<button type="submit" class="button link">Undo</button>
+			{% if post.removal_reason == 'user_banned' %}
+				This post was removed because its author was banned.
+			{% elif post.removal_reason == 'deleted_by_moderator' %}
+				This post was removed by a moderator.
+			{% elif post.removal_reason == 'deleted_by_user' %}
+				This post was deleted by its author.
+			{% else %}
+				This post was removed.
+			{% endif %}
+			Users can't see it.
+		</form>
+	{% elif post.is_reported_by(user) %}
 		<form class="notice warning" method="post" action="{{ url('forum_dismiss_reported_post', post.pk) }}">
 			{{ csrf_input }}
 			<button type="submit" class="button link">Undo</button>
@@ -58,7 +73,7 @@
 				{{ csrf_input }}
 				{% if page_obj.object_list %}
 					{# If there are no posts, the reply form is already onscreen, so no button needed #}
-					{% if not post.is_locked %}
+					{% if not post.is_locked and not post.is_removed %}
 						<a href="#reply" class="button primary">
 							<i class="icon bubble" aria-hidden="true"></i>
 							Reply
@@ -69,7 +84,15 @@
 				{% if user.is_staff %}
 					<button type="button" class="button" popovertarget="--moderation-menu" popovertargetaction="toggle" aria-haspopup="menu">Moderation</button>
 					<div id="--moderation-menu" popover role="menu">
-						<button type="submit" formaction="{{ url('forum_lock_post', post.pk) }}" role="menuitem">{{ 'Unlock post' if post.is_locked else 'Lock post' }}</button>
+						{% if post.is_removed %}
+							<button type="submit" formaction="{{ url('forum_restore_post', post.pk) }}" role="menuitem">Restore post</button>
+						{% else %}
+							<button type="submit" formaction="{{ url('forum_lock_post', post.pk) }}" role="menuitem">{{ 'Unlock post' if post.is_locked else 'Lock post' }}</button>
+							<button type="submit" formaction="{{ url('forum_delete_post', post.pk) }}" role="menuitem">Delete post</button>
+							{% if post.author.is_active %}
+								<button type="submit" formaction="{{ url('forum_delete_post_and_ban_user', post.pk) }}" role="menuitem">Delete post and ban user</button>
+							{% endif %}
+						{% endif %}
 					</div>
 				{% endif %}
 			</form>
@@ -109,7 +132,7 @@
 		{% endif %}
 	{% endif %}
 </article>
-{% if user.is_authenticated and not post.is_locked %}
+{% if user.is_authenticated and not post.is_locked and not post.is_removed %}
 	<form id="reply" class="section" method="post" action="{{ url('forum_post', post.pk) }}#reply">
 		<h2>Reply to this post</h2>
 		<hr>
