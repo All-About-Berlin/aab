@@ -267,8 +267,11 @@ class IndexRssFeed(Feed):
     description = "All About Berlin's most recent forum threads"
     language = "en"
 
+    def __init__(self, queryset) -> None:
+        self.queryset = queryset
+
     def items(self) -> list[Post]:
-        return list(Post.objects.visible().select_related("author").order_by("-creation_date")[:50])
+        return list(self.queryset[:50])
 
     def item_title(self, item: Post) -> str:
         return item.title
@@ -277,7 +280,7 @@ class IndexRssFeed(Feed):
         return safe_markdown(item.body)
 
     def item_pubdate(self, item: Post) -> datetime:
-        return item.creation_date
+        return item.last_activity_date
 
     def item_link(self, item: Post) -> str:
         return item.get_absolute_url()
@@ -287,6 +290,11 @@ class IndexRssFeed(Feed):
 
     def item_categories(self, item: Post) -> list[str]:
         return [item.get_category_display()]
+
+
+class IndexRssView(IndexView):
+    def get(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        return IndexRssFeed(self.get_queryset().select_related("author"))(request, *args, **kwargs)
 
 
 class RulesView(TemplateView):
