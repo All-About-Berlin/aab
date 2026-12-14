@@ -2,7 +2,7 @@
 	<ol class="h-feed">
 		{% for reply in replies %}
 			{% if reply.is_removed and not user.is_staff %}
-				<li class="reply removed deleted">
+				<li class="reply deleted" id="reply-{{ reply.pk }}">
 					{% if reply.removal_reason == 'user_banned' %}
 						This reply was removed because its author was banned.
 					{% elif reply.removal_reason == 'deleted_by_moderator' %}
