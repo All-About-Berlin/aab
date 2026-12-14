@@ -18,7 +18,7 @@
 {% endblock %}
 
 {% block content %}
-<article class="section h-entry{% if post.is_removed %} deleted{% endif %}" itemscope itemtype="https://schema.org/DiscussionForumPosting"{% if page_obj.object_list %} itemref="{% for reply in page_obj %}reply-{{ reply.pk }}{% if not loop.last %} {% endif %}{% endfor %}"{% endif %}>
+<article class="section h-entry{% if post.is_removed %} removed{% endif %}" itemscope itemtype="https://schema.org/DiscussionForumPosting"{% if page_obj.object_list %} itemref="{% for reply in page_obj %}reply-{{ reply.pk }}{% if not loop.last %} {% endif %}{% endfor %}"{% endif %}>
 	{% if user.is_authenticated %}
 		{% include "forum/_messages.html" %}
 	{% endif %}
@@ -49,10 +49,10 @@
 			<button type="submit" class="button link">Undo</button>
 			{% if post.removal_reason == 'user_banned' %}
 				This post was removed because its author was banned.
-			{% elif post.removal_reason == 'deleted_by_moderator' %}
+			{% elif post.removal_reason == 'removed_by_moderator' %}
 				This post was removed by a moderator.
-			{% elif post.removal_reason == 'deleted_by_user' %}
-				This post was deleted by its author.
+			{% elif post.removal_reason == 'removed_by_user' %}
+				This post was removed by its author.
 			{% else %}
 				This post was removed.
 			{% endif %}
@@ -88,9 +88,9 @@
 							<button type="submit" formaction="{{ url('forum_restore_post', post.pk) }}" role="menuitem">Restore post</button>
 						{% else %}
 							<button type="submit" formaction="{{ url('forum_lock_post', post.pk) }}" role="menuitem">{{ 'Unlock post' if post.is_locked else 'Lock post' }}</button>
-							<button type="submit" formaction="{{ url('forum_delete_post', post.pk) }}" role="menuitem">Delete post</button>
+							<button type="submit" formaction="{{ url('forum_remove_post', post.pk) }}" role="menuitem">Remove post</button>
 							{% if post.author.is_active %}
-								<button type="submit" formaction="{{ url('forum_delete_post_and_ban_user', post.pk) }}" role="menuitem">Delete post and ban user</button>
+								<button type="submit" formaction="{{ url('forum_remove_post_and_ban_user', post.pk) }}" role="menuitem">Remove post and ban user</button>
 							{% endif %}
 						{% endif %}
 					</div>

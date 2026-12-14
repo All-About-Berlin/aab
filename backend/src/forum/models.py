@@ -22,10 +22,10 @@ class User(AbstractUser):
         return reverse("forum_user", args=[self.username])
 
     @transaction.atomic
-    def ban(self, delete_posts: bool) -> None:
+    def ban(self, remove_posts_and_comments: bool) -> None:
         self.is_active = False
         self.save()
-        if delete_posts:
+        if remove_posts_and_comments:
             now = timezone.now()
             self.forum_posts.filter(removal_date__isnull=True).update(
                 removal_date=now, removal_reason=RemovalReason.USER_BANNED
@@ -57,8 +57,8 @@ class Category(models.TextChoices):
 
 class RemovalReason(models.TextChoices):
     USER_BANNED = "user_banned", "User banned"
-    DELETED_BY_MODERATOR = "deleted_by_moderator", "Deleted by moderator"
-    DELETED_BY_USER = "deleted_by_user", "Deleted by user"
+    REMOVED_BY_MODERATOR = "removed_by_moderator", "Removed by moderator"
+    REMOVED_BY_USER = "removed_by_user", "Removed by user"
     OTHER = "other", "Other"
 
 
