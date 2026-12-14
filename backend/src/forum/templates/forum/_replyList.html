@@ -23,7 +23,7 @@
 							{% with user = reply.author %}{% include "forum/_username.html" %}{% endwith %}
 						{% endif %}
 						<div class="date" title="Posted on {{ reply.creation_date|date('F j, Y') }}" aria-label="Reply date">
-							<i class="icon calendar" aria-hidden="true"></i>
+							<i class="icon calendar no-mobile" aria-hidden="true"></i>
 							<time class="dt-published" itemprop="datePublished" datetime="{{ reply.creation_date.isoformat() }}">{{ reply.creation_date|short_datetime }}</time>
 						</div>
 						{% if show_actions|default(True) %}

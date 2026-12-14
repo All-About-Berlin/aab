@@ -41,6 +41,8 @@ class Command(BaseCommand):
             user.is_superuser = u["username"] == "superchief"
             user.is_staff = u["username"] in {"aylin_t", "superchief"}
             user.is_active = not u.get("banned", False)
+            user.flair = u.get("flair", "")
+            user.description = u.get("description", "")
             user.save()
             EmailAddress.objects.update_or_create(
                 user=user,

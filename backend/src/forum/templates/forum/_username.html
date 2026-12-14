@@ -2,11 +2,11 @@
 	itemprop="author"
 	itemscope
 	itemtype="https://schema.org/Person"
-	class="username p-author h-card 
+	class="username p-author h-card
 	{% if user.is_superuser -%}
-		pill staff admin
+		staff admin
 	{%- elif user.is_staff -%}
-		pill staff moderator
+		staff moderator
 	{%- elif not user.is_active -%}
 		banned
 	{%- endif -%}">
@@ -16,5 +16,10 @@
 		</a>
 	{% else %}
 		{{ user.display_username }}
+	{% endif %}
+	{% if user.flair %}
+		<span class="flair p-job-title" itemprop="jobTitle">{{ user.flair }}</span>
+	{% elif user.is_staff and not user.is_superuser %}
+		<span class="flair p-job-title" itemprop="jobTitle">Moderator</span>
 	{% endif %}
 </span>

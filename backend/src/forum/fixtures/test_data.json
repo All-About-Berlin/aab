@@ -2,7 +2,9 @@
   "users": [
     {
       "username": "sofia_ramos",
-      "email": "sofia_ramos@example.com"
+      "email": "sofia_ramos@example.com",
+      "flair": "Relocation consultant",
+      "description": "Relocation consultant based in Berlin since 2015. I help new arrivals with the [Anmeldung](https://allaboutberlin.com/guides/anmeldung-in-berlin), finding a flat, getting [health insurance](https://allaboutberlin.com/guides/german-health-insurance), and [opening a bank account](https://allaboutberlin.com/guides/opening-a-bank-account-in-germany). Originally from Madrid, now a happy Neuköllner. Book a call on [my website](https://example.com/sofia-ramos) or send me a message on the forum."
     },
     {
       "username": "arjun-p",

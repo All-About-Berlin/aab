@@ -11,6 +11,8 @@
 			User {{ profile_user.display_username }}
 			{% if profile_user.is_superuser %}
 				<span class="pill admin">Admin</span>
+			{% elif profile_user.flair %}
+				<span class="pill p-job-title" itemprop="jobTitle">{{ profile_user.flair }}</span>
 			{% elif profile_user.is_staff %}
 				<span class="pill moderator">Moderator</span>
 			{% endif %}
@@ -47,6 +49,9 @@
 			{{ post_count }} post{{ post_count|pluralize }}, {{ reply_count }} repl{{ reply_count|pluralize('y,ies') }}
 		</div>
 	</div>
+	{% if profile_user.description %}
+		<div class="article-body p-note" itemprop="description">{{ profile_user.description|safe_markdown }}</div>
+	{% endif %}
 	{% if not profile_user.is_active %}
 		{% if request.user.is_staff and request.user != profile_user %}
 			<form class="notice error" method="post" action="{{ url('forum_unban_user', profile_user.username) }}">
@@ -67,7 +72,7 @@
 	{% if posts %}
 		{% include "forum/_postList.html" %}
 	{% else %}
-		<p class="empty">This user has not started any posts.</p>
+		<p class="empty">This user has not created any posts.</p>
 	{% endif %}
 </section>
 
