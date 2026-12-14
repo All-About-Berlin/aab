@@ -95,8 +95,8 @@
             }
         }
 
-        // The deleted reply placeholder
-        &.deleted:not(:has(.post-meta)){
+        // The removed reply placeholder
+        &.removed:not(:has(.post-meta)){
             color: var(--c-text-light);
             grid-template-areas: none;
             text-align: center;
@@ -139,7 +139,7 @@
             }
         }
 
-        &.deleted .e-content{
+        &.removed .e-content{
             color: var(--c-text-light);
         }
 

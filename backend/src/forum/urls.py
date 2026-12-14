@@ -51,9 +51,9 @@ urlpatterns = [
         name="forum_dismiss_reported_post",
     ),
     path(
-        "forum/<int:pk>/delete",
-        views.PostOrReplyDeleteView.as_view(model=Post),
-        name="forum_delete_post",
+        "forum/<int:pk>/remove",
+        views.PostOrReplyRemoveView.as_view(model=Post),
+        name="forum_remove_post",
     ),
     path(
         "forum/<int:pk>/restore",
@@ -61,9 +61,9 @@ urlpatterns = [
         name="forum_restore_post",
     ),
     path(
-        "forum/<int:pk>/delete-and-ban",
-        views.PostOrReplyDeleteView.as_view(model=Post, ban_author=True),
-        name="forum_delete_post_and_ban_user",
+        "forum/<int:pk>/remove-and-ban",
+        views.PostOrReplyRemoveView.as_view(model=Post, ban_author=True),
+        name="forum_remove_post_and_ban_user",
     ),
     path("forum/replies/<int:pk>/report", views.ReplyReportView.as_view(), name="forum_report_reply"),
     path(
@@ -72,9 +72,9 @@ urlpatterns = [
         name="forum_dismiss_reported_reply",
     ),
     path(
-        "forum/replies/<int:pk>/delete",
-        views.PostOrReplyDeleteView.as_view(model=Reply),
-        name="forum_delete_reply",
+        "forum/replies/<int:pk>/remove",
+        views.PostOrReplyRemoveView.as_view(model=Reply),
+        name="forum_remove_reply",
     ),
     path(
         "forum/replies/<int:pk>/restore",
@@ -82,8 +82,8 @@ urlpatterns = [
         name="forum_restore_reply",
     ),
     path(
-        "forum/replies/<int:pk>/delete-and-ban",
-        views.PostOrReplyDeleteView.as_view(model=Reply, ban_author=True),
-        name="forum_delete_reply_and_ban_user",
+        "forum/replies/<int:pk>/remove-and-ban",
+        views.PostOrReplyRemoveView.as_view(model=Reply, ban_author=True),
+        name="forum_remove_reply_and_ban_user",
     ),
 ]

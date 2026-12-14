@@ -2,19 +2,19 @@
 	<ol class="h-feed">
 		{% for reply in replies %}
 			{% if reply.is_removed and not user.is_staff %}
-				<li class="reply deleted" id="reply-{{ reply.pk }}">
+				<li class="reply removed" id="reply-{{ reply.pk }}">
 					{% if reply.removal_reason == 'user_banned' %}
 						This reply was removed because its author was banned.
-					{% elif reply.removal_reason == 'deleted_by_moderator' %}
+					{% elif reply.removal_reason == 'removed_by_moderator' %}
 						This reply was removed by a moderator.
-					{% elif reply.removal_reason == 'deleted_by_user' %}
-						This reply was deleted by its author.
+					{% elif reply.removal_reason == 'removed_by_user' %}
+						This reply was removed by its author.
 					{% else %}
 						This reply was removed.
 					{% endif %}
 				</li>
 			{% else %}
-				<li class="h-entry reply{% if reply.is_removed %} deleted{% endif %}" id="reply-{{ reply.pk }}"{% if not reply.is_removed %} itemprop="comment" itemscope itemtype="https://schema.org/Comment"{% endif %}>
+				<li class="h-entry reply{% if reply.is_removed %} removed{% endif %}" id="reply-{{ reply.pk }}"{% if not reply.is_removed %} itemprop="comment" itemscope itemtype="https://schema.org/Comment"{% endif %}>
 					<link itemprop="url" href="{{ SITE_URL }}{{ url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}">
 					<div class="post-meta">
 						{% if show_post_title|default %}
@@ -47,9 +47,9 @@
 									{% if reply.is_removed %}
 										<button type="submit" formaction="{{ url('forum_restore_reply', reply.pk) }}" role="menuitem">Restore</button>
 									{% else %}
-										<button type="submit" formaction="{{ url('forum_delete_reply', reply.pk) }}" role="menuitem">Delete</button>
+										<button type="submit" formaction="{{ url('forum_remove_reply', reply.pk) }}" role="menuitem">Remove</button>
 										{% if reply.author.is_active %}
-											<button type="submit" formaction="{{ url('forum_delete_reply_and_ban_user', reply.pk) }}" role="menuitem">Delete and ban user</button>
+											<button type="submit" formaction="{{ url('forum_remove_reply_and_ban_user', reply.pk) }}" role="menuitem">Remove and ban user</button>
 										{% endif %}
 									{% endif %}
 								{% endif %}
@@ -64,10 +64,10 @@
 									<button type="submit" class="button link">Undo</button>
 									{% if reply.removal_reason == 'user_banned' %}
 										This reply was removed because its author was banned.
-									{% elif reply.removal_reason == 'deleted_by_moderator' %}
+									{% elif reply.removal_reason == 'removed_by_moderator' %}
 										This reply was removed by a moderator.
-									{% elif reply.removal_reason == 'deleted_by_user' %}
-										This reply was deleted by its author.
+									{% elif reply.removal_reason == 'removed_by_user' %}
+										This reply was removed by its author.
 									{% else %}
 										This reply was removed.
 									{% endif %}

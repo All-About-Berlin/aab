@@ -502,7 +502,7 @@ class ReplyDismissReportView(LoginRequiredMixin, View):
         return redirect(reply)
 
 
-class PostOrReplyDeleteView(StaffRequiredMixin, View):
+class PostOrReplyRemoveView(StaffRequiredMixin, View):
     model = None
     ban_author = False
 
@@ -511,10 +511,10 @@ class PostOrReplyDeleteView(StaffRequiredMixin, View):
         if obj is None:
             raise Http404
         if self.ban_author:
-            obj.author.ban(delete_posts=True)
+            obj.author.ban(remove_posts_and_comments=True)
         else:
             obj.removal_date = timezone.now()
-            obj.removal_reason = RemovalReason.DELETED_BY_MODERATOR
+            obj.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
             obj.save()
         return redirect(obj)
 
@@ -623,8 +623,8 @@ class UserBanView(StaffRequiredMixin, View):
         user = get_user_model().objects.filter(username=username).first()
         if user is None:
             raise Http404
-        delete_posts = request.GET.get("delete_posts") == "1"
-        user.ban(delete_posts=delete_posts)
+        remove_posts_and_comments = request.GET.get("remove_posts_and_comments") == "1"
+        user.ban(remove_posts_and_comments=remove_posts_and_comments)
         return redirect(user)
 
 
