@@ -323,7 +323,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
 
     def get(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         self.object = self.get_object()
-        if self.object.is_removed and not request.user.is_staff:
+        if not self.object.user_can_view(request.user):
             return HttpResponseGone()
         return super().get(request, *args, **kwargs)
 
@@ -345,7 +345,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         Add a reply to this post
         """
         self.object = self.get_object()
-        if self.object.is_locked or self.object.is_removed:
+        if not self.object.user_can_reply(request.user):
             raise PermissionDenied
         form = self.get_form()
         if form.is_valid():
@@ -502,7 +502,7 @@ class ReplyDismissReportView(LoginRequiredMixin, View):
         return redirect(reply)
 
 
-class PostOrReplyRemoveView(StaffRequiredMixin, View):
+class BaseEntryRemoveView(StaffRequiredMixin, View):
     model = None
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
@@ -515,7 +515,7 @@ class PostOrReplyRemoveView(StaffRequiredMixin, View):
         return redirect(obj)
 
 
-class PostOrReplyRestoreView(StaffRequiredMixin, View):
+class BaseEntryRestoreView(StaffRequiredMixin, View):
     model = None
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:

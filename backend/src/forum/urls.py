@@ -52,12 +52,12 @@ urlpatterns = [
     ),
     path(
         "forum/<int:pk>/remove",
-        views.PostOrReplyRemoveView.as_view(model=Post),
+        views.BaseEntryRemoveView.as_view(model=Post),
         name="forum_remove_post",
     ),
     path(
         "forum/<int:pk>/restore",
-        views.PostOrReplyRestoreView.as_view(model=Post),
+        views.BaseEntryRestoreView.as_view(model=Post),
         name="forum_restore_post",
     ),
     path("forum/replies/<int:pk>/report", views.ReplyReportView.as_view(), name="forum_report_reply"),
@@ -68,12 +68,12 @@ urlpatterns = [
     ),
     path(
         "forum/replies/<int:pk>/remove",
-        views.PostOrReplyRemoveView.as_view(model=Reply),
+        views.BaseEntryRemoveView.as_view(model=Reply),
         name="forum_remove_reply",
     ),
     path(
         "forum/replies/<int:pk>/restore",
-        views.PostOrReplyRestoreView.as_view(model=Reply),
+        views.BaseEntryRestoreView.as_view(model=Reply),
         name="forum_restore_reply",
     ),
 ]
