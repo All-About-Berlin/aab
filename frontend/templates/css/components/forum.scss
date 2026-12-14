@@ -37,6 +37,12 @@
             color: inherit;
         }
 
+        // "This post is deleted" on user profiles, for staff users only
+        .notice{
+            grid-column: 1 / -1;
+            margin: 0;
+        }
+
         @include only-phone{
             grid-template-areas: "title" "meta";
             .post-meta{

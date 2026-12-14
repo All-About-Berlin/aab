@@ -1,7 +1,7 @@
 {% if posts %}
 	<ol class="h-feed" aria-label="Posts">
 		{% for post in posts %}
-			<li class="post h-entry{% if post.is_removed %} deleted{% endif %}">
+			<li class="post h-entry{% if post.is_removed %} removed{% endif %}">
 				<h3 class="post-title"><a class="u-url p-name" href="{{ SITE_URL }}{{ url('forum_post', post.pk) }}">{{ post.title }}</a></h3>
 				<div class="post-meta" aria-label="Post author, publication date and category">
 					<div aria-label="{{ post.reply_count }} repl{{ post.reply_count|pluralize('y,ies') }}" title="{{ post.reply_count }} repl{{ post.reply_count|pluralize('y,ies') }}">
@@ -18,6 +18,22 @@
 						</div>
 					{% endif %}
 				</div>
+				{% if post.user_can_restore(user) %}
+					<form class="notice warning" method="post" action="{{ url('forum_restore_post', post.pk) }}">
+						{{ csrf_input }}
+						<button type="submit" class="button link">Undo</button>
+						{% if post.removal_reason == 'user_banned' %}
+							This post was removed because its author was banned.
+						{% elif post.removal_reason == 'removed_by_moderator' %}
+							This post was removed by a moderator.
+						{% elif post.removal_reason == 'removed_by_user' %}
+							This post was removed by its author.
+						{% else %}
+							This post was removed.
+						{% endif %}
+						Users can't see it.
+					</form>
+				{% endif %}
 			</li>
 		{% endfor %}
 	</ol>

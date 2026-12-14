@@ -598,7 +598,10 @@ class UserProfileView(LoginRequiredMixin, DetailView):
             reply_count=Count("replies"),
         ).order_by("-creation_date")
         if self.request.user.is_staff:
+            # Staff sees number of reports, removed posts
             posts = annotate_posts_with_report_info(posts)
+        else:
+            posts = posts.visible()
 
         replies = user.forum_replies.with_author_and_reports().order_by("-creation_date")
         if not self.request.user.is_staff:
