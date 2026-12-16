@@ -27,30 +27,29 @@ class User(AbstractUser):
         self.save()
         if remove_posts_and_comments:
             now = timezone.now()
-            self.forum_posts.filter(removal_date__isnull=True).update(
-                removal_date=now, removal_reason=RemovalReason.USER_BANNED, modification_date=now
-            )
-            replies_to_remove = self.forum_replies.filter(removal_date__isnull=True)
-            parent_post_ids = list(replies_to_remove.values_list("post_id", flat=True).distinct())
-            replies_to_remove.update(removal_date=now, removal_reason=RemovalReason.USER_BANNED, modification_date=now)
-
-            # Invalidates the cache
-            Post.objects.filter(pk__in=parent_post_ids).update(modification_date=now)
+            # Don't batch those queries! Signals rely on individual save() calls
+            for post in self.forum_posts.filter(removal_date__isnull=True):
+                post.removal_date = now
+                post.removal_reason = RemovalReason.USER_BANNED
+                post.save()
+            for reply in self.forum_replies.filter(removal_date__isnull=True):
+                reply.removal_date = now
+                reply.removal_reason = RemovalReason.USER_BANNED
+                reply.save()
 
     @transaction.atomic
     def unban(self) -> None:
         self.is_active = True
         self.save()
-        now = timezone.now()
-        self.forum_posts.filter(removal_reason=RemovalReason.USER_BANNED).update(
-            removal_date=None, removal_reason="", modification_date=now
-        )
-        replies_to_restore = self.forum_replies.filter(removal_reason=RemovalReason.USER_BANNED)
-        parent_post_ids = list(replies_to_restore.values_list("post_id", flat=True).distinct())
-        replies_to_restore.update(removal_date=None, removal_reason="", modification_date=now)
-
-        # Invalidates the cache
-        Post.objects.filter(pk__in=parent_post_ids).update(modification_date=now)
+        # Don't batch those queries! Signals rely on individual save() calls
+        for post in self.forum_posts.filter(removal_reason=RemovalReason.USER_BANNED):
+            post.removal_date = None
+            post.removal_reason = ""
+            post.save()
+        for reply in self.forum_replies.filter(removal_reason=RemovalReason.USER_BANNED):
+            reply.removal_date = None
+            reply.removal_reason = ""
+            reply.save()
 
     def user_can_ban(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff and self.is_active and self != user
