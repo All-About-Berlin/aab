@@ -405,7 +405,7 @@ input[type=range] {
         }
     }
 
-    > :is(label, .label):not(.checkbox):first-child + .checkbox, .input-group .checkbox:first-child{
+    > :is(label, .label):not(.checkbox):first-child + :is(.checkbox, a), .input-group .checkbox:first-child{
         padding-top: calc(var(--xs) + ((1.6 - 1.3) / 2 * var(--m))); // Align first checkbox with form fields
     }
 

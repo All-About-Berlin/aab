@@ -8,6 +8,7 @@ from allauth.account.models import EmailAddress
 from disposable_email_domains import blocklist
 from django import forms
 from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import PasswordChangeForm as BasePasswordChangeForm
 
 from forum.models import Post, Reply
 
@@ -42,6 +43,14 @@ class ResetPasswordForm(StripPlaceholdersMixin, BaseResetPasswordForm):
 
 class ResetPasswordKeyForm(StripPlaceholdersMixin, BaseResetPasswordKeyForm):
     pass
+
+
+class PasswordChangeForm(BasePasswordChangeForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["old_password"].label = "Current password"
+        self.fields["new_password2"].label = "Repeat new password"
+        self.fields["new_password2"].help_text = ""
 
 
 class ReplyForm(forms.ModelForm):

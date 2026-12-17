@@ -10,6 +10,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import PasswordChangeView as DjangoPasswordChangeView
 from django.contrib.syndication.views import Feed
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
@@ -19,14 +20,14 @@ from django.db.models.functions import Coalesce
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest, HttpResponseGone
 from django.shortcuts import redirect, render
 from django.template.defaultfilters import pluralize
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView, View
 from django.views.generic.edit import FormMixin
 
 from api.jinja2 import safe_markdown
-from forum.forms import PostForm, ReplyForm, SettingsForm
+from forum.forms import PasswordChangeForm, PostForm, ReplyForm, SettingsForm
 from forum.models import Category, FollowedPost, Post, RemovalReason, Reply, ReportedPost, ReportedReply, User
 
 
@@ -598,6 +599,16 @@ class UserSettingsView(LoginRequiredMixin, UpdateView):
 
     def get_success_url(self) -> str:
         return reverse("forum_settings")
+
+
+class PasswordChangeView(DjangoPasswordChangeView):
+    form_class = PasswordChangeForm
+    template_name = "forum/password_change.html"
+    success_url = reverse_lazy("forum_password_change")
+
+    def form_valid(self, form) -> HttpResponse:
+        messages.success(self.request, "Password changed.")
+        return super().form_valid(form)
 
 
 class UserProfileView(LoginRequiredMixin, DetailView):

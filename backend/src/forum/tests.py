@@ -1235,3 +1235,65 @@ class ReplyOnRemovedOrLockedPostTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Reply to this post")
         self.assertContains(response, "This post was removed by a moderator.")
+
+
+class PasswordChangeViewTests(TestCase):
+    def test_logged_out_user_is_redirected_to_login(self):
+        response = self.client.get(reverse("forum_password_change"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith("/forum/login"))
+
+    def test_password_changes_shows_success_message(self):
+        user = get_user_model().objects.create_user(username="alice", password="old-password-123")
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("forum_password_change"),
+            {
+                "old_password": "old-password-123",
+                "new_password1": "new-password-456",
+                "new_password2": "new-password-456",
+            },
+        )
+
+        self.assertRedirects(response, reverse("forum_password_change"), fetch_redirect_response=False)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("new-password-456"))
+        follow_up = self.client.get(reverse("forum_password_change"))
+        self.assertContains(follow_up, "Password changed.")
+
+    def test_error_old_password_incorrect(self):
+        user = get_user_model().objects.create_user(username="alice", password="old-password-123")
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("forum_password_change"),
+            {
+                "old_password": "wrong-password",
+                "new_password1": "new-password-456",
+                "new_password2": "new-password-456",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("old-password-123"))
+
+    def test_error_new_passwords_differ(self):
+        user = get_user_model().objects.create_user(username="alice", password="old-password-123")
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("forum_password_change"),
+            {
+                "old_password": "old-password-123",
+                "new_password1": "new-password-456",
+                "new_password2": "different-password-789",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "didn’t match")
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("old-password-123"))
