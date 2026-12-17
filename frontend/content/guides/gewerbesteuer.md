@@ -32,7 +32,7 @@ To calculate your trade tax:
 > 1. **€{{45678|cur}} per year profit**, rounded down to €{{45600|cur}}
 > 2. €{{45600|cur}} - €{{GEWERBESTEUER_FREIBETRAG|cur}} tax-free amount = €{{(45600 - GEWERBESTEUER_FREIBETRAG)|cur}} taxable profit
 > 3. €{{(45600 - GEWERBESTEUER_FREIBETRAG)|cur}} × {{GEWERBESTEUER_RATE}}% = €{{((45600 - GEWERBESTEUER_FREIBETRAG)*GEWERBESTEUER_RATE/100)|cur}}
-> 4. €{{((45600 - GEWERBESTEUER_FREIBETRAG)*GEWERBESTEUER_RATE/100)|cur}} × 410% = **€{{((45600 - GEWERBESTEUER_FREIBETRAG)*GEWERBESTEUER_RATE*GEWERBESTEUER_HEBESATZ_BERLIN/100)|cur}} trade tax**
+> 4. €{{((45600 - GEWERBESTEUER_FREIBETRAG)*GEWERBESTEUER_RATE/100)|cur}} × 410% = **€{{((45600 - GEWERBESTEUER_FREIBETRAG)*GEWERBESTEUER_RATE/100*GEWERBESTEUER_HEBESATZ_BERLIN/100)|cur}} trade tax**
 
 If you are a sole proprietor (*Einzelunternehmer*), you get an income tax credit for the trade tax you pay.[^3] **You pay {{GEWERBESTEUER_RATE_BERLIN}}% trade tax, but you get {{ (GEWERBESTEUER_RATE * GEWERBESTEUER_TAX_CREDIT) }}% income tax back.** In other words, you only pay {{GEWERBESTEUER_EXTRA_COST_BERLIN}}% more taxes in total.
 
