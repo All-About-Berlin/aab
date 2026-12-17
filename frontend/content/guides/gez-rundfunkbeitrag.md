@@ -21,7 +21,7 @@ The German TV tax costs **€{{RUNDFUNKBEITRAG_FEE|cur}} per household per month
 
 ### Do I really have to pay it?
 
-**Yes.** Every household must pay the TV tax. If you don't pay, the *Beitragsservice* will send a collection agency. It will be much more expensive, and it will affect your [[Schufa]] score.[^8]
+**Yes.** Every household must pay the TV tax. If you don't pay, the *Beitragsservice* will send a collection agency. It will be much more expensive, and it will affect your *[[Schufa]]* score.[^8]
 
 Some people try not to pay, and it rarely works. Some people went to jail because they refused to pay.[^2]
 
