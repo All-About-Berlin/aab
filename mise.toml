@@ -171,17 +171,6 @@ scripts/publish_newsletter.py "${usage_slug}"
 description = "Fetches, deduplicates, filters and curates German/Berlin news from the last 45 days"
 run = "scripts/get_monthly_digest.py $@"
 
-[tasks.create-screenshot-grid]
-description = "Create a grid with screenshots of every page format, to compare for consistency"
-depends = ["wait-for-frontend"]
-usage = '''
-arg "[output]" help="Output PNG path (default: ~/Downloads/page-grid.png)"
-'''
-run = """
-scripts/make_screenshot_grid.py "${usage_output:-$HOME/Downloads/page-grid.png}"
-open "${usage_output:-$HOME/Downloads/page-grid.png}"
-"""
-
 # = TEST =======================================================================
 
 [tasks.test-api]
