@@ -14,6 +14,8 @@ date_created: 2026-11-25
 
 ## What's new in Germany
 
+- [New E-Scooter rules](https://www.adac.de/news/neu-in-2027-aenderungen-fuer-autofahrer/#neue-regeln-fuer-e-scooter)
+
 ### On my radar
 
 - ...
