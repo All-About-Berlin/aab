@@ -192,7 +192,7 @@ body > header {
         }
 
         // Remove gap before content
-        + main > :is(article):first-child{
+        + main > :is(article, form):first-child{
             margin-top: calc(var(--m) * -1);
         }
     }
