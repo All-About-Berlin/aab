@@ -46,13 +46,10 @@ FEEDS: tuple[tuple[str, str], ...] = (
     ("checkpoint", "https://checkpoint.tagesspiegel.de/feed"),
     ("morgenpost", "https://www.morgenpost.de/rss"),
     ("berliner-zeitung", "https://www.berliner-zeitung.de/feed.xml"),
-    ("tip-berlin", "https://www.tip-berlin.de/feed/"),
     ("taz", "https://taz.de/!p4608;rss/"),
     ("berliner-abendblatt", "https://berliner-abendblatt.de/feed"),
-    ("berliner-woche", "https://www.berliner-woche.de/rss"),
     ("entwicklungsstadt", "https://entwicklungsstadt.de/feed/"),
     ("berlinspectator", "https://berlinspectator.com/feed/"),
-    ("qiez", "https://www.qiez.de/feed/"),
     # German national news
     ("tagesschau", "https://www.tagesschau.de/xml/rss2/"),
     ("spiegel", "https://www.spiegel.de/schlagzeilen/index.rss"),
@@ -61,7 +58,6 @@ FEEDS: tuple[tuple[str, str], ...] = (
     ("sz", "https://rss.sueddeutsche.de/rss/Alles"),
     ("welt", "https://www.welt.de/feeds/latest.rss"),
     ("stern", "https://www.stern.de/feed/standard/all/"),
-    ("focus", "https://rss.focus.de/"),
     ("fr", "https://www.fr.de/rssfeed.rdf"),
     ("merkur", "https://www.merkur.de/rssfeed.rdf"),
     ("augsburger-allgemeine", "https://www.augsburger-allgemeine.de/rss/"),
@@ -151,7 +147,6 @@ SOURCE_LABELS: dict[str, str] = {
     "augsburger-allgemeine": "Augsburger Allgemeine, regional daily in Bavaria/Swabia",
     "berlin-life": "The Berlin Life, expat newsletter",
     "berliner-abendblatt": "Berliner Abendblatt, free Berlin weekly",
-    "berliner-woche": "Berliner Woche, Berlin neighbourhood weekly",
     "berliner-zeitung": "Berliner Zeitung, Berlin daily newspaper",
     "berlinspectator": "Berlin Spectator, English-language Berlin blog",
     "buzer": "buzer.de, German law tracker",
@@ -162,7 +157,6 @@ SOURCE_LABELS: dict[str, str] = {
     "entwicklungsstadt": "Entwicklungsstadt Berlin, urban development blog",
     "events-weekly": "Berlin Events Weekly, weekly event roundup",
     "faz": "Frankfurter Allgemeine Zeitung, conservative national daily",
-    "focus": "Focus, national weekly magazine",
     "fr": "Frankfurter Rundschau, centre-left national daily",
     "gesetze": "Bundesgesetzblatt, federal law gazette",
     "handelsblatt": "Handelsblatt, national business daily",
@@ -175,7 +169,6 @@ SOURCE_LABELS: dict[str, str] = {
     "morgenpost": "Berliner Morgenpost, Berlin daily newspaper",
     "n-tv": "n-tv, national news TV channel",
     "netzpolitik": "netzpolitik.org, digital rights and tech policy blog",
-    "qiez": "QIEZ, Berlin city magazine",
     "rbb24-aktuell": "rbb24, Berlin-Brandenburg public broadcaster, breaking news",
     "rbb24-politik": "rbb24 Politics, Berlin-Brandenburg public broadcaster",
     "rbb24-wirtschaft": "rbb24 Business, Berlin-Brandenburg public broadcaster",
@@ -189,7 +182,6 @@ SOURCE_LABELS: dict[str, str] = {
     "taz": "taz, left-wing national daily newspaper",
     "thelocal-berlin": "The Local Berlin, news about Berlin",
     "thelocal-de": "The Local Germany, news about Germany",
-    "tip-berlin": "tip Berlin, Berlin city magazine",
     "welt": "Die Welt, conservative national daily",
     "wiwo": "WirtschaftsWoche, national business weekly",
     "zdf": "ZDF, national public TV news",
@@ -203,7 +195,7 @@ FEED_FETCH_WORKERS = 10
 WINDOW_DAYS = 45
 FUZZY_MATCH_THRESHOLD = 85
 
-OPENAI_MODEL = "gpt-5-mini"
+OPENAI_MODEL = "gpt-6-luna"
 CLASSIFY_BATCH_SIZE = 30
 CLASSIFY_WORKERS = 4
 
