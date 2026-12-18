@@ -84,6 +84,9 @@
 							<hr role="separator">
 							<a href="{{ url('forum_user', user.username) }}" role="menuitem">Profile</a>
 							<a href="{{ url('forum_settings') }}" role="menuitem">Settings</a>
+							{% if user.is_superuser %}
+								<a href="{{ url('forum_admin_settings') }}" role="menuitem">Admin settings</a>
+							{% endif %}
 							<a href="{{ url('account_logout') }}" role="menuitem">Log out</a>
 						</div>
 					</div>

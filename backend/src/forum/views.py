@@ -27,8 +27,18 @@ from django.views.generic import CreateView, DetailView, ListView, TemplateView,
 from django.views.generic.edit import FormMixin
 
 from api.jinja2 import safe_markdown
-from forum.forms import PasswordChangeForm, PostForm, ReplyForm, SettingsForm
-from forum.models import Category, FollowedPost, Post, RemovalReason, Reply, ReportedPost, ReportedReply, User
+from forum.forms import AdminSettingsForm, PasswordChangeForm, PostForm, ReplyForm, SettingsForm
+from forum.models import (
+    Category,
+    FollowedPost,
+    ForumAdminSettings,
+    Post,
+    RemovalReason,
+    Reply,
+    ReportedPost,
+    ReportedReply,
+    User,
+)
 
 
 RATE_LIMIT_INTERVAL = timedelta(minutes=1)
@@ -224,6 +234,17 @@ class StaffRequiredMixin(LoginRequiredMixin):
         return super().dispatch(request, *args, **kwargs)
 
 
+class AdminRequiredMixin(LoginRequiredMixin):
+    """
+    Only admins (is_superuser)
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.is_superuser:
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+
+
 class IndexView(VersionedCacheMixin, ListView):
     template_name = "forum/index.html"
     paginate_by = settings.RESULTS_PER_PAGE
@@ -302,9 +323,14 @@ class RulesView(TemplateView):
     template_name = "forum/rules.html"
 
 
-class PostNewView(LoginRequiredMixin, CreateView):
+class PostCreateView(LoginRequiredMixin, CreateView):
     form_class = PostForm
     template_name = "forum/newPost.html"
+
+    def post(self, request, *args, **kwargs):
+        if not request.user.can_post():
+            raise PermissionDenied
+        return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
         try:
@@ -557,6 +583,9 @@ class BaseEntryRestoreView(StaffRequiredMixin, View):
 
 
 class UserSignupView(BaseSignupView):
+    def closed(self) -> HttpResponse:
+        return self.render_to_response(self.get_context_data(signup_closed=True))
+
     def form_valid(self, form) -> HttpResponse:
         try:
             apply_rate_limit(User, User(signup_ip=self.request.META.get("HTTP_X_REAL_IP")))
@@ -620,6 +649,22 @@ class PasswordChangeView(DjangoPasswordChangeView):
     def form_valid(self, form) -> HttpResponse:
         messages.success(self.request, "Password changed.")
         return super().form_valid(form)
+
+
+class AdminSettingsView(AdminRequiredMixin, UpdateView):
+    model = ForumAdminSettings
+    form_class = AdminSettingsForm
+    template_name = "forum/admin_settings.html"
+
+    def get_object(self, queryset=None) -> ForumAdminSettings:
+        return ForumAdminSettings.load()
+
+    def form_valid(self, form) -> HttpResponse:
+        messages.success(self.request, "Admin settings saved.")
+        return super().form_valid(form)
+
+    def get_success_url(self) -> str:
+        return reverse("forum_admin_settings")
 
 
 class UserProfileView(LoginRequiredMixin, DetailView):

@@ -15,52 +15,56 @@
 		</nav>
 	</div>
 
-	<form method="post" action="{{ url('forum_new_post') }}">
-		{{ csrf_input }}
-		{% for error in form.non_field_errors() %}
-			<p class="notice error">{{ error }}</p>
-		{% endfor %}
-		<div class="form-group">
-			<label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
-			{{ form.title }}
-			{% if form.title.errors %}
-				<span class="input-instructions error">{{ form.title.errors|first }}</span>
-			{% endif %}
-		</div>
-		<div class="form-group">
-			<label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
-			{{ form.body }}
-			{% if form.body.errors %}
-				<span class="input-instructions error">{{ form.body.errors|first }}</span>
-			{% else %}
-				<span class="input-instructions">Be kind, be helpful, and follow <a target="_blank" href="{{ url('forum_rules') }}">the rules</a>. Use <a target="_blank" href="https://www.markdownguide.org/cheat-sheet/" rel="external nofollow">markdown</a> to format text.</span>
-			{% endif %}
-		</div>
-		<div class="form-group">
-			<label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
-			{{ form.category }}
-			{% if form.category.errors %}
-				<span class="input-instructions error">{{ form.category.errors|first }}</span>
-			{% endif %}
-		</div>
-		{% if user.email_notifications %}
+	{% if user.can_post() %}
+		<form method="post" action="{{ url('forum_new_post') }}">
+			{{ csrf_input }}
+			{% for error in form.non_field_errors() %}
+				<p class="notice error">{{ error }}</p>
+			{% endfor %}
 			<div class="form-group">
-				<span class="label">Notifications</span>
-				<label class="checkbox">
-					<input type="checkbox" name="follow_post" {% if form.follow_post.value() %}checked{% endif %}>
-					Follow this post
-				</label>
-				<span class="input-instructions">
-					Get notified when someone replies. See your <a href="{{ url('forum_settings') }}#notifications">notification settings</a>.
-				</span>
+				<label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+				{{ form.title }}
+				{% if form.title.errors %}
+					<span class="input-instructions error">{{ form.title.errors|first }}</span>
+				{% endif %}
 			</div>
-		{% else %}
-		<hr>
-			<p class="input-instructions">You have turned off email notifications. You will not get an email if someone replies to your post.</p>
-		{% endif %}
-		<div class="buttons bar">
-			<button type="submit" class="button primary">Create post</button>
-		</div>
-	</form>
+			<div class="form-group">
+				<label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+				{{ form.body }}
+				{% if form.body.errors %}
+					<span class="input-instructions error">{{ form.body.errors|first }}</span>
+				{% else %}
+					<span class="input-instructions">Be kind, be helpful, and follow <a target="_blank" href="{{ url('forum_rules') }}">the rules</a>. Use <a target="_blank" href="https://www.markdownguide.org/cheat-sheet/" rel="external nofollow">markdown</a> to format text.</span>
+				{% endif %}
+			</div>
+			<div class="form-group">
+				<label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+				{{ form.category }}
+				{% if form.category.errors %}
+					<span class="input-instructions error">{{ form.category.errors|first }}</span>
+				{% endif %}
+			</div>
+			{% if user.email_notifications %}
+				<div class="form-group">
+					<span class="label">Notifications</span>
+					<label class="checkbox">
+						<input type="checkbox" name="follow_post" {% if form.follow_post.value() %}checked{% endif %}>
+						Follow this post
+					</label>
+					<span class="input-instructions">
+						Get notified when someone replies. See your <a href="{{ url('forum_settings') }}#notifications">notification settings</a>.
+					</span>
+				</div>
+			{% else %}
+			<hr>
+				<p class="input-instructions">You have turned off email notifications. You will not get an email if someone replies to your post.</p>
+			{% endif %}
+			<div class="buttons bar">
+				<button type="submit" class="button primary">Create post</button>
+			</div>
+		</form>
+	{% else %}
+		<p class="login-paragraph">Posting is temporarily disabled. Try again in a few hours.</p>
+	{% endif %}
 </article>
 {% endblock %}

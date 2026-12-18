@@ -119,6 +119,8 @@
 		{% endif %}
 		{% if post.is_locked %}
 			<p class="login-paragraph">This post is locked. New replies are not allowed.</p>
+		{% elif not user.can_reply() %}
+			<p class="login-paragraph">Replying is temporarily disabled. Try again in a few hours.</p>
 		{% endif %}
 	{% else %}
 		<hr>
@@ -141,14 +143,19 @@
 		{% include "forum/_pagination.html" %}
 		{% if post.is_locked %}
 			<hr>
-			<div class="login-paragraph" data-nosnippet>
+			<p class="login-paragraph" data-nosnippet>
 				This post is locked. New replies are not allowed.
-			</div>
+			</p>
+		{% elif user.is_authenticated and not user.can_reply() %}
+			<hr>
+			<p class="login-paragraph" data-nosnippet>
+				Replying is temporarily disabled. Try again in a few hours.
+			</p>
 		{% elif not user.is_authenticated %}
 			<hr>
-			<div class="login-paragraph" data-nosnippet>
+			<p class="login-paragraph" data-nosnippet>
 				To reply, <a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}">log in</a> or <a href="{{ url('account_signup') }}">create an account</a>.
-			</div>
+			</p>
 		{% endif %}
 	{% endif %}
 </article>

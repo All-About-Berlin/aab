@@ -1,13 +1,18 @@
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.account.models import EmailAddress
 from django.contrib import messages
+from django.http import HttpRequest
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
 
 from forms.utils import send_email
+from forum.models import ForumAdminSettings
 
 
 class ForumAccountAdapter(DefaultAccountAdapter):
+    def is_open_for_signup(self, request: HttpRequest) -> bool:
+        return not ForumAdminSettings.load().disable_signup
+
     def save_user(self, request, user, form, commit=True):
         user.signup_ip = request.META.get("HTTP_X_REAL_IP")
         return super().save_user(request, user, form, commit=commit)

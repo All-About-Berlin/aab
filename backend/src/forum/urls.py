@@ -31,9 +31,10 @@ urlpatterns = [
     path("forum/users/<str:username>", views.UserProfileView.as_view(), name="forum_user"),
     path("forum/users/<str:username>/ban", views.UserBanView.as_view(), name="forum_ban_user"),
     path("forum/users/<str:username>/unban", views.UserUnbanView.as_view(), name="forum_unban_user"),
-    path("forum/new", views.PostNewView.as_view(), name="forum_new_post"),
+    path("forum/new", views.PostCreateView.as_view(), name="forum_new_post"),
     path("forum/settings", views.UserSettingsView.as_view(), name="forum_settings"),
     path("forum/settings/password", views.PasswordChangeView.as_view(), name="forum_password_change"),
+    path("forum/settings/admin", views.AdminSettingsView.as_view(), name="forum_admin_settings"),
     path("forum/notifications/off", views.UserTurnOffNotificationsView.as_view(), name="forum_turn_off_notifications"),
     path(
         "forum/<int:pk>/unfollow",

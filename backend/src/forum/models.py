@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, AbstractUser, AnonymousUser
+from django.core.cache import cache
 from django.core.validators import MaxLengthValidator, MinLengthValidator
 from django.db import models, transaction
 from django.urls import reverse
@@ -17,6 +20,31 @@ class User(AbstractUser):
     @property
     def display_username(self) -> str:
         return f"@{self.username}"
+
+    @property
+    def is_new(self) -> bool:
+        # New users can have restricted permissions or lower rate limits
+        return self.date_joined >= timezone.now() - timedelta(hours=24)
+
+    def can_post(self) -> bool:
+        if self.is_staff:
+            return True
+        admin_settings = ForumAdminSettings.load()
+        if admin_settings.disable_posting:
+            return False
+        if admin_settings.readonly_new_users and self.is_new:
+            return False
+        return True
+
+    def can_reply(self) -> bool:
+        if self.is_staff:
+            return True
+        admin_settings = ForumAdminSettings.load()
+        if admin_settings.disable_replying:
+            return False
+        if admin_settings.readonly_new_users and self.is_new:
+            return False
+        return True
 
     def get_absolute_url(self) -> str:
         return reverse("forum_user", args=[self.username])
@@ -176,7 +204,9 @@ class Post(BaseEntry):
         return self
 
     def user_can_reply(self, user: AbstractBaseUser | AnonymousUser) -> bool:
-        return user.is_authenticated and not self.is_locked and not self.is_removed
+        if not user.is_authenticated or self.is_locked or self.is_removed:
+            return False
+        return user.can_reply()
 
     def user_can_lock(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff and not self.is_removed
@@ -258,3 +288,30 @@ class ReportedReply(models.Model):
 
     class Meta:
         unique_together = ("reported_by", "reply")
+
+
+class ForumAdminSettings(models.Model):
+    """
+    Singleton for forum-wide settings that can be changed from the UI
+    """
+
+    CACHE_KEY = "forum_admin_settings"
+
+    disable_signup = models.BooleanField(default=False)
+    disable_posting = models.BooleanField(default=False)
+    disable_replying = models.BooleanField(default=False)
+    readonly_new_users = models.BooleanField(default=False)
+
+    def save(self, *args, **kwargs) -> None:
+        self.pk = 1
+        super().save(*args, **kwargs)
+        transaction.on_commit(lambda: cache.set(self.CACHE_KEY, self))
+
+    @classmethod
+    def load(cls) -> "ForumAdminSettings":
+        # Only hit the DB once per thread
+        instance = cache.get(cls.CACHE_KEY)
+        if instance is None:
+            instance, _ = cls.objects.get_or_create(pk=1)
+            cache.set(cls.CACHE_KEY, instance)
+        return instance

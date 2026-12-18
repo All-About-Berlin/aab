@@ -49,6 +49,12 @@
 		<span class="label">Password</span>
 		<a class="internal-link" href="{{ url('forum_password_change') }}">Change your password</a>
 	</div>
+	{% if user.is_superuser %}
+		<div class="form-group">
+			<span class="label">Admin settings</span>
+			<a class="internal-link" href="{{ url('forum_admin_settings') }}">Change forum settings</a>
+		</div>
+	{% endif %}
 	<div class="buttons bar">
 		<button type="submit" class="button primary">Save settings</button>
 	</div>

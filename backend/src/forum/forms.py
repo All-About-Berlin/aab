@@ -10,7 +10,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordChangeForm as BasePasswordChangeForm
 
-from forum.models import Post, Reply
+from forum.models import ForumAdminSettings, Post, Reply
 
 
 class StripPlaceholdersMixin:
@@ -28,6 +28,7 @@ class SignupForm(StripPlaceholdersMixin, BaseSignupForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].help_text = "3 to 20 characters. Only letters, numbers, dots, dashes and underscores."
+        self.fields["password2"].help_text = "At least 6 characters, but more is safer."
 
     def clean_email(self) -> str:
         email = super().clean_email()
@@ -91,3 +92,15 @@ class SettingsForm(forms.ModelForm):
         if EmailAddress.objects.filter(email__iexact=email, verified=True).exclude(user=self.instance).exists():
             raise forms.ValidationError("This email is already in use.")
         return email
+
+
+class AdminSettingsForm(forms.ModelForm):
+    class Meta:
+        model = ForumAdminSettings
+        fields = ["disable_signup", "disable_posting", "disable_replying", "readonly_new_users"]
+        labels = {
+            "disable_signup": "Disable account creation",
+            "disable_posting": "Disable posting for everyone",
+            "disable_replying": "Disable replying for everyone",
+            "readonly_new_users": "Disable posting and replying for accounts under a day old",
+        }

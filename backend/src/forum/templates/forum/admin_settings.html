@@ -1,0 +1,45 @@
+{% extends "forum/layout.html" %}
+
+{% block page_title %}Admin settings - All About Berlin forum{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<form class="section" method="post" action="{{ url('forum_admin_settings') }}">
+	<h1>Admin settings</h1>
+	<div class="post-meta">
+		<nav class="breadcrumbs" aria-label="Breadcrumbs">
+			<i class="icon folder" aria-hidden="true"></i>
+			<ol>
+				<li><a href="{{ url('forum_index') }}">Forum</a></li>
+				<li><a href="{{ url('forum_settings') }}">Settings</a></li>
+				<li>Admin</li>
+			</ol>
+		</nav>
+	</div>
+	{{ csrf_input }}
+	{% include "forum/_messages.html" %}
+	<div class="form-group">
+		<span class="label">Lockdown mode</span>
+		<label class="checkbox">
+			{{ form.disable_signup }}
+			{{ form.disable_signup.label }}
+		</label>
+		<label class="checkbox">
+			{{ form.disable_posting }}
+			{{ form.disable_posting.label }}
+		</label>
+		<label class="checkbox">
+			{{ form.disable_replying }}
+			{{ form.disable_replying.label }}
+		</label>
+		<label class="checkbox">
+			{{ form.readonly_new_users }}
+			{{ form.readonly_new_users.label }}
+		</label>
+		<span class="input-instructions">Restrictions do not affect moderators.</span>
+	</div>
+	<div class="buttons bar">
+		<button type="submit" class="button primary">Save settings</button>
+	</div>
+</form>
+{% endblock %}

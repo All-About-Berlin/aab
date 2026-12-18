@@ -14,8 +14,11 @@
 			</ol>
 		</nav>
 	</div>
-	<p>Create an account to participate in our community. If you already have an account, <a href="{{ url('account_login') }}">log in</a>.</p>
+	<p>Create an account to participate in the forum. If you already have an account, <a href="{{ url('account_login') }}">log in</a>.</p>
 	<hr>
+	{% if signup_closed|default %}
+		<p class="notice error"><strong>Sign-ups are paused</strong> while we deal with a spam attack. Try again in a few hours.</p>
+	{% endif %}
 	<form method="post" action="{{ url('account_signup') }}">
 		{{ csrf_input }}
 		{% include "account/formBody.html" %}
@@ -23,7 +26,7 @@
 			<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
 		{% endif %}
 		<div class="buttons bar">
-			<button type="submit" class="button primary">Create account</button>
+			<button type="submit" class="button primary" {% if signup_closed|default %}disabled{% endif %}>Create account</button>
 		</div>
 	</form>
 </article>
