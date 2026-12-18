@@ -408,6 +408,8 @@ class PostReportView(LoginRequiredMixin, View):
         post = Post.objects.visible().filter(pk=pk).first()
         if post is None:
             raise Http404
+        if post.author_id == request.user.pk:
+            return HttpResponseBadRequest()
         try:
             apply_rate_limit(ReportedPost, request.user)
         except RateLimitError as error:
@@ -500,6 +502,8 @@ class ReplyReportView(LoginRequiredMixin, View):
         reply = Reply.objects.visible().filter(pk=pk).first()
         if reply is None:
             raise Http404
+        if reply.author_id == request.user.pk:
+            return HttpResponseBadRequest()
         try:
             apply_rate_limit(ReportedReply, request.user)
         except RateLimitError as error:

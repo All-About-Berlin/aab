@@ -1081,6 +1081,46 @@ class RateLimitTests(TestCase):
         self.assertTrue(ReportedPost.objects.filter(reported_by=reporter, post=post_to_report).exists())
 
 
+class SelfReportTests(TestCase):
+    def test_reporting_own_post_returns_400(self):
+        user = get_user_model().objects.create_user(username="alice")
+        post = Post.objects.create(author=user, title="My own post", body="This is the body of the post")
+        self.client.force_login(user)
+
+        response = self.client.post(reverse("forum_report_post", args=[post.pk]))
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(ReportedPost.objects.filter(reported_by=user, post=post).exists())
+
+    def test_reporting_own_reply_returns_400(self):
+        user = get_user_model().objects.create_user(username="alice")
+        post = Post.objects.create(author=user, title="My own post", body="This is the body of the post")
+        reply = Reply.objects.create(author=user, post=post, body="My own reply body")
+        self.client.force_login(user)
+
+        response = self.client.post(reverse("forum_report_reply", args=[reply.pk]))
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(ReportedReply.objects.filter(reported_by=user, reply=reply).exists())
+
+    def test_user_can_report_returns_false_for_own_content(self):
+        user = get_user_model().objects.create_user(username="alice")
+        post = Post.objects.create(author=user, title="My own post", body="This is the body of the post")
+        reply = Reply.objects.create(author=user, post=post, body="My own reply body")
+
+        self.assertFalse(post.user_can_report(user))
+        self.assertFalse(reply.user_can_report(user))
+
+    def test_user_can_report_returns_true_for_someone_elses_content(self):
+        author = get_user_model().objects.create_user(username="alice")
+        other = get_user_model().objects.create_user(username="bob")
+        post = Post.objects.create(author=author, title="Alice's post", body="This is the body of the post")
+        reply = Reply.objects.create(author=author, post=post, body="Alice's reply body")
+
+        self.assertTrue(post.user_can_report(other))
+        self.assertTrue(reply.user_can_report(other))
+
+
 class BanPermissionTests(TestCase):
     def setUp(self):
         self.regular = get_user_model().objects.create_user(username="regular")

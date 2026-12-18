@@ -139,7 +139,12 @@ class BaseEntry(models.Model):
         return user.is_staff and self.is_removed
 
     def user_can_report(self, user: AbstractBaseUser | AnonymousUser) -> bool:
-        return user.is_authenticated and not self.is_removed and not self.is_reported_by(user)
+        return (
+            user.is_authenticated
+            and self.author_id != user.pk
+            and not self.is_removed
+            and not self.is_reported_by(user)
+        )
 
     def user_can_undo_report(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return self.is_reported_by(user)
