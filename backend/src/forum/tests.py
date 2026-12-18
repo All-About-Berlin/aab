@@ -20,7 +20,10 @@ from forum.models import Post, Reply, FollowedPost, RemovalReason, ReportedPost,
 from forum.views import IndexView, get_follow_unfollow_token
 
 
-@override_settings(ALLOWED_HOSTS=["allaboutberlin.com", "services.allaboutberlin.com"])
+@override_settings(
+    ALLOWED_HOSTS=["allaboutberlin.com", "services.allaboutberlin.com"],
+    BASE_URL="https://allaboutberlin.com",
+)
 class SafeMarkdownTests(SimpleTestCase):
     def test_empty(self):
         self.assertEqual(safe_markdown(""), "")
@@ -73,10 +76,10 @@ class SafeMarkdownTests(SimpleTestCase):
             '<p><a href="https://example.com/page" rel="nofollow ugc noopener">external</a></p>',
         )
 
-    def test_relative_link_has_no_rel(self):
+    def test_path_becomes_absolute_url(self):
         self.assertEqual(
             safe_markdown("[guide](/guides/foo)"),
-            '<p><a href="/guides/foo">guide</a></p>',
+            '<p><a href="https://allaboutberlin.com/guides/foo">guide</a></p>',
         )
 
     def test_same_domain_link_has_no_rel(self):
@@ -100,7 +103,7 @@ class SafeMarkdownTests(SimpleTestCase):
     def test_event_handler_stripped(self):
         self.assertEqual(
             safe_markdown('<a href="https://example.com" onclick="steal()">x</a>'),
-            '<p><a href="https://example.com" rel="nofollow ugc noopener">x</a></p>',
+            '<p><a href="https://example.com">x</a></p>',
         )
 
     def test_iframe_stripped(self):

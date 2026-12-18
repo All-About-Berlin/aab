@@ -18,6 +18,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PrefixLoader, StrictUndefined
+from markdown.extensions import Extension
+from markdown.treeprocessors import Treeprocessor
 
 
 class Jinja2Templates(Jinja2):
@@ -52,24 +54,26 @@ SAFE_MARKDOWN_TAGS = {
 SAFE_MARKDOWN_ATTRIBUTES = {"a": {"href", "rel"}}
 
 
-def is_external_href(href: str) -> bool:
+def is_external_url(href: str) -> bool:
     parsed = urlparse(href)
     if not parsed.scheme or not parsed.netloc:
         return False
     return parsed.hostname not in settings.ALLOWED_HOSTS
 
 
-def add_external_link_rel(html: str) -> str:
-    def replace(match):
-        attrs = match.group(1)
-        if "rel=" in attrs:
-            return match.group(0)
-        href_match = re.search(r'href="([^"]*)"', attrs)
-        if not href_match or not is_external_href(href_match.group(1)):
-            return match.group(0)
-        return f'<a{attrs} rel="nofollow ugc noopener">'
+class LinkProcessor(Treeprocessor):
+    def run(self, root):
+        for el in root.iter("a"):
+            href = el.get("href", "")
+            if href.startswith("/"):
+                el.set("href", settings.BASE_URL + href)
+            if is_external_url(href):
+                el.set("rel", "nofollow ugc noopener")
 
-    return re.sub(r"<a\b([^>]*)>", replace, html)
+
+class LinkExtension(Extension):
+    def extendMarkdown(self, md):
+        md.treeprocessors.register(LinkProcessor(md), "links", 15)
 
 
 def safe_markdown(value: str) -> str:
@@ -78,7 +82,7 @@ def safe_markdown(value: str) -> str:
 
     html = markdown.markdown(
         value,
-        extensions=["fenced_code", "nl2br", "sane_lists", "tables"],
+        extensions=["fenced_code", "nl2br", "sane_lists", "tables", LinkExtension()],
     )
     cleaned = nh3.clean(
         html,
@@ -86,7 +90,7 @@ def safe_markdown(value: str) -> str:
         attributes=SAFE_MARKDOWN_ATTRIBUTES,
         link_rel=None,
     )
-    return mark_safe(add_external_link_rel(cleaned))
+    return mark_safe(cleaned)
 
 
 def short_datetime(value):
