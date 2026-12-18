@@ -691,7 +691,12 @@ class SignupRateLimitTests(TestCase):
 
         response = self.submit_signup_form(self.test_users[1], "1.2.3.4")
 
-        self.assertContains(response, "Wait a bit. You are creating too many accounts.")
+        self.assertEqual(response.status_code, 429)
+        self.assertContains(
+            response,
+            "Wait a bit. You are creating too many accounts.",
+            status_code=429,
+        )
         self.assertFalse(get_user_model().objects.filter(username=self.test_users[1]["username"]).exists())
 
     def test_signup_from_ip_used_for_recent_login_is_blocked(self):
@@ -706,7 +711,12 @@ class SignupRateLimitTests(TestCase):
 
         response = self.submit_signup_form(self.test_users[1], "1.2.3.4")
 
-        self.assertContains(response, "Wait a bit. You are creating too many accounts.")
+        self.assertEqual(response.status_code, 429)
+        self.assertContains(
+            response,
+            "Wait a bit. You are creating too many accounts.",
+            status_code=429,
+        )
         self.assertFalse(get_user_model().objects.filter(username=self.test_users[1]["username"]).exists())
 
     def test_signup_from_different_ip_succeeds(self):
@@ -727,7 +737,12 @@ class SignupRateLimitTests(TestCase):
 
         response = self.submit_signup_form(self.test_users[5], "1.2.3.4")
 
-        self.assertContains(response, "Wait a bit. You are creating too many accounts.")
+        self.assertEqual(response.status_code, 429)
+        self.assertContains(
+            response,
+            "Wait a bit. You are creating too many accounts.",
+            status_code=429,
+        )
         self.assertFalse(get_user_model().objects.filter(username=self.test_users[5]["username"]).exists())
 
     def test_banned_users_count_against_rate_limit(self):
@@ -736,7 +751,12 @@ class SignupRateLimitTests(TestCase):
 
         response = self.submit_signup_form(self.test_users[1], "1.2.3.4")
 
-        self.assertContains(response, "Wait a bit. You are creating too many accounts.")
+        self.assertEqual(response.status_code, 429)
+        self.assertContains(
+            response,
+            "Wait a bit. You are creating too many accounts.",
+            status_code=429,
+        )
         self.assertFalse(get_user_model().objects.filter(username=self.test_users[1]["username"]).exists())
 
     def test_failed_signup_submissions_do_not_count_against_rate_limit(self):

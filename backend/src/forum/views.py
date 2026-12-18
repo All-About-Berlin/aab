@@ -553,7 +553,9 @@ class UserSignupView(BaseSignupView):
             apply_rate_limit(User, User(signup_ip=self.request.META.get("HTTP_X_REAL_IP")))
         except RateLimitError as error:
             form.add_error(None, str(error))
-            return self.form_invalid(form)
+            response = self.form_invalid(form)
+            response.status_code = 429
+            return response
         return super().form_valid(form)
 
 
