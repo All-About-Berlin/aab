@@ -648,6 +648,22 @@ class SignupAndLoginIpTests(TestCase):
         self.assertEqual(user.signup_ip, "1.2.3.4")
 
 
+class BannedUserLoginTests(TestCase):
+    def test_banned_user_login_shows_error_on_login_page(self):
+        user = get_user_model().objects.create_user(username="alice", email="alice@example.com", password="abc123")
+        EmailAddress.objects.create(user=user, email="alice@example.com", verified=True, primary=True)
+        user.ban(remove_posts_and_comments=False)
+
+        response = self.client.post(
+            reverse("account_login"),
+            {"login": "alice", "password": "abc123"},
+        )
+        self.assertRedirects(response, reverse("account_login"))
+
+        follow = self.client.get(reverse("account_login"))
+        self.assertContains(follow, "This account has been banned.")
+
+
 class SignupRateLimitTests(TestCase):
     test_users = [
         {"username": "alice", "email": "alice@example.com", "password": "abc123"},
