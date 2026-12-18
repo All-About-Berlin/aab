@@ -651,6 +651,8 @@ class UserBanView(StaffRequiredMixin, View):
         user = get_user_model().objects.filter(username=username).first()
         if user is None:
             raise Http404
+        if not user.user_can_ban(request.user):
+            return HttpResponseBadRequest()
         remove_posts_and_comments = request.GET.get("remove_posts_and_comments") == "1"
         user.ban(remove_posts_and_comments=remove_posts_and_comments)
         return redirect(user)

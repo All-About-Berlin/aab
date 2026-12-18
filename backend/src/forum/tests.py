@@ -1061,6 +1061,85 @@ class RateLimitTests(TestCase):
         self.assertTrue(ReportedPost.objects.filter(reported_by=reporter, post=post_to_report).exists())
 
 
+class BanPermissionTests(TestCase):
+    def setUp(self):
+        self.regular = get_user_model().objects.create_user(username="regular")
+        self.moderator = get_user_model().objects.create_user(username="moderator", is_staff=True)
+        self.other_moderator = get_user_model().objects.create_user(username="other_mod", is_staff=True)
+        self.admin = get_user_model().objects.create_user(username="admin", is_staff=True, is_superuser=True)
+
+    def test_moderator_cannot_ban_other_moderator(self):
+        self.assertFalse(self.other_moderator.user_can_ban(self.moderator))
+
+        self.client.force_login(self.moderator)
+        response = self.client.post(reverse("forum_ban_user", args=[self.other_moderator.username]))
+
+        self.assertEqual(response.status_code, 400)
+        self.other_moderator.refresh_from_db()
+        self.assertTrue(self.other_moderator.is_active)
+
+    def test_moderator_cannot_ban_self(self):
+        self.assertFalse(self.moderator.user_can_ban(self.moderator))
+
+        self.client.force_login(self.moderator)
+        response = self.client.post(reverse("forum_ban_user", args=[self.moderator.username]))
+
+        self.assertEqual(response.status_code, 400)
+        self.moderator.refresh_from_db()
+        self.assertTrue(self.moderator.is_active)
+
+    def test_moderator_cannot_ban_admin(self):
+        self.assertFalse(self.admin.user_can_ban(self.moderator))
+
+        self.client.force_login(self.moderator)
+        response = self.client.post(reverse("forum_ban_user", args=[self.admin.username]))
+
+        self.assertEqual(response.status_code, 400)
+        self.admin.refresh_from_db()
+        self.assertTrue(self.admin.is_active)
+
+    def test_moderator_can_ban_regular_user(self):
+        self.assertTrue(self.regular.user_can_ban(self.moderator))
+
+        self.client.force_login(self.moderator)
+        response = self.client.post(reverse("forum_ban_user", args=[self.regular.username]))
+
+        self.assertEqual(response.status_code, 302)
+        self.regular.refresh_from_db()
+        self.assertFalse(self.regular.is_active)
+
+    def test_admin_can_ban_moderator(self):
+        self.assertTrue(self.moderator.user_can_ban(self.admin))
+
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("forum_ban_user", args=[self.moderator.username]))
+
+        self.assertEqual(response.status_code, 302)
+        self.moderator.refresh_from_db()
+        self.assertFalse(self.moderator.is_active)
+
+    def test_regular_user_cannot_ban(self):
+        target = get_user_model().objects.create_user(username="target")
+        self.assertFalse(target.user_can_ban(self.regular))
+
+        self.client.force_login(self.regular)
+        response = self.client.post(reverse("forum_ban_user", args=[target.username]))
+
+        self.assertEqual(response.status_code, 403)
+        target.refresh_from_db()
+        self.assertTrue(target.is_active)
+
+    def test_anonymous_user_cannot_ban(self):
+        target = get_user_model().objects.create_user(username="target")
+
+        response = self.client.post(reverse("forum_ban_user", args=[target.username]))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("account_login"), response["Location"])
+        target.refresh_from_db()
+        self.assertTrue(target.is_active)
+
+
 class UnbanTests(TestCase):
     def test_unban_does_not_restore_posts_removed_for_other_reasons(self):
         user = get_user_model().objects.create_user(username="alice")

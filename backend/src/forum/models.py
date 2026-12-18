@@ -52,7 +52,23 @@ class User(AbstractUser):
             reply.save()
 
     def user_can_ban(self, user: AbstractBaseUser | AnonymousUser) -> bool:
-        return user.is_staff and self.is_active and self != user
+        # Only mods can ban users
+        if not user.is_staff:
+            return False
+
+        # Can't ban already banned users
+        if not self.is_active:
+            return False
+
+        # Users can't ban themselves
+        if self == user:
+            return False
+
+        # Only admins can ban other mods
+        if self.is_staff and not user.is_superuser:
+            return False
+
+        return True
 
     def user_can_unban(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff and not self.is_active
