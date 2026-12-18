@@ -334,7 +334,12 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         return (
             Post.objects.all()
             .select_related("author")
-            .prefetch_related(Prefetch("reports", queryset=ReportedPost.objects.filter(dismissed_date__isnull=True)))
+            .prefetch_related(
+                Prefetch(
+                    "reports",
+                    queryset=ReportedPost.objects.filter(dismissed_date__isnull=True).select_related("reported_by"),
+                )
+            )
         )
 
     def get_content_modification_date(self, request: HttpRequest) -> datetime | None:

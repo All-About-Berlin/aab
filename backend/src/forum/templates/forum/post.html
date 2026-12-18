@@ -34,31 +34,65 @@
 				{% endif %}
 			</ol>
 		</nav>
-		<span>
-			<i class="icon person" aria-hidden="true"></i>
-			By {% with user = post.author %}{% include "forum/_username.html" %}{% endwith %}
-		</span>
+	</div>
+	<div class="post-meta" aria-label="Post author, publication date and category">
+		{% with user = post.author %}{% include "forum/_username.html" %}{% endwith %}
 		<div class="date">
 			<i class="icon calendar" aria-hidden="true"></i>
 			<time class="dt-published" itemprop="datePublished" datetime="{{ post.creation_date.isoformat() }}">{{ post.creation_date|short_datetime }}</time>
 		</div>
-	</div>
-	{% if post.user_can_restore(user) %}
-		<form class="notice warning" method="post" action="{{ url('forum_restore_post', post.pk) }}">
+		<button type="button" class="button link" popovertarget="--post-menu" popovertargetaction="toggle" aria-haspopup="menu">Actions</button>
+		<form id="--post-menu" popover role="menu" method="post">
 			{{ csrf_input }}
-			<button type="submit" class="button link">Undo</button>
-			{% if post.removal_reason == 'user_banned' %}
-				This post was removed because its author was banned.
-			{% elif post.removal_reason == 'removed_by_moderator' %}
-				This post was removed by a moderator.
-			{% elif post.removal_reason == 'removed_by_user' %}
-				This post was removed by its author.
-			{% else %}
-				This post was removed.
+			{% if not user.is_authenticated %}
+				<a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}" role="menuitem">Report</a>
+			{% elif post.user_can_undo_report(user) and not user.is_staff %}
+				<button type="submit" formaction="{{ url('forum_dismiss_reported_post', post.pk) }}" role="menuitem">Undo report</button>
+			{% elif post.user_can_report(user) %}
+				<button type="submit" formaction="{{ url('forum_report_post', post.pk) }}" role="menuitem">Report</button>
 			{% endif %}
-			Users can't see it.
+			{% if user.is_staff %}
+				<hr role="separator">
+				{% if post.user_can_dismiss_reports(user) %}
+					<button type="submit" formaction="{{ url('forum_dismiss_reported_post', post.pk) }}" role="menuitem">Dismiss {{ post.report_count }} report{{ post.report_count|pluralize }}</button>
+				{% endif %}
+				{% if post.user_can_restore(user) %}
+					<button type="submit" formaction="{{ url('forum_restore_post', post.pk) }}" role="menuitem">Restore</button>
+				{% else %}
+					<button type="submit" formaction="{{ url('forum_lock_post', post.pk) }}" role="menuitem">{{ 'Unlock post' if post.is_locked else 'Lock post' }}</button>
+					<button type="submit" formaction="{{ url('forum_remove_post', post.pk) }}" role="menuitem">Remove</button>
+				{% endif %}
+			{% endif %}
 		</form>
-	{% elif post.user_can_undo_report(user) %}
+	</div>
+	{% if user.is_staff %}
+		{% if post.user_can_restore(user) %}
+			<form class="notice warning" method="post" action="{{ url('forum_restore_post', post.pk) }}">
+				{{ csrf_input }}
+				<button type="submit" class="button link">Undo</button>
+				{% if post.removal_reason == 'user_banned' %}
+					This post was removed because its author was banned.
+				{% elif post.removal_reason == 'removed_by_moderator' %}
+					This post was removed by a moderator.
+				{% elif post.removal_reason == 'removed_by_user' %}
+					This post was removed by its author.
+				{% else %}
+					This post was removed.
+				{% endif %}
+				Users can't see it.
+			</form>
+		{% elif post.user_can_dismiss_reports(user) %}
+			<form class="notice error" method="post" action="{{ url('forum_dismiss_reported_post', post.pk) }}">
+				{{ csrf_input }}
+				<button type="submit" class="button link">Dismiss</button>
+				Reported by {% with user = post.reports.all()[0].reported_by %}{% include "forum/_username.html" %}{% endwith %}
+				{% if post.report_count > 1 %}
+					and {{ post.report_count - 1 }} other user{{(post.report_count - 1)|pluralize}}
+				{% endif %}
+			</form>
+		{% endif %}
+	{% endif %}
+	{% if post.user_can_undo_report(user) and not post.is_removed %}
 		<form class="notice warning" method="post" action="{{ url('forum_dismiss_reported_post', post.pk) }}">
 			{{ csrf_input }}
 			<button type="submit" class="button link">Undo</button>
@@ -80,18 +114,7 @@
 						</a>
 					{% endif %}
 				{% endif %}
-				<button type="submit" class="button"><i class="icon notification"></i>{{ 'Unfollow this post' if is_following else 'Follow this post' }}</button>
-				{% if post.user_can_moderate(user) %}
-					<button type="button" class="button" popovertarget="--moderation-menu" popovertargetaction="toggle" aria-haspopup="menu">Moderation</button>
-					<div id="--moderation-menu" popover role="menu">
-						{% if post.user_can_restore(user) %}
-							<button type="submit" formaction="{{ url('forum_restore_post', post.pk) }}" role="menuitem">Restore post</button>
-						{% else %}
-							<button type="submit" formaction="{{ url('forum_lock_post', post.pk) }}" role="menuitem">{{ 'Unlock post' if post.is_locked else 'Lock post' }}</button>
-							<button type="submit" formaction="{{ url('forum_remove_post', post.pk) }}" role="menuitem">Remove post</button>
-						{% endif %}
-					</div>
-				{% endif %}
+				<button type="submit" class="button"><i class="icon notification"></i>{{ 'Stop following' if is_following else 'Follow' }}</button>
 			</form>
 		{% endif %}
 		{% if post.is_locked %}

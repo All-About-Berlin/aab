@@ -30,14 +30,13 @@
 							<button type="button" class="button link" popovertarget="--reply-menu-{{ reply.pk }}" popovertargetaction="toggle" aria-haspopup="menu">Actions</button>
 							<form id="--reply-menu-{{ reply.pk }}" popover role="menu" method="post">
 								{{ csrf_input }}
-								<a href="#reply" role="menuitem">Reply to this</a>
-								<a class="u-url" href="{{ SITE_URL }}{{ url('forum_post_page', reply.post.pk, page_obj.number) if page_obj.number > 1 else url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}" role="menuitem">Link to this</a>
+								<a class="u-url" href="{{ SITE_URL }}{{ url('forum_post_page', reply.post.pk, page_obj.number) if page_obj.number > 1 else url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}" role="menuitem">Link to reply</a>
 								{% if not user.is_authenticated %}
-									<a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}" role="menuitem">Report this</a>
+									<a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}" role="menuitem">Report</a>
 								{% elif reply.user_can_undo_report(user) and not user.is_staff %}
 									<button type="submit" formaction="{{ url('forum_dismiss_reported_reply', reply.pk) }}" role="menuitem">Undo report</button>
 								{% elif reply.user_can_report(user) %}
-									<button type="submit" formaction="{{ url('forum_report_reply', reply.pk) }}" role="menuitem">Report this</button>
+									<button type="submit" formaction="{{ url('forum_report_reply', reply.pk) }}" role="menuitem">Report</button>
 								{% endif %}
 								{% if user.is_staff %}
 									<hr role="separator">
