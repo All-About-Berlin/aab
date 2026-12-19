@@ -92,6 +92,22 @@
 					</div>
 				{% endif %}
 			</header>
+			{% if user.is_staff and forum_settings.is_in_lockdown %}
+				<details class="notice error">
+					<summary>
+						{% if user.is_superuser %}
+							<a class="button link" href="{{ url('forum_admin_settings') }}">Settings</a>
+						{% endif %}
+						The forum is in lockdown mode.
+					</summary>
+					<ul>
+						{% if forum_settings.disable_signup %}<li>Account creation is disabled.</li>{% endif %}
+						{% if forum_settings.disable_posting %}<li>Posting is disabled for everyone.</li>{% endif %}
+						{% if forum_settings.disable_replying %}<li>Replying is disabled for everyone.</li>{% endif %}
+						{% if forum_settings.readonly_new_users %}<li>Posting and replying are disabled for accounts under a day old.</li>{% endif %}
+					</ul>
+				</details>
+			{% endif %}
 			{% if category %}
 				<div class="post-meta">
 					<nav class="breadcrumbs" aria-label="Breadcrumbs">

@@ -66,6 +66,13 @@
 		</form>
 	</div>
 	{% if user.is_staff %}
+		{% if forum_settings.disable_replying %}
+			<p class="notice error">The forum is in lockdown mode. Replying is disabled for regular users.</p>
+		{% elif forum_settings.readonly_new_users %}
+			<p class="notice error">The forum is in lockdown mode. Posting and replying are disabled for accounts under a day old</p>
+		{% endif %}
+	{% endif %}
+	{% if user.is_staff %}
 		{% if post.user_can_restore(user) %}
 			<form class="notice warning" method="post" action="{{ url('forum_restore_post', post.pk) }}">
 				{{ csrf_input }}
@@ -120,7 +127,7 @@
 		{% if post.is_locked %}
 			<p class="login-paragraph">This post is locked. New replies are not allowed.</p>
 		{% elif not user.can_reply() %}
-			<p class="login-paragraph">Replying is temporarily disabled. Try again in a few hours.</p>
+			<p class="login-paragraph">Replying is temporarily disabled. Try again later.</p>
 		{% endif %}
 	{% else %}
 		<hr>
@@ -149,7 +156,7 @@
 		{% elif user.is_authenticated and not user.can_reply() %}
 			<hr>
 			<p class="login-paragraph" data-nosnippet>
-				Replying is temporarily disabled. Try again in a few hours.
+				Replying is temporarily disabled. Try again later.
 			</p>
 		{% elif not user.is_authenticated %}
 			<hr>

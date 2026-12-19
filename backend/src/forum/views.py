@@ -280,6 +280,7 @@ class IndexView(VersionedCacheMixin, ListView):
         context["category"] = Category(category) if category else None
         if self.request.user.is_staff:
             attach_first_reported_replies(context["page_obj"].object_list)
+            context["forum_settings"] = ForumAdminSettings.load()
         return context
 
 
@@ -387,6 +388,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
             raise Http404
         if self.request.user.is_authenticated:
             context["is_following"] = FollowedPost.objects.filter(user=self.request.user, post=self.object).exists()
+            context["forum_settings"] = ForumAdminSettings.load()
         return context
 
     @method_decorator(login_required)

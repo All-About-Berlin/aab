@@ -29,20 +29,20 @@ class User(AbstractUser):
     def can_post(self) -> bool:
         if self.is_staff:
             return True
-        admin_settings = ForumAdminSettings.load()
-        if admin_settings.disable_posting:
+        forum_settings = ForumAdminSettings.load()
+        if forum_settings.disable_posting:
             return False
-        if admin_settings.readonly_new_users and self.is_new:
+        if forum_settings.readonly_new_users and self.is_new:
             return False
         return True
 
     def can_reply(self) -> bool:
         if self.is_staff:
             return True
-        admin_settings = ForumAdminSettings.load()
-        if admin_settings.disable_replying:
+        forum_settings = ForumAdminSettings.load()
+        if forum_settings.disable_replying:
             return False
-        if admin_settings.readonly_new_users and self.is_new:
+        if forum_settings.readonly_new_users and self.is_new:
             return False
         return True
 
@@ -301,6 +301,10 @@ class ForumAdminSettings(models.Model):
     disable_posting = models.BooleanField(default=False)
     disable_replying = models.BooleanField(default=False)
     readonly_new_users = models.BooleanField(default=False)
+
+    @property
+    def is_in_lockdown(self) -> bool:
+        return any([self.disable_signup, self.disable_posting, self.disable_replying, self.readonly_new_users])
 
     def save(self, *args, **kwargs) -> None:
         self.pk = 1
