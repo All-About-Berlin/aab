@@ -42,10 +42,13 @@ def create(section: str, title: str | None) -> Path:
     substitutions = {"{{date}}": today.isoformat(), "{{month}}": "", "{{year}}": ""}
 
     if section == "newsletter":
+        # january-2027 -> date_created: 2026-12-31
         slug = title or (today + relativedelta(months=1, day=1)).strftime("%B-%Y").lower()
         month, year = slug.rsplit("-", 1)
+        newsletter_month = datetime.strptime(slug, "%B-%Y").date()  # noqa: DTZ007
         substitutions["{{month}}"] = month.capitalize()
         substitutions["{{year}}"] = year
+        substitutions["{{date}}"] = (newsletter_month - relativedelta(days=1)).isoformat()
         output = CONTENT_DIR / section / f"_{slug}.md"
     else:
         output = CONTENT_DIR / section / f"{title or today.isoformat()}.md"
