@@ -4,7 +4,7 @@ description: Price increases, tax changes, AfD victory, and many small changes
 date_created: 2026-12-31
 ---
 
-Happy new year, dear readers! If you read this, we have both survived 2026, and that's nothing to scoff at.
+Happy new year, dear readers. I'm glad we made it through. There are a lot of big changes coming in effect, so this newsletter is a long one.
 
 ![“Unter den Linden im Regen” by Lesser Ury](/images/lesser-ury-unter-den-linden-im-regen.jpg "“Unter den Linden im Regen” by Lesser Ury")
 
@@ -17,7 +17,7 @@ This is what changes on January 1:
 - **[Tax changes](/guides/2027#taxes-and-social-contributions)**  
     The government has not decided the tax rules for 2027 yet. For now, your employer will use the 2026 tax rules. When the new rules are decided, they will apply from January 2027. If you paid too little salary tax, your employer will take the difference from your next paycheck.[^5]
     - **[Digital Steuerbescheid](/guides/2027#digital-steuerbescheid)**  
-        From January 1 2027, if you file your taxes digitally, you will receive your *[[Steuerbescheid]]* digitally. You will receive it in [[ELSTER]]. This should also apply to your business' tax statements.[^28]
+        From January 1 2027, if you file your taxes digitally, you will receive your *[[Steuerbescheid]]* digitally. You will receive it in [[ELSTER]]. This should also apply to your business' tax statements.
 - **Higher gas prices**  
     The *Tankrabatt* has ended. It reduced gas prices by around €0.17 per litre.
 - **Higher cigarette prices**  
@@ -107,7 +107,7 @@ Since November 2026, the [i-Kfz-App](https://www.kba.de/EN/Themen_en/ZentraleReg
 
 My [health insurance calculator](/tools/health-insurance-calculator) shows 2027 prices for public, private and expat health insurance.
 
-My tax calculator also has a new [comparison mode](/guides/2027#taxes-and-social-contributions). It shows cost differences between 2026 and 2027. For 2027, it shows the *proposed* 2027 amounts. Politicians could not agree on the 2027 tax rules, then they went on vacation.
+My tax calculator also has a new [comparison mode](/guides/2027#taxes-and-social-contributions). It shows cost differences between 2026 and 2027. For 2027, it shows the *proposed* calculation. Politicians could not agree on the 2027 tax rules, then they went on vacation.
 
 ![German tax calculator with comparison mode](/images/tax-calculator-comparison.png)
 
@@ -119,7 +119,6 @@ The forum is just around the corner, I swear! I plan to start a public beta this
 
 Did you know that All About Berlin has RSS feeds for its guides and newsletter? They have been there right from the start. I have added RSS buttons and [a page with more information](/rss).
 
-[^1]: [swr.de](https://www.swr.de/swraktuell/afd-und-bsw-mehrheit-fuer-kuendigung-medienstaatsvertraege-auswirkungen-100.html) (December 2026)
 [^2]: [dw.com](https://www.dw.com/de/erstmals-seit-1945-extrem-rechter-afd-ministerpr%C3%A4sident-gew%C3%A4hlt/a-80167624) (December 2026)
 [^3]: [en.wikipedia.org](https://en.wikipedia.org/wiki/Third_series_euro_redesign) (December 2026)
 [^4]: [bundestag.de](https://www.bundestag.de/presse/hib/kurzmeldungen-1245644) (December 2026), [berliner-mieterverein.de](https://www.berliner-mieterverein.de/neuigkeit/mietrechtreformpaket-gut-ist-noch-nicht-gut-genug/) (December 2026)
