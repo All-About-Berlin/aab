@@ -489,14 +489,14 @@ constants:
       prompt: Read this page. Return the average (durchschnittliche) Zusatzbeitrag as a percentage. Only return the number,
         without the percent sign.
       css_selector: '[component-export=InsuranceSummary]'
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GKV_ZUSATZBEITRAG_AOK:
     value: 3.5
     unit: percent
     monitor:
       template: zusatzbeitrag
       insurer: AOK Nordost
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GKV_ZUSATZBEITRAG_BARMER:
     value: 3.29
     unit: percent

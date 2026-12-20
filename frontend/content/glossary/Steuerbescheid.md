@@ -15,4 +15,8 @@ When you make a tax declaration, the *[[Finanzamt]]* sends you an income tax ass
 
 You can use this document to find your [tax ID](/glossary/Steueridentifikationsnummer) and your *[[Steuernummer]]*. You can also use it as a proof of income when you [apply for an apartment](/guides/find-a-flat-in-berlin#apply-for-the-apartment) or [renew your freelance visa](/guides/renew-german-freelance-visa).
 
+The *Finanzamt* usually sends your *Steuerbescheid* digitally.[^1] You can find it in [[ELSTER]].
+
 ![Example Einkommensteuerbescheid](/images/Einkommensteuer-Bescheid-Muster-Example.png "Example Einkommensteuerbescheid")
+
+[^1]: [Since January 2027](https://www.vlh.de/presse/pressemitteilungen/digitaler-steuerbescheid-ab-2027-das-gilt-fuer-die-fristen.html#:~:text=die%20elektronische%20bekanntgabe%20des%20steuerbescheids%20wird%20ab%20dem%201.%20januar%202027%20zum%20regelfall)
