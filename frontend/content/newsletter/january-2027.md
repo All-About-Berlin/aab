@@ -4,7 +4,7 @@ description: Price increases, tax changes, AfD victory, and many small changes
 date_created: 2026-12-31
 ---
 
-Happy new year, dear readers. I'm glad we made it through. There are a lot of big changes coming in effect, so this newsletter is a long one.
+Happy new year, dear readers. I'm glad we've made it through 2026. There are a lot of big changes coming in effect, so this newsletter is a long one.
 
 ![“Unter den Linden im Regen” by Lesser Ury](/images/lesser-ury-unter-den-linden-im-regen.jpg "“Unter den Linden im Regen” by Lesser Ury")
 
