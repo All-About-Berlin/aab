@@ -18,7 +18,7 @@
 						</div>
 					{% endif %}
 				</div>
-				{% if post.user_can_restore(user) %}
+				{% if post.can_be_restored_by(user) %}
 					<form class="notice warning" method="post" action="{{ url('forum_restore_post', post.pk) }}">
 						{{ csrf_input }}
 						<button type="submit" class="button link">Undo</button>

@@ -19,21 +19,21 @@
 				<span class="pill moderator">Moderator</span>
 			{% endif %}
 		</h1>
-		{% if profile_user.user_can_ban(request.user) or profile_user.user_can_unban(request.user) or profile_user.user_can_promote(request.user) or profile_user.user_can_demote(request.user) %}
+		{% if profile_user.can_be_banned_by(request.user) or profile_user.can_be_unbanned_by(request.user) or profile_user.can_be_promoted_by(request.user) or profile_user.can_be_demoted_by(request.user) %}
 			<div class="buttons">
 				<button type="button" class="button" popovertarget="--moderation-menu" popovertargetaction="toggle" aria-haspopup="menu">Moderation</button>
 				<form id="--moderation-menu" popover role="menu" method="post">
 					{{ csrf_input }}
-					{% if profile_user.user_can_promote(request.user) %}
+					{% if profile_user.can_be_promoted_by(request.user) %}
 						<button type="submit" formaction="{{ url('forum_promote_user', profile_user.username) }}" role="menuitem">Promote to moderator</button>
 					{% endif %}
-					{% if profile_user.user_can_demote(request.user) %}
+					{% if profile_user.can_be_demoted_by(request.user) %}
 						<button type="submit" formaction="{{ url('forum_demote_user', profile_user.username) }}" role="menuitem">Demote to regular user</button>
 					{% endif %}
-					{% if profile_user.user_can_ban(request.user) %}
+					{% if profile_user.can_be_banned_by(request.user) %}
 						<button type="submit" formaction="{{ url('forum_ban_user', profile_user.username) }}" role="menuitem">Ban</button>
 						<button type="submit" formaction="{{ url('forum_ban_user', profile_user.username) }}?remove_posts_and_comments=1" role="menuitem">Ban, remove posts and replies</button>
-					{% elif profile_user.user_can_unban(request.user) %}
+					{% elif profile_user.can_be_unbanned_by(request.user) %}
 						<button type="submit" formaction="{{ url('forum_unban_user', profile_user.username) }}" role="menuitem">Lift ban</button>
 					{% endif %}
 				</form>

@@ -374,7 +374,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
 
     def get(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         self.object = self.get_object()
-        if not self.object.user_can_view(request.user):
+        if not self.object.can_be_viewed_by(request.user):
             return HttpResponseGone()
         return super().get(request, *args, **kwargs)
 
@@ -397,7 +397,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         Add a reply to this post
         """
         self.object = self.get_object()
-        if not self.object.user_can_reply(request.user):
+        if not self.object.can_be_replied_to_by(request.user):
             raise PermissionDenied
         form = self.get_form()
         if form.is_valid():
@@ -716,7 +716,7 @@ class UserBanView(StaffRequiredMixin, View):
         user = get_user_model().objects.filter(username=username).first()
         if user is None:
             raise Http404
-        if not user.user_can_ban(request.user):
+        if not user.can_be_banned_by(request.user):
             return HttpResponseBadRequest()
         remove_posts_and_comments = request.GET.get("remove_posts_and_comments") == "1"
         user.ban(remove_posts_and_comments=remove_posts_and_comments)
@@ -737,7 +737,7 @@ class UserPromoteView(AdminRequiredMixin, View):
         user = get_user_model().objects.filter(username=username).first()
         if user is None:
             raise Http404
-        if not user.user_can_promote(request.user):
+        if not user.can_be_promoted_by(request.user):
             return HttpResponseBadRequest()
         user.is_staff = True
         user.save()
@@ -749,7 +749,7 @@ class UserDemoteView(AdminRequiredMixin, View):
         user = get_user_model().objects.filter(username=username).first()
         if user is None:
             raise Http404
-        if not user.user_can_demote(request.user):
+        if not user.can_be_demoted_by(request.user):
             return HttpResponseBadRequest()
         user.is_staff = False
         user.save()

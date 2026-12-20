@@ -1106,22 +1106,22 @@ class SelfReportTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(ReportedReply.objects.filter(reported_by=user, reply=reply).exists())
 
-    def test_user_can_report_returns_false_for_own_content(self):
+    def test_can_be_reported_by_returns_false_for_own_content(self):
         user = get_user_model().objects.create_user(username="alice")
         post = Post.objects.create(author=user, title="My own post", body="This is the body of the post")
         reply = Reply.objects.create(author=user, post=post, body="My own reply body")
 
-        self.assertFalse(post.user_can_report(user))
-        self.assertFalse(reply.user_can_report(user))
+        self.assertFalse(post.can_be_reported_by(user))
+        self.assertFalse(reply.can_be_reported_by(user))
 
-    def test_user_can_report_returns_true_for_someone_elses_content(self):
+    def test_can_be_reported_by_returns_true_for_someone_elses_content(self):
         author = get_user_model().objects.create_user(username="alice")
         other = get_user_model().objects.create_user(username="bob")
         post = Post.objects.create(author=author, title="Alice's post", body="This is the body of the post")
         reply = Reply.objects.create(author=author, post=post, body="Alice's reply body")
 
-        self.assertTrue(post.user_can_report(other))
-        self.assertTrue(reply.user_can_report(other))
+        self.assertTrue(post.can_be_reported_by(other))
+        self.assertTrue(reply.can_be_reported_by(other))
 
 
 class BanPermissionTests(TestCase):
@@ -1132,7 +1132,7 @@ class BanPermissionTests(TestCase):
         self.admin = get_user_model().objects.create_user(username="admin", is_staff=True, is_superuser=True)
 
     def test_moderator_cannot_ban_other_moderator(self):
-        self.assertFalse(self.other_moderator.user_can_ban(self.moderator))
+        self.assertFalse(self.other_moderator.can_be_banned_by(self.moderator))
 
         self.client.force_login(self.moderator)
         response = self.client.post(reverse("forum_ban_user", args=[self.other_moderator.username]))
@@ -1142,7 +1142,7 @@ class BanPermissionTests(TestCase):
         self.assertTrue(self.other_moderator.is_active)
 
     def test_moderator_cannot_ban_self(self):
-        self.assertFalse(self.moderator.user_can_ban(self.moderator))
+        self.assertFalse(self.moderator.can_be_banned_by(self.moderator))
 
         self.client.force_login(self.moderator)
         response = self.client.post(reverse("forum_ban_user", args=[self.moderator.username]))
@@ -1152,7 +1152,7 @@ class BanPermissionTests(TestCase):
         self.assertTrue(self.moderator.is_active)
 
     def test_moderator_cannot_ban_admin(self):
-        self.assertFalse(self.admin.user_can_ban(self.moderator))
+        self.assertFalse(self.admin.can_be_banned_by(self.moderator))
 
         self.client.force_login(self.moderator)
         response = self.client.post(reverse("forum_ban_user", args=[self.admin.username]))
@@ -1162,7 +1162,7 @@ class BanPermissionTests(TestCase):
         self.assertTrue(self.admin.is_active)
 
     def test_moderator_can_ban_regular_user(self):
-        self.assertTrue(self.regular.user_can_ban(self.moderator))
+        self.assertTrue(self.regular.can_be_banned_by(self.moderator))
 
         self.client.force_login(self.moderator)
         response = self.client.post(reverse("forum_ban_user", args=[self.regular.username]))
@@ -1172,7 +1172,7 @@ class BanPermissionTests(TestCase):
         self.assertFalse(self.regular.is_active)
 
     def test_admin_can_ban_moderator(self):
-        self.assertTrue(self.moderator.user_can_ban(self.admin))
+        self.assertTrue(self.moderator.can_be_banned_by(self.admin))
 
         self.client.force_login(self.admin)
         response = self.client.post(reverse("forum_ban_user", args=[self.moderator.username]))
@@ -1183,7 +1183,7 @@ class BanPermissionTests(TestCase):
 
     def test_regular_user_cannot_ban(self):
         target = get_user_model().objects.create_user(username="target")
-        self.assertFalse(target.user_can_ban(self.regular))
+        self.assertFalse(target.can_be_banned_by(self.regular))
 
         self.client.force_login(self.regular)
         response = self.client.post(reverse("forum_ban_user", args=[target.username]))

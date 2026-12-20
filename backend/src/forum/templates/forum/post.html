@@ -46,17 +46,17 @@
 			{{ csrf_input }}
 			{% if not user.is_authenticated %}
 				<a href="{{ url('account_login') }}?next={{ request.get_full_path()|urlencode }}" role="menuitem">Report</a>
-			{% elif post.user_can_undo_report(user) and not user.is_staff %}
+			{% elif post.reports_can_be_dismissed_by(user) and not user.is_staff %}
 				<button type="submit" formaction="{{ url('forum_dismiss_reported_post', post.pk) }}" role="menuitem">Undo report</button>
-			{% elif post.user_can_report(user) %}
+			{% elif post.can_be_reported_by(user) %}
 				<button type="submit" formaction="{{ url('forum_report_post', post.pk) }}" role="menuitem">Report</button>
 			{% endif %}
 			{% if user.is_staff %}
 				<hr role="separator">
-				{% if post.user_can_dismiss_reports(user) %}
+				{% if post.has_reports_dismissable_by(user) %}
 					<button type="submit" formaction="{{ url('forum_dismiss_reported_post', post.pk) }}" role="menuitem">Dismiss {{ post.report_count }} report{{ post.report_count|pluralize }}</button>
 				{% endif %}
-				{% if post.user_can_restore(user) %}
+				{% if post.can_be_restored_by(user) %}
 					<button type="submit" formaction="{{ url('forum_restore_post', post.pk) }}" role="menuitem">Restore</button>
 				{% else %}
 					<button type="submit" formaction="{{ url('forum_lock_post', post.pk) }}" role="menuitem">{{ 'Unlock post' if post.is_locked else 'Lock post' }}</button>
@@ -73,7 +73,7 @@
 		{% endif %}
 	{% endif %}
 	{% if user.is_staff %}
-		{% if post.user_can_restore(user) %}
+		{% if post.can_be_restored_by(user) %}
 			<form class="notice warning" method="post" action="{{ url('forum_restore_post', post.pk) }}">
 				{{ csrf_input }}
 				<button type="submit" class="button link">Undo</button>
@@ -88,7 +88,7 @@
 				{% endif %}
 				Users can't see it.
 			</form>
-		{% elif post.user_can_dismiss_reports(user) %}
+		{% elif post.has_reports_dismissable_by(user) %}
 			<form class="notice error" method="post" action="{{ url('forum_dismiss_reported_post', post.pk) }}">
 				{{ csrf_input }}
 				<button type="submit" class="button link">Dismiss</button>
@@ -99,7 +99,7 @@
 			</form>
 		{% endif %}
 	{% endif %}
-	{% if post.user_can_undo_report(user) and not post.is_removed %}
+	{% if post.reports_can_be_dismissed_by(user) and not post.is_removed %}
 		<form class="notice warning" method="post" action="{{ url('forum_dismiss_reported_post', post.pk) }}">
 			{{ csrf_input }}
 			<button type="submit" class="button link">Undo</button>
@@ -114,7 +114,7 @@
 				{{ csrf_input }}
 				{% if page_obj.object_list %}
 					{# If there are no posts, the reply form is already onscreen, so no button needed #}
-					{% if post.user_can_reply(user) %}
+					{% if post.can_be_replied_to_by(user) %}
 						<a href="#reply" class="button primary">
 							<i class="icon bubble" aria-hidden="true"></i>
 							Reply
@@ -166,7 +166,7 @@
 		{% endif %}
 	{% endif %}
 </article>
-{% if post.user_can_reply(user) %}
+{% if post.can_be_replied_to_by(user) %}
 	<form id="reply" class="section" method="post" action="{{ url('forum_post', post.pk) }}#reply">
 		<h2>Reply to this post</h2>
 		<hr>

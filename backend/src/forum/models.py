@@ -79,7 +79,7 @@ class User(AbstractUser):
             reply.removal_reason = ""
             reply.save()
 
-    def user_can_ban(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def can_be_banned_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         # Only mods can ban users
         if not user.is_staff:
             return False
@@ -98,13 +98,13 @@ class User(AbstractUser):
 
         return True
 
-    def user_can_unban(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def can_be_unbanned_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff and not self.is_active
 
-    def user_can_promote(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def can_be_promoted_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_superuser and self.is_active and not self.is_staff
 
-    def user_can_demote(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def can_be_demoted_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_superuser and self.is_staff and not self.is_superuser
 
 
@@ -163,16 +163,16 @@ class BaseEntry(models.Model):
             return False
         return any(report.reported_by_id == user.pk for report in self.reports.all())
 
-    def user_can_view(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def can_be_viewed_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff or not self.is_removed
 
-    def user_can_remove(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def can_be_removed_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff and not self.is_removed
 
-    def user_can_restore(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def can_be_restored_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff and self.is_removed
 
-    def user_can_report(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def can_be_reported_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return (
             user.is_authenticated
             and self.author_id != user.pk
@@ -180,10 +180,10 @@ class BaseEntry(models.Model):
             and not self.is_reported_by(user)
         )
 
-    def user_can_undo_report(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def reports_can_be_dismissed_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return self.is_reported_by(user)
 
-    def user_can_dismiss_reports(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def has_reports_dismissable_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff and self.report_count > 0
 
 
@@ -209,18 +209,18 @@ class Post(BaseEntry):
     def post(self) -> "Post":
         return self
 
-    def user_can_reply(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def can_be_replied_to_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         if not user.is_authenticated or self.is_locked or self.is_removed:
             return False
         return user.can_reply()
 
-    def user_can_lock(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def can_be_locked_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff and not self.is_removed
 
-    def user_can_follow(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def can_be_followed_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_authenticated and not self.is_removed
 
-    def user_can_moderate(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+    def can_be_moderated_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff
 
     def get_absolute_url(self) -> str:
