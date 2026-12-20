@@ -307,26 +307,26 @@ export function pkvOptions(calculationYear, {occupation, monthlyIncome, hoursWor
 		let tariff = healthInsurance.private.tariffs[planType];
 
 		// Pflegeversicherung can be 0 for children and retirees
-		let pflegeversicherung = healthInsurance.private.pflegeversicherung[age] || 0;
+		let pflegeversicherung = healthInsurance.private.pflegeversicherung[calculationYear][age] || 0;
 
 		// Krankentagegeld is optional; leave it out for the basic plan, and for students
 		// Krankentagegeld is not applicable to students and unemployed people
 		const krankentagegeldPayoutPerDay = monthlyIncome / 30 * 0.7; // Desired payout; set to 70% of regular income like for public health insurance
-		let krankentagegeld = krankentagegeldPayoutPerDay * (healthInsurance.private.krankentagegeld[age] || 0) / 10;
+		let krankentagegeld = krankentagegeldPayoutPerDay * (healthInsurance.private.krankentagegeld[calculationYear][age] || 0) / 10;
 		if(planType === 'basic' || canHaveStudentTariff){
 			krankentagegeld = 0;
 		}
 
 		// Do not apply the student tariff to children, even if the parent has it
-		const costPerChild = tariff.baseContribution[10];
+		const costPerChild = tariff.baseContribution[calculationYear][10];
 
 		const studentTariff = healthInsurance.private.tariffs[planType + 'Student'];
-		if(canHaveStudentTariff && studentTariff.baseContribution[age]){
+		if(canHaveStudentTariff && studentTariff.baseContribution[calculationYear][age]){
 			tariff = studentTariff;
-			pflegeversicherung = healthInsurance.private.pflegeversicherungStudent;
+			pflegeversicherung = healthInsurance.private.pflegeversicherungStudent[calculationYear];
 		};
 
-		const baseContribution = tariff.baseContribution[age];
+		const baseContribution = tariff.baseContribution[calculationYear][age];
 		const childrenCost = costPerChild * childrenCount;
 		const totalContribution = baseContribution + krankentagegeld + pflegeversicherung + childrenCost;
 		const employerContribution = Math.min(maxEmployerContribution, totalContribution / 2);
@@ -349,8 +349,8 @@ export function pkvOptions(calculationYear, {occupation, monthlyIncome, hoursWor
 	});
 }
 
-function expatOptions(childrenCount){
-	return Object.entries(healthInsurance.expat).map(([id, cost]) => {
+function expatOptions(calculationYear, childrenCount){
+	return Object.entries(healthInsurance.expat[calculationYear]).map(([id, cost]) => {
 		return {
 			id: id,
 			total: {
@@ -560,7 +560,7 @@ export function getHealthInsuranceOptions(calculationYear, {
 	if(canHaveExpatHealthInsurance(calculationYear, occupation, monthlyIncome, hoursWorkedPerWeek, age, hasGermanPublicHealthInsurance)){
 		output.flags.add('expat');
 		output.expat.eligible = true;
-		output.expat.options = expatOptions(childrenCount);
+		output.expat.options = expatOptions(calculationYear, childrenCount);
 	}
 
 
