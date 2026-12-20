@@ -250,6 +250,13 @@ class IndexView(VersionedCacheMixin, ListView):
     paginate_by = settings.RESULTS_PER_PAGE
     cache_querystring_params = ("category",)
 
+    def get_template_names(self) -> list[str]:
+        user = self.request.user
+        forum_settings = ForumAdminSettings.load()
+        if forum_settings.launch_mode and not (user.is_authenticated and user.can_bypass_launch_mode):
+            return ["forum/launchModeIndex.html"]
+        return [self.template_name]
+
     def get_base_queryset(self):
         queryset = Post.objects.visible()
         category = self.request.GET.get("category")

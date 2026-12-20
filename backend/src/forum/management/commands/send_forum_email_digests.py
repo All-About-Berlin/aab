@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from forms.utils import send_emails
-from forum.models import Post, Reply, User, FollowedPost
+from forum.models import ForumAdminSettings, Post, Reply, User, FollowedPost
 from forum.views import get_follow_unfollow_token
 from management.models import update_monitor
 
@@ -127,6 +127,8 @@ class Command(BaseCommand):
             users_to_notify = (
                 get_user_model().objects.filter(is_active=True, email_notifications=True).filter(candidate_filter)
             )
+            if ForumAdminSettings.load().launch_mode:
+                users_to_notify = users_to_notify.filter(Q(is_staff=True) | Q(is_beta_tester=True))
 
             emails_to_send = []
             for user in users_to_notify:

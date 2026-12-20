@@ -111,10 +111,6 @@ My tax calculator also has a new [comparison mode](/guides/2027#taxes-and-social
 
 ![German tax calculator with comparison mode](/images/tax-calculator-comparison.png)
 
-### Forum update
-
-The forum is just around the corner, I swear! I plan to start a public beta this month. *What is taking so long?* Security and performance. The server must handle a deluge of bot requests and shirk off increasingly clever spam attacks.
-
 ### RSS feeds
 
 Did you know that All About Berlin has RSS feeds for its guides and newsletter? They have been there right from the start. I have added RSS buttons and [a page with more information](/rss).

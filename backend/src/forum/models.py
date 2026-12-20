@@ -16,6 +16,7 @@ class User(AbstractUser):
     last_login_ip = models.GenericIPAddressField(null=True, blank=True)
     flair = models.CharField(max_length=25, blank=True)
     description = models.TextField(blank=True)
+    is_beta_tester = models.BooleanField(default=False)
 
     @property
     def display_username(self) -> str:
@@ -26,10 +27,16 @@ class User(AbstractUser):
         # New users can have restricted permissions or lower rate limits
         return self.date_joined >= timezone.now() - timedelta(hours=24)
 
+    @property
+    def can_bypass_launch_mode(self) -> bool:
+        return self.is_staff or self.is_beta_tester
+
     def can_post(self) -> bool:
         if self.is_staff:
             return True
         forum_settings = ForumAdminSettings.load()
+        if forum_settings.launch_mode and not self.can_bypass_launch_mode:
+            return False
         if forum_settings.disable_posting:
             return False
         if forum_settings.readonly_new_users and self.is_new:
@@ -40,6 +47,8 @@ class User(AbstractUser):
         if self.is_staff:
             return True
         forum_settings = ForumAdminSettings.load()
+        if forum_settings.launch_mode and not self.can_bypass_launch_mode:
+            return False
         if forum_settings.disable_replying:
             return False
         if forum_settings.readonly_new_users and self.is_new:
@@ -303,6 +312,7 @@ class ForumAdminSettings(models.Model):
 
     CACHE_KEY = "forum_admin_settings"
 
+    launch_mode = models.BooleanField(default=False)
     disable_signup = models.BooleanField(default=False)
     disable_posting = models.BooleanField(default=False)
     disable_replying = models.BooleanField(default=False)
@@ -314,8 +324,17 @@ class ForumAdminSettings(models.Model):
 
     def save(self, *args, **kwargs) -> None:
         self.pk = 1
+        previous_launch_mode_value = (
+            ForumAdminSettings.objects.filter(pk=1).values_list("launch_mode", flat=True).first()
+        )
         super().save(*args, **kwargs)
-        transaction.on_commit(lambda: cache.set(self.CACHE_KEY, self))
+
+        def refresh_cache() -> None:
+            if previous_launch_mode_value != self.launch_mode:
+                cache.clear()
+            cache.set(self.CACHE_KEY, self)
+
+        transaction.on_commit(refresh_cache)
 
     @classmethod
     def load(cls) -> "ForumAdminSettings":

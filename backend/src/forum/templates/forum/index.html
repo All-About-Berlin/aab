@@ -21,9 +21,11 @@
 		<header class="section hero">
 			<div class="intro-text">
 				<h1>Wiser together</h1>
-				<p>A forum where immigrants help immigrants. Ask anything, answer what you can.</p>
+				{% block introParagraph %}
+					<p>A forum where immigrants help immigrants. Ask anything, answer what you can.</p>
+				{% endblock %}
 				<div class="buttons bar left">
-					<a class="button" href="{{ url('account_signup') }}">Create an account</a>
+					<a class="button primary" href="{{ url('account_signup') }}">Create an account</a>
 					<a class="button" href="{{ url('account_login') }}">Log in</a>
 				</div>
 			</div>
@@ -70,69 +72,71 @@
 			</svg>
 		</header>
 	{% endif %}
-	<article class="section posts">
-		{% if user.is_authenticated or page_obj.number != 1 or category %}
-			<header class="header-with-buttons">
-				<h1>{% if category %}{{ category.label }}{% else %}Forum{% endif %}{% if page_obj.number > 1 %} - page {{ page_obj.number }}{% endif %}</h1>
-				{% if user.is_authenticated %}
-					<div class="buttons">
-						<a class="button primary" href="{{ url('forum_new_post') }}">New post</a>
-						<button type="button" class="button" popovertarget="--user-menu" popovertargetaction="toggle" aria-haspopup="menu">{{ user.username }}</button>
-						<div id="--user-menu" popover role="menu">
-							<a href="{{ url('forum_rules') }}" role="menuitem">Forum rules</a>
-							<a href="/rss" role="menuitem">RSS feed</a>
-							<hr role="separator">
-							<a href="{{ url('forum_user', user.username) }}" role="menuitem">Profile</a>
-							<a href="{{ url('forum_settings') }}" role="menuitem">Settings</a>
-							{% if user.is_superuser %}
-								<a href="{{ url('forum_admin_settings') }}" role="menuitem">Admin settings</a>
-							{% endif %}
-							<a href="{{ url('account_logout') }}" role="menuitem">Log out</a>
+	{% block postList %}
+		<article class="section posts">
+			{% if user.is_authenticated or page_obj.number != 1 or category %}
+				<header class="header-with-buttons">
+					<h1>{% if category %}{{ category.label }}{% else %}Forum{% endif %}{% if page_obj.number > 1 %} - page {{ page_obj.number }}{% endif %}</h1>
+					{% if user.is_authenticated %}
+						<div class="buttons">
+							<a class="button primary" href="{{ url('forum_new_post') }}">New post</a>
+							<button type="button" class="button" popovertarget="--user-menu" popovertargetaction="toggle" aria-haspopup="menu">{{ user.username }}</button>
+							<div id="--user-menu" popover role="menu">
+								<a href="{{ url('forum_rules') }}" role="menuitem">Forum rules</a>
+								<a href="/rss" role="menuitem">RSS feed</a>
+								<hr role="separator">
+								<a href="{{ url('forum_user', user.username) }}" role="menuitem">Profile</a>
+								<a href="{{ url('forum_settings') }}" role="menuitem">Settings</a>
+								{% if user.is_superuser %}
+									<a href="{{ url('forum_admin_settings') }}" role="menuitem">Admin settings</a>
+								{% endif %}
+								<a href="{{ url('account_logout') }}" role="menuitem">Log out</a>
+							</div>
 						</div>
-					</div>
+					{% endif %}
+				</header>
+				{% if user.is_staff and forum_settings.is_in_lockdown %}
+					<details class="notice error">
+						<summary>
+							{% if user.is_superuser %}
+								<a class="button link" href="{{ url('forum_admin_settings') }}">Settings</a>
+							{% endif %}
+							The forum is in lockdown mode.
+						</summary>
+						<ul>
+							{% if forum_settings.disable_signup %}<li>Account creation is disabled.</li>{% endif %}
+							{% if forum_settings.disable_posting %}<li>Posting is disabled for everyone.</li>{% endif %}
+							{% if forum_settings.disable_replying %}<li>Replying is disabled for everyone.</li>{% endif %}
+							{% if forum_settings.readonly_new_users %}<li>Posting and replying are disabled for accounts under a day old.</li>{% endif %}
+						</ul>
+					</details>
 				{% endif %}
-			</header>
-			{% if user.is_staff and forum_settings.is_in_lockdown %}
-				<details class="notice error">
-					<summary>
-						{% if user.is_superuser %}
-							<a class="button link" href="{{ url('forum_admin_settings') }}">Settings</a>
-						{% endif %}
-						The forum is in lockdown mode.
-					</summary>
-					<ul>
-						{% if forum_settings.disable_signup %}<li>Account creation is disabled.</li>{% endif %}
-						{% if forum_settings.disable_posting %}<li>Posting is disabled for everyone.</li>{% endif %}
-						{% if forum_settings.disable_replying %}<li>Replying is disabled for everyone.</li>{% endif %}
-						{% if forum_settings.readonly_new_users %}<li>Posting and replying are disabled for accounts under a day old.</li>{% endif %}
-					</ul>
-				</details>
-			{% endif %}
-			{% if category %}
-				<div class="post-meta">
-					<nav class="breadcrumbs" aria-label="Breadcrumbs">
-						<i class="icon folder" aria-hidden="true"></i>
-						<ol>
-							<li><a href="{{ SITE_URL }}{{ url('forum_index') }}">Forum</a></li>
-							{% if category %}
-								<li><a href="{{ SITE_URL }}{{ url('forum_index') }}?category={{ category.value }}">{{ category.label }}</a></li>
-							{% endif %}
-							{% if page_obj.number > 1 %}
-								<li><a href="{{ SITE_URL }}{{ url('forum_index_page', page=page_obj.number) }}{% if category %}?category={{ category.value }}{% endif %}">Page {{ page_obj.number }}</a></li>
-							{% endif %}
-						</ol>
-					</nav>
-				</div>
+				{% if category %}
+					<div class="post-meta">
+						<nav class="breadcrumbs" aria-label="Breadcrumbs">
+							<i class="icon folder" aria-hidden="true"></i>
+							<ol>
+								<li><a href="{{ SITE_URL }}{{ url('forum_index') }}">Forum</a></li>
+								{% if category %}
+									<li><a href="{{ SITE_URL }}{{ url('forum_index') }}?category={{ category.value }}">{{ category.label }}</a></li>
+								{% endif %}
+								{% if page_obj.number > 1 %}
+									<li><a href="{{ SITE_URL }}{{ url('forum_index_page', page=page_obj.number) }}{% if category %}?category={{ category.value }}{% endif %}">Page {{ page_obj.number }}</a></li>
+								{% endif %}
+							</ol>
+						</nav>
+					</div>
+				{% else %}
+					<hr>
+				{% endif %}
 			{% else %}
-				<hr>
+				<h2>Recent posts</h2>
 			{% endif %}
-		{% else %}
-			<h2>Recent posts</h2>
-		{% endif %}
-		{% with posts = page_obj %}{% include "forum/_postList.html" %}{% endwith %}
-		{% set base_url = url('forum_index') %}
-		{% include "forum/_pagination.html" %}
-	</article>
+			{% with posts = page_obj %}{% include "forum/_postList.html" %}{% endwith %}
+			{% set base_url = url('forum_index') %}
+			{% include "forum/_pagination.html" %}
+		</article>
+	{% endblock %}
 {% endblock %}
 
 {% block jsonld %}
