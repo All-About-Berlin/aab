@@ -92,7 +92,8 @@ export default {
 	},
 	computed: {
 		calculationYear() {
-			return this.year;
+			// TODO: Set to (new Date()).getFullYear() after 2027-01-01
+			return Math.max(this.year, 2027);
 		},
 		healthInsuranceMaxMonthlyIncome() {
 			return healthInsurance.maxMonthlyIncome[this.calculationYear];
@@ -350,6 +351,7 @@ export default {
 			}
 
 			const calculation = calculateTax(year, this.isUnemployed ? 0 : this.yearlyIncome, calculationOptions);
+			calculation.isProvisional = !!taxes.incomeTaxBrackets[year].isProvisional;
 
 			if (this.useMonthlyIncome) {
 				calculation.churchTax = roundCurrency(calculation.churchTax / 12);
@@ -642,6 +644,17 @@ export default {
 					</path>
 				</svg>
 				<div aria-label="List of the social contributions you pay">
+					<details v-if="result.isProvisional" class="notice warning">
+						<summary>These numbers might change soon</summary>
+						<p>
+							The government has not decided the tax rules for {{ calculationYear }} yet. We used the <em>proposed</em> rules.
+						</p>
+						<p>
+							<template v-if="isEmployed">For now, your employer will use the {{ calculationYear - 1 }} rules.</template>
+							When the new rules are confirmed, they will apply from January {{ calculationYear }}.
+							<template v-if="isEmployed">If you paid too little <glossary term="Lohnsteuer">wage tax</glossary>, your employer will take the difference from your next paycheck.</template>
+						</p>
+					</details>
 					<details>
 						<summary class="price-line" :class="{highlighted: highlightedSection === 'healthInsurance'}"
 							@mouseenter="onCategoryHighlight('healthInsurance')" @mouseleave="onCategoryHighlight(null)">
@@ -857,6 +870,17 @@ export default {
 					</template>
 				</p>
 				<hr>
+				<details v-if="result.isProvisional" class="notice warning">
+					<summary>These numbers might change soon</summary>
+					<p>
+						The government has not decided the tax rules for {{ calculationYear }} yet. We used the <em>proposed</em> rules.
+					</p>
+					<p>
+						<template v-if="isEmployed">For now, your employer will use the {{ calculationYear - 1 }} rules.</template>
+						When the new rules are confirmed, they will apply from January {{ calculationYear }}.
+						<template v-if="isEmployed">If you paid too little <glossary term="Lohnsteuer">wage tax</glossary>, your employer will take the difference from your next paycheck.</template>
+					</p>
+				</details>
 				<p v-for="line in comparisonLines" :key="line.key" class="price-line">
 					<glossary :term="line.glossaryTerm">{{ line.label }}</glossary>
 					<price relative :amount="line.priceDifference"></price>

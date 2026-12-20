@@ -762,29 +762,36 @@ export const taxes = {
 			},
 		},
 		2027: {
+			isProvisional: true,
+			{{ fail_on('2027-02') }} // Predicted values, 2026-12-20
 			1: {
 				formula: (x, y, z) => 0,
 				minIncome: -Infinity,
 				maxIncome: {{ GRUNDFREIBETRAG }},
 			},
 			2: {
-				formula: (x, y, z) => (914.51 * y + 1400) * y,
+				formula: (x, y, z) => (952.24 * y + 1400) * y,
 				minIncome: {{ GRUNDFREIBETRAG }},
 				maxIncome: {{ INCOME_TAX_BRACKET_2_MAX_INCOME }},
 			},
 			3: {
-				formula: (x, y, z) => (173.10 * z + 2397) * z + 1034.87,
+				formula: (x, y, z) => (170.74 * z + 2397) * z + 993.86,
 				minIncome: {{ INCOME_TAX_BRACKET_2_MAX_INCOME }},
 				maxIncome: {{ INCOME_TAX_BRACKET_3_MAX_INCOME }},
 			},
 			4: {
-				formula: (x, y, z) => 0.42 * x - 11135.63,
+				formula: (x, y, z) => 0.42 * x - 11241.73,
 				minIncome: {{ INCOME_TAX_BRACKET_3_MAX_INCOME }},
 				maxIncome: {{ INCOME_TAX_BRACKET_4_MAX_INCOME }},
 			},
 			5: {
-				formula: (x, y, z) => {{ INCOME_TAX_MAX_RATE }} / 100 * x - 19470.38,
+				formula: (x, y, z) => 0.45 * x - 18741.70,
 				minIncome: {{ INCOME_TAX_BRACKET_4_MAX_INCOME }},
+				maxIncome: {{ INCOME_TAX_BRACKET_5_MAX_INCOME }},
+			},
+			6: {
+				formula: (x, y, z) => {{ INCOME_TAX_MAX_RATE }} / 100 * x - 24341.68,
+				minIncome: {{ INCOME_TAX_BRACKET_5_MAX_INCOME }},
 				maxIncome: Infinity,
 			},
 		},

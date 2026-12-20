@@ -27,7 +27,11 @@
             box-sizing: border-box;
         }
 
-        details {
+        details.notice{
+            margin-bottom:var(--l-relative);
+        }
+
+        details:not(.notice) {
             .pie-chart{
                 height: var(--w-mini-pie-chart);
                 margin:0 var(--m) 0 0;

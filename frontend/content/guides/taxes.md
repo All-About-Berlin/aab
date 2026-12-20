@@ -39,7 +39,7 @@ Income from investments is taxed differently.[^3] You pay:
 
 All German residents pay income tax (*[[Einkommensteuer]]*). This tax is a percentage of your income. It's a progressive tax, so if you earn more, you pay a bigger percentage of your income.[^2]
 
-If you earn less than €{{GRUNDFREIBETRAG|cur}} per year, you pay no income tax. If you earn the [median income](/guides/salaries-in-germany#median-income), your income tax is around 18% of your income. The maximum income tax is {{INCOME_TAX_MAX_RATE}}% of your income.[^0]
+If you earn less than €{{GRUNDFREIBETRAG|cur}} per year, you pay no income tax. If you earn the [median income](/guides/salaries-in-germany#median-income), your income tax is around 18% of your income. The maximum income tax is 45% of your income.[^0] In 2027, it might become {{INCOME_TAX_MAX_RATE}}%.{{ fail_on('2027-02')}}
 
 **If you are an employee**, you pay a wage tax (*[[Lohnsteuer]]*) on every paycheck. This is a prepayment of your *estimated* income tax. If you pay too much wage tax, you can make a [tax declaration](/glossary/Steuererklärung) and get money back.
 

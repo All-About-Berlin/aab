@@ -205,6 +205,7 @@ export function calculateTax(calculationYear, yearlyIncome, {
 
 	result.income = yearlyIncome;
 	result.disposableIncome = yearlyIncome - result.totalDeductions;
+	result.isProvisional = !!taxes.incomeTaxBrackets[calculationYear].isProvisional;
 
 	return result;
 }
