@@ -67,6 +67,10 @@
                 font-size: var(--m);
             }
         }
+
+        details.notice{
+            margin: var(--s-text-block) 0;
+        }
     }
 
     .price{

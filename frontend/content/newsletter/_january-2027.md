@@ -105,9 +105,11 @@ Since November 2026, the [i-Kfz-App](https://www.kba.de/EN/Themen_en/ZentraleReg
 
 ### New calculators
 
-My [tax calculator](/tools/tax-calculator) and [health insurance calculator](/tools/health-insurance-calculator) now show the *proposed* 2027 amounts. Politicians could not agree on the 2027 tax rules, then they went on vacation.
+My [health insurance calculator](/tools/health-insurance-calculator) shows 2027 prices for public, private and expat health insurance.
 
-My tax calculator has a new mode. It shows you [income tax differences](/guides/2027#taxes-and-social-contributions) between 2026 and 2027.
+My tax calculator also has a new [comparison mode](/guides/2027#taxes-and-social-contributions). It shows cost differences between 2026 and 2027. For 2027, it shows the *proposed* 2027 amounts. Politicians could not agree on the 2027 tax rules, then they went on vacation.
+
+![German tax calculator with comparison mode](/images/tax-calculator-comparison.png)
 
 ### Forum update
 

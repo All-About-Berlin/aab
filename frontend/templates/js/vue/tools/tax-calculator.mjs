@@ -869,7 +869,6 @@ export default {
 						<strong>stay the same</strong>.
 					</template>
 				</p>
-				<hr>
 				<details v-if="result.isProvisional" class="notice warning">
 					<summary>These numbers might change soon</summary>
 					<p>
@@ -881,6 +880,7 @@ export default {
 						<template v-if="isEmployed">If you paid too little <glossary term="Lohnsteuer">wage tax</glossary>, your employer will take the difference from your next paycheck.</template>
 					</p>
 				</details>
+				<hr v-else>
 				<p v-for="line in comparisonLines" :key="line.key" class="price-line">
 					<glossary :term="line.glossaryTerm">{{ line.label }}</glossary>
 					<price relative :amount="line.priceDifference"></price>
