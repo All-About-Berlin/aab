@@ -11,7 +11,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["SECRET_KEY"]
 
 BUTTONDOWN_API_KEY = os.environ.get("BUTTONDOWN_API_KEY")
-BUYMEACOFFEE_API_KEY = os.environ.get("BUYMEACOFFEE_API_KEY")
 MAILGUN_API_KEY = os.environ.get("MAILGUN_API_KEY")
 DEBUG = bool(int(os.environ.get("DEBUG", "0")))
 DEBUG_EMAILS = DEBUG  # Print emails instead of sending them
