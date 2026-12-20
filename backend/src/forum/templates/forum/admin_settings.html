@@ -38,6 +38,17 @@
 		</label>
 		<span class="input-instructions">Restrictions do not affect moderators.</span>
 	</div>
+	<div class="form-group">
+		<span class="label">Moderators</span>
+		<details>
+			<summary>There are {{ moderators|length }} moderators</summary>
+			<ul>
+				{% for moderator in moderators %}
+					<li>{% with user = moderator %}{% include "forum/_username.html" %}{% endwith %}</li>
+				{% endfor %}
+			</ul>
+		</details>
+	</div>
 	<div class="buttons bar">
 		<button type="submit" class="button primary">Save settings</button>
 	</div>

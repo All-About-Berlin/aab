@@ -661,6 +661,13 @@ class AdminSettingsView(AdminRequiredMixin, UpdateView):
     def get_object(self, queryset=None) -> ForumAdminSettings:
         return ForumAdminSettings.load()
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["moderators"] = list(
+            get_user_model().objects.filter(is_staff=True, is_superuser=False).order_by("username")
+        )
+        return context
+
     def form_valid(self, form) -> HttpResponse:
         messages.success(self.request, "Admin settings saved.")
         return super().form_valid(form)
@@ -722,6 +729,30 @@ class UserUnbanView(StaffRequiredMixin, View):
         if user is None:
             raise Http404
         user.unban()
+        return redirect(user)
+
+
+class UserPromoteView(AdminRequiredMixin, View):
+    def post(self, request: HttpRequest, username: str) -> HttpResponse:
+        user = get_user_model().objects.filter(username=username).first()
+        if user is None:
+            raise Http404
+        if not user.user_can_promote(request.user):
+            return HttpResponseBadRequest()
+        user.is_staff = True
+        user.save()
+        return redirect(user)
+
+
+class UserDemoteView(AdminRequiredMixin, View):
+    def post(self, request: HttpRequest, username: str) -> HttpResponse:
+        user = get_user_model().objects.filter(username=username).first()
+        if user is None:
+            raise Http404
+        if not user.user_can_demote(request.user):
+            return HttpResponseBadRequest()
+        user.is_staff = False
+        user.save()
         return redirect(user)
 
 

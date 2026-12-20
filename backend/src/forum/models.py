@@ -101,6 +101,12 @@ class User(AbstractUser):
     def user_can_unban(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff and not self.is_active
 
+    def user_can_promote(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_superuser and self.is_active and not self.is_staff
+
+    def user_can_demote(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_superuser and self.is_staff and not self.is_superuser
+
 
 class Category(models.TextChoices):
     HOUSING = "housing", "Housing"

@@ -1203,6 +1203,89 @@ class BanPermissionTests(TestCase):
         self.assertTrue(target.is_active)
 
 
+class PromoteDemoteTests(TestCase):
+    def setUp(self):
+        self.admin = get_user_model().objects.create_user(username="admin", is_staff=True, is_superuser=True)
+        self.moderator = get_user_model().objects.create_user(username="moderator", is_staff=True)
+        self.regular = get_user_model().objects.create_user(username="regular")
+
+    def test_promote_outcomes(self):
+        cases = [
+            # name, actor, target_kwargs, expected_status, expected_is_staff_after
+            ("admin promotes regular user", self.admin, {"username": "r1"}, 302, True),
+            ("admin cannot promote moderator", self.admin, {"username": "r2", "is_staff": True}, 400, True),
+            ("admin cannot promote banned user", self.admin, {"username": "r3", "is_active": False}, 400, False),
+            ("moderator cannot promote regular user", self.moderator, {"username": "r4"}, 403, False),
+            ("regular user cannot promote regular user", self.regular, {"username": "r5"}, 403, False),
+        ]
+        for name, actor, target_kwargs, expected_status, expected_is_staff in cases:
+            with self.subTest(name):
+                target = get_user_model().objects.create_user(**target_kwargs)
+                self.client.force_login(actor)
+
+                response = self.client.post(reverse("forum_promote_user", args=[target.username]))
+
+                self.assertEqual(response.status_code, expected_status)
+                target.refresh_from_db()
+                self.assertEqual(target.is_staff, expected_is_staff)
+                self.client.logout()
+
+    def test_demote_outcomes(self):
+        cases = [
+            # name, actor, target_kwargs, expected_status, expected_is_staff_after
+            ("admin demotes moderator", self.admin, {"username": "t1", "is_staff": True}, 302, False),
+            (
+                "admin cannot demote admin",
+                self.admin,
+                {"username": "t2", "is_staff": True, "is_superuser": True},
+                400,
+                True,
+            ),
+            ("admin cannot demote regular user", self.admin, {"username": "t3"}, 400, False),
+            ("moderator cannot demote moderator", self.moderator, {"username": "t4", "is_staff": True}, 403, True),
+            ("regular user cannot demote moderator", self.regular, {"username": "t5", "is_staff": True}, 403, True),
+        ]
+        for name, actor, target_kwargs, expected_status, expected_is_staff in cases:
+            with self.subTest(name):
+                target = get_user_model().objects.create_user(**target_kwargs)
+                self.client.force_login(actor)
+
+                response = self.client.post(reverse("forum_demote_user", args=[target.username]))
+
+                self.assertEqual(response.status_code, expected_status)
+                target.refresh_from_db()
+                self.assertEqual(target.is_staff, expected_is_staff)
+                self.client.logout()
+
+    def test_anonymous_user_cannot_promote(self):
+        response = self.client.post(reverse("forum_promote_user", args=[self.regular.username]))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("account_login"), response["Location"])
+        self.regular.refresh_from_db()
+        self.assertFalse(self.regular.is_staff)
+
+    def test_anonymous_user_cannot_demote(self):
+        response = self.client.post(reverse("forum_demote_user", args=[self.moderator.username]))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("account_login"), response["Location"])
+        self.moderator.refresh_from_db()
+        self.assertTrue(self.moderator.is_staff)
+
+    def test_promote_missing_user_returns_404(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("forum_promote_user", args=["does_not_exist"]))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_demote_missing_user_returns_404(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("forum_demote_user", args=["does_not_exist"]))
+
+        self.assertEqual(response.status_code, 404)
+
+
 class UnbanTests(TestCase):
     def test_unban_does_not_restore_posts_removed_for_other_reasons(self):
         user = get_user_model().objects.create_user(username="alice")
