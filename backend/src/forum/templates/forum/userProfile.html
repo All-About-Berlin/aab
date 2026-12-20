@@ -52,10 +52,6 @@
 			<i class="icon calendar" aria-hidden="true"></i>
 			<time datetime="{{ profile_user.date_joined.isoformat() }}">Joined on {{ profile_user.date_joined|date("F j, Y") }}</time>
 		</div>
-		<div>
-			<i class="icon bubble" aria-hidden="true"></i>
-			{{ post_count }} post{{ post_count|pluralize }}, {{ reply_count }} repl{{ reply_count|pluralize('y,ies') }}
-		</div>
 	</div>
 	{% if profile_user.description and profile_user.is_active %}
 		<div class="article-body p-note" itemprop="description">{{ profile_user.description|safe_markdown }}</div>
@@ -65,8 +61,8 @@
 	{% endif %}
 </article>
 
-<section class="section posts" aria-label="Posts">
-	<h2>Recent posts by {{ profile_user.display_username }}</h2>
+<section class="section posts" aria-label="Posts by {{ profile_user.display_username }}">
+	<h2>Recent posts</h2>
 	{% if posts %}
 		{% include "forum/_postList.html" %}
 	{% else %}
@@ -74,8 +70,8 @@
 	{% endif %}
 </section>
 
-<section class="section replies" aria-label="Replies">
-	<h2>Recent replies by {{ profile_user.display_username }}</h2>
+<section class="section replies" aria-label="Replies by {{ profile_user.display_username }}">
+	<h2>Recent replies</h2>
 	{% with show_post_title = True, show_actions = False %}{% include "forum/_replyList.html" %}{% endwith %}
 </section>
 {% endblock %}
