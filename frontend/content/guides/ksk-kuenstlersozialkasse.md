@@ -519,6 +519,8 @@ These experts can help you apply for the KSK. They can review your documents, an
     Unofficial group for KSK questions. You can also ask questions in English.
 - **[Berlin Freelancers](https://www.facebook.com/groups/518304044916651)** on Facebook  
     Group for general questions about freelancing in Berlin.
+- **[Our forum](/forum)**  
+    We have KSK members and professional artists who can help.
 
 The information in these communities can be inaccurate. The advice is often based on personal experience or incorrect information.
 

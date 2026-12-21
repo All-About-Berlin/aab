@@ -252,7 +252,7 @@ Your German citizenship does not expire, even if you leave Germany.
 
 ## Need help?
 
-[EasyAssist](/out/easyassist-full) and [Deregistration.de](/out/deregistrationde-full) can help you [deregister your address](/glossary/Abmeldung), stop paying [TV tax](/glossary/Rundfunkbeitrag) and cancel your contracts.
+[EasyAssist](/out/easyassist-full) and [Deregistration.de](/out/deregistrationde-full) can help you [deregister your address](/glossary/Abmeldung), stop paying [TV tax](/glossary/Rundfunkbeitrag) and cancel your contracts. Ask questions on [our forum](/forum).
 
 **[Where to ask questions ➞](/guides/help)**
 

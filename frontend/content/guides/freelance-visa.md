@@ -361,6 +361,7 @@ If you plan to become a permanent resident, start making voluntary [public pensi
 - [German freelance visa help](https://www.facebook.com/groups/germanfreelancevisa/) is a useful Facebook group. People help each other with their freelance visa application.
 - [Kreative Kultur](https://www.kreativkultur.berlin/en/) helps artists get funding and run their business. They have free consultations and workshops.
 - [Touring Artists](https://www.touring-artists.info/en/touring-artists/advice/our-helpdesk-service) helps artists immigrate and start a business. Their help is free. They speak English.
+- [Our forum](/forum) is full of freelancers who can answer your questions.
 
 **[Where to ask immigration questions ➞](/guides/help#immigration-questions)**
 

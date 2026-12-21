@@ -150,7 +150,7 @@ In other cities, threatening to sue the *Ausländerbehörde* can make things wor
 
 ## Need help?
 
-The immigration office does not give immigration advice. An [immigration lawyer](/guides/english-speaking-lawyers-berlin) or a [relocation consultant](/guides/relocation-agency-in-berlin) can answer your questions. You can also get free advice from some organisations.
+The immigration office does not give immigration advice. An [immigration lawyer](/guides/english-speaking-lawyers-berlin) or a [relocation consultant](/guides/relocation-agency-in-berlin) can answer your questions. You can also ask on [our forum](/forum).
 
 **[Where to ask immigration questions ➞](/guides/help#immigration-questions)**
 

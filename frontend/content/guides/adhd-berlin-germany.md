@@ -115,6 +115,7 @@ Once you get diagnosed and medicated, it's almost impossible to switch to [priva
 - **[Mental State Berlin](https://www.facebook.com/groups/1501180583530755)**  
     Facebook group about mental health in Berlin.
 - [Full list of German ADHD communities](https://www.adhspedia.de/wiki/Liste_von_ADHS-Internetforen_und_Communitys)
+- [Ask on our forum](/forum)
 
 [^0]: [bundesgesundheitsministerium.de](https://www.bundesgesundheitsministerium.de/zuzahlung-und-erstattung-arzneimittel.html)
 [^1]: [adhs-erwachsene.net](https://adhs-erwachsene.net/medikamente/#:~:text=medikinet%20adult%20ist%20das%20meistverschriebene%20medikament%20bei%20adhs%20im%20erwachsenenalter) (March 2026), [adxs.org](https://www.adxs.org/en/page/231/choice-of-medication-for-adhd-or-adhd-with-comorbidity#content-21-order-of-priority-of-the-choice-of-medication) (March 2026)

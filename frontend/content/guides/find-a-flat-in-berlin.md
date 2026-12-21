@@ -526,7 +526,7 @@ In many countries, the first floor is the ground floor. In Germany, the first fl
 
 ## Need help?
 
-A [real estate agent](#real-estate-agents) can help you find an apartment. A *[[Mieterverein]]* or a [lawyer](/guides/english-speaking-lawyers-berlin) can answer your legal questions. Join a *[[Mieterverein]]* or get [legal insurance](/glossary/Rechtsschutzversicherung) before you need it.
+A [real estate agent](#real-estate-agents) can help you find an apartment. A *[[Mieterverein]]* or a [lawyer](/guides/english-speaking-lawyers-berlin) can answer your legal questions. Join a *[[Mieterverein]]* or get [legal insurance](/glossary/Rechtsschutzversicherung) before you need it. You can ask housing questions on [our forum](/forum).
 
 **[Where to ask apartment questions ➞](/guides/help#apartment-questions)**
 

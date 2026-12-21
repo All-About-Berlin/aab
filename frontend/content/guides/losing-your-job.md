@@ -303,7 +303,7 @@ If you are moving to another country, see the [checklist for leaving Germany](/g
 
 ## Need help?
 
-If you need help, hire an employment lawyer (*Anwalt für Arbeitsrecht*). In Germany, it's normal to hire a lawyer. It's not an aggressive move.
+If you need help, hire an employment lawyer (*Anwalt für Arbeitsrecht*). In Germany, it's normal to hire a lawyer. It's not an aggressive move. For small questions, ask on [our forum](/forum).
 
 **[English-speaking lawyers in Berlin ➞](/guides/english-speaking-lawyers-berlin)**
 

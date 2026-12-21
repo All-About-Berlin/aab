@@ -9,6 +9,8 @@ date_created: 2024-11-27
 
 ## Need help?
 
+An [immigration lawyer](/guides/english-speaking-lawyers-berlin) or a [relocation consultant](/guides/relocation-agency-in-berlin) can help you deal with the immigration office. You can also ask on [our forum](/forum).
+
 **[How to apply for a residence permit ➞](/guides/residence-permit)**
 
 **[Where to ask immigration questions ➞](/guides/help#immigration-questions)**

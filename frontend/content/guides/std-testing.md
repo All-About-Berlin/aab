@@ -65,6 +65,8 @@ If the test is not covered by your health insurance, it costs **between €10 an
 
 - **Counselling Center for Sexual Health** - Gesundheitsamt  
     Free counselling in many languages.
+- **[Our forum](/forum)**  
+    Ask the community.
 
 [^0]: [samhealth.de](https://www.samhealth.de/en/interesting-facts/prices-and-costs/)
 [^1]: [spiegel.de](https://www.spiegel.de/gesundheit/sex/geschlechtskrankheiten-tests-muessen-endlich-von-der-krankenkasse-uebernommen-werden-a-a2a415dc-b5d5-42bf-a0b1-12f944ee1758), [berlin.de](https://www.berlin.de/ba-friedrichshain-kreuzberg/politik-und-verwaltung/aemter/gesundheitsamt/zentrum-fuer-sexuelle-gesundheit-und-familienplanung/artikel.833280.php)

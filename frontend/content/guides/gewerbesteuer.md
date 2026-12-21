@@ -64,7 +64,7 @@ If you have a high income, the *Finanzamt* can request advance tax payments (*Vo
 
 ## Need help?
 
-When you [start a business in Germany](/guides/start-a-business-in-germany), you should [hire a tax advisor](/guides/english-speaking-steuerberater-berlin) (*[[Steuerberater]]*). They can help you [register your business](/guides/fragebogen-zur-steuerlichen-erfassung), file your taxes, and solve other tax problems.
+When you [start a business in Germany](/guides/start-a-business-in-germany), you should [hire a tax advisor](/guides/english-speaking-steuerberater-berlin) (*[[Steuerberater]]*). They can help you [register your business](/guides/fragebogen-zur-steuerlichen-erfassung), file your taxes, and solve other tax problems. For small questions, ask on [our forum](/forum).
 
 **[Where to ask business questions ➞](/guides/help#business-questions)**
 

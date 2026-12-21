@@ -437,7 +437,7 @@ To get a new card, [get a Bürgeramt appointment](https://service.berlin.de/dien
 
 ## Need help?
 
-An [immigration lawyer](/guides/english-speaking-lawyers-berlin) or a [relocation consultant](/guides/relocation-agency-in-berlin) can answer your questions. Some organisations can also help you for free.
+An [immigration lawyer](/guides/english-speaking-lawyers-berlin) or a [relocation consultant](/guides/relocation-agency-in-berlin) can answer your questions. You can also ask on [our forum](/forum).
 
 **[Where to ask immigration questions ➞](/guides/help#immigration-questions)**
 

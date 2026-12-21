@@ -159,7 +159,7 @@ There are 6 tax classes:
 
 ## Need help?
 
-A tax advisor can answer your questions and help you file your German taxes correctly. You can also call or email your local *[[Finanzamt]]*.
+A tax advisor can answer your questions and help you file your German taxes correctly. You can also call or email your local *[[Finanzamt]]*. For small questions, ask on [our forum](/forum).
 
 **[English-speaking tax advisors in Berlin ➞](/guides/english-speaking-steuerberater-berlin)**
 
