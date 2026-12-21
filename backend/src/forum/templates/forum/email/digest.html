@@ -1,3 +1,6 @@
+{% extends "forum/email/_layout.html" %}
+
+{% block content %}
 <p>Hi {{ user.display_username }},</p>
 
 <p>This is what happened on the <a href="{{ SITE_URL }}{{ url('forum_index') }}">All About Berlin forum</a> since your last summary on {{ last_summary_date|date('F j') }}:</p>
@@ -19,5 +22,6 @@
 		{% endfor %}
 	</ul>
 {% endif %}
-<hr>
-<p><small>To stop receiving these emails, <a href="{{ notifications_off_url }}">turn off email notifications</a>.</small></p>
+{% endblock %}
+
+{% block reason %}To stop receiving these emails <a href="{{ notifications_off_url }}">turn off notifications</a>.{% endblock %}

@@ -1,4 +1,6 @@
+{% extends "forum/email/_layout.html" %}
+
+{% block content %}
 <p>Hi {{ user.display_username }},</p>
-<p>Confirm your All About Berlin forum account by clicking the link below:</p>
-<p><a href="{{ activate_url }}">{{ activate_url }}</a></p>
-<p>If you didn't sign up, you can ignore this email.</p>
+<p>You have just created an All About Berlin account. To log in and start posting, <a href="{{ activate_url }}">verify your email address</a>.</p>
+{% endblock %}

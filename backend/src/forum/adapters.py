@@ -22,6 +22,9 @@ class ForumAccountAdapter(DefaultAccountAdapter):
         body = render_to_string(f"{template_prefix}_message.html", context)
         send_email(recipients=[email], subject=subject, body=body)
 
+    def send_account_already_exists_mail(self, email: str) -> None:
+        return
+
     def get_email_verification_redirect_url(self, email_address: EmailAddress) -> str:
         if self.request.session.pop("forum_email_change_pending", False):
             return "/forum/settings"
