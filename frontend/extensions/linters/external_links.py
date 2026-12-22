@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 from playwright_stealth import Stealth
 from urllib.parse import urlparse, urlunparse
 from ursus.config import config
-from ursus.linters.markdown import MarkdownExternalLinksLinter
+from ursus.linters.markdown import MarkdownExternalLinksLinter, MarkdownLinksLinter
 import logging
 import requests
 import yaml
@@ -54,6 +54,14 @@ def verify_with_playwright(url: str) -> str | None:
             pass  # Catch "page.goto: Download is starting"
         finally:
             browser.close()
+
+
+class LocalhostLinksLinter(MarkdownLinksLinter):
+    """Raises an error on http(s)://localhost URLs in Markdown links."""
+
+    def validate_link_url(self, url: str, is_image: bool, file_path: Path):
+        if url.startswith(("http://", "https://")) and urlparse(url).hostname == "localhost":
+            yield "Localhost URL", logging.ERROR
 
 
 class ExternalLinksLinter(MarkdownExternalLinksLinter):

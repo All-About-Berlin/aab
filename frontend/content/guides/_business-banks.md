@@ -100,11 +100,11 @@ These banks give you a German IBAN:
 
 ### Anmeldung required
 
-If you just [moved to Berlin](https://localhost/guides/moving-to-berlin), and you have not [registered your address](/glossary/Anmeldung), choose a bank that does not require a [registration certificate](/glossary/Anmeldebest%C3%A4tigung).
+If you just [moved to Berlin](/guides/moving-to-berlin), and you have not [registered your address](/glossary/Anmeldung), choose a bank that does not require a [registration certificate](/glossary/Anmeldebest%C3%A4tigung).
 
 ...
 
-**[How to register your address ➞](https://localhost/guides/anmeldung-in-english-berlin)**
+**[How to register your address ➞](/guides/anmeldung-in-english-berlin)**
 
 ### Business credit card
 
@@ -121,7 +121,7 @@ Some online banks only accept card payments and bank transfers.[^7] Some banks a
 - Kontist - There is no way to deposit cash
 - N26 Business - Cash N26?
 
-**[How to exchange coins in Berlin ➞](https://localhost/guides/exchange-coins-berlin)**
+**[How to exchange coins in Berlin ➞](/guides/exchange-coins-berlin)**
 
 ### Customer support
 
@@ -139,9 +139,9 @@ Since January 2022, I use [Kontist](/out/kontist). It's not great, so I don't re
 
 Once you have a bank account, you need an invoicing and bookkeeping tool. You can also look for a tax advisor who can help you with taxes.
 
-**[English-speaking tax advisors in Berlin ➞](https://localhost/guides/english-speaking-steuerberater-berlin)**
+**[English-speaking tax advisors in Berlin ➞](/guides/english-speaking-steuerberater-berlin)**
 
-**[How to start a business in Germany ➞](https://localhost/guides/start-a-business-in-germany)**
+**[How to start a business in Germany ➞](/guides/start-a-business-in-germany)**
 
 [^0]: [docs.n26.com](https://docs.n26.com/legal/01+DE/01+Account/en/03account-terms-and-conditions-en.pdf)
 [^1]: [de.bunq.com](https://de.bunq.com/legal/personal#:~:text=you%20use%20your%20account%20for%20commercial%20purposes)

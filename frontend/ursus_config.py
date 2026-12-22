@@ -331,6 +331,7 @@ config.linters = [
     "extensions.linters.constants.ConstantsLinter",
     "extensions.linters.places.PlacesLinter",
     # 'ursus.linters.markdown.MarkdownExternalLinksLinter',
+    "extensions.linters.external_links.LocalhostLinksLinter",
     # 'extensions.linters.redirects.RedirectsLinter',
     "extensions.linters.currency.CurrencyLinter",
     "extensions.linters.currency.JinjaCurrencyLinter",
