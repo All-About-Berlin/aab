@@ -172,7 +172,6 @@
     }
 }
 
-
 .replies .post-meta, .post-meta + .post-meta{
     justify-content: space-between;
     color: var(--c-text-light);
@@ -210,4 +209,73 @@
 
 .empty{
     color: var(--c-text-light);
+}
+
+.experts{
+    margin-top: var(--xl);
+    gap: var(--xl);
+
+    li{
+        border: none!important;
+        width: 100%;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: var(--xs) var(--m);
+        align-items: center;
+
+        picture{
+            background: var(--c-bg-image) var(--i-logo) no-repeat center / var(--w-logo) auto;
+            width: var(--w-img-bio-l);
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            overflow: hidden;
+
+            img{
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+
+        .expert-byline{
+            .name{
+                font-size: var(--m);
+            }
+            .title{
+                display:block;
+                color: var(--c-text-light);
+            }
+            a{
+                font-style: italic;
+            }
+        }
+    }
+}
+
+.section > .two-columns{
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "image description";
+    align-items: center;
+
+    svg{
+        grid-area: image;
+        align-self: center;
+        width: 300px;
+        max-width: 50vw;
+        margin: 0 auto;
+        color: var(--c-text-heading);
+    }
+
+    > * {
+        border: none!important;
+    }
+
+    > :not(svg){
+        grid-area: description;
+    }
+
+    @include only-phone{
+        grid-template-columns: 1fr 1f;
+        grid-template-areas: "description" "image"
+    }
 }
