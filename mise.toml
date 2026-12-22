@@ -38,7 +38,14 @@ fi
 """
 
 [hooks]
-enter = { task = "setup" }
+enter = { script = '''exec bash <<'SCRIPT'
+set -m
+mise run setup &
+PID=$!
+trap 'echo; echo "[aborted — run \"mise setup\" when ready]"; kill -TERM -"$PID" 2>/dev/null; exit 0' INT TERM
+wait "$PID"
+SCRIPT
+''' }
 
 # = RUN ========================================================================
 
