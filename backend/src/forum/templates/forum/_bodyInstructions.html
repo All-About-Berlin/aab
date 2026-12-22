@@ -1,0 +1,31 @@
+{% if form.body.errors %}
+	<span class="input-instructions error">{{ form.body.errors|first }}</span>
+{% else %}
+	<details class="input-instructions article-body">
+		<summary>How to format text</summary>
+		<p>Use <a href="https://www.markdownguide.org/cheat-sheet/" target="_blank" rel="nofollow">markdown</a> to format text:</p>
+<pre>
+## This is a heading
+
+### This is a smaller heading
+
+Text can be **bold** or *italic*.
+
+It can have [links](https://example.com).
+
+Two line breaks make a new paragraph.
+
+Three dashes make a separator.
+
+---
+
+- List items start with '- '
+- List item
+	- Sublists start with 4 spaces
+
+1. Numbered lists start with '1. '
+2. Numbered list item
+	1. Sublists start with 4 spaces
+</pre>
+	</details>
+{% endif %}

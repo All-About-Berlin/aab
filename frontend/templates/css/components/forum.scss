@@ -129,6 +129,16 @@
     }
 }
 
+#id_body{
+    // Bigger message fields
+    height: 10lh;
+    max-width: none;
+
+    &:placeholder-shown{
+        height: 3.5lh
+    }
+}
+
 .username{
     justify-content: space-between;  // Floats the flair to the end on <h1> usernames
     display: inline-flex;

@@ -22,28 +22,27 @@
 				<p class="notice error">{{ error }}</p>
 			{% endfor %}
 			<div class="form-group">
-				<label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
-				{{ form.title }}
-				{% if form.title.errors %}
-					<span class="input-instructions error">{{ form.title.errors|first }}</span>
-				{% endif %}
-			</div>
-			<div class="form-group">
-				<label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
-				{{ form.body }}
-				{% if form.body.errors %}
-					<span class="input-instructions error">{{ form.body.errors|first }}</span>
-				{% else %}
-					<span class="input-instructions">Be kind, be helpful, and follow <a target="_blank" href="{{ url('forum_rules') }}">the rules</a>. Use <a target="_blank" href="https://www.markdownguide.org/cheat-sheet/" rel="external nofollow">markdown</a> to format text.</span>
-				{% endif %}
-			</div>
-			<div class="form-group">
 				<label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
 				{{ form.category }}
 				{% if form.category.errors %}
 					<span class="input-instructions error">{{ form.category.errors|first }}</span>
 				{% endif %}
 			</div>
+			<div class="form-group">
+				<label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+				{{ form.title }}
+				{% if form.title.errors %}
+					<span class="input-instructions error">{{ form.title.errors|first }}</span>
+				{% else %}
+					<span class="input-instructions">Choose a clear and descriptive title</span>
+				{% endif %}
+			</div>
+			<div class="form-group">
+				<label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+				{{ form.body }}
+				{% include "forum/_bodyInstructions.html" %}
+			</div>
+			<hr>
 			{% if user.email_notifications %}
 				<div class="form-group">
 					<span class="label">Notifications</span>

@@ -177,11 +177,7 @@
 		<div class="form-group">
 			<label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
 			{{ form.body }}
-			{% if form.body.errors %}
-				<span class="input-instructions error">{{ form.body.errors|first }}</span>
-			{% else %}
-				<span class="input-instructions">Be kind, be helpful, and follow <a target="_blank" href="{{ url('forum_rules') }}">the rules</a>. Use <a target="_blank" href="https://www.markdownguide.org/cheat-sheet/" rel="external nofollow">markdown</a> to format text.</span>
-			{% endif %}
+			{% include "forum/_bodyInstructions.html" %}
 		</div>
 		{% if user.email_notifications %}
 			<div class="form-group">

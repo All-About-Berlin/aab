@@ -61,7 +61,11 @@ class ReplyForm(forms.ModelForm):
         model = Reply
         fields = ["body"]
         labels = {"body": "Message"}
-        widgets = {"body": forms.Textarea(attrs={"rows": 6})}
+        widgets = {
+            "body": forms.Textarea(
+                attrs={"rows": 6, "placeholder": "Remember to be kind, be helpful, and stay on topic."}
+            )
+        }
 
 
 class PostForm(forms.ModelForm):
@@ -71,6 +75,7 @@ class PostForm(forms.ModelForm):
         model = Post
         fields = ["title", "category", "body"]
         labels = {"body": "Message"}
+        widgets = {"body": forms.Textarea(attrs={"placeholder": ""})}
 
 
 class SettingsForm(forms.ModelForm):

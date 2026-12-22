@@ -56,6 +56,10 @@ small{
     font-size: var(--f-s)!important;
     @include text;
 }
+code{
+    font-family: monospace;
+    background:var(--c-bg-image);
+}
 
 a, .button.link{
     cursor: pointer;
