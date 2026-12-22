@@ -21,7 +21,11 @@ date_created: 2026-10-29
 
 ## What's new on All About Berlin
 
-...
+### Forum
+
+### RSS feeds
+
+Did you know that All About Berlin has RSS feeds for its guides and newsletter? They have been there right from the start. I have added RSS buttons and [a page with more information](/rss).
 
 ## What I learned this month
 

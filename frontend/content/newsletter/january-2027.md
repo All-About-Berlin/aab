@@ -69,19 +69,17 @@ A few months later, this will change:{{fail_on('2027-02')}}
 - **More transparent furnished apartment rents**  
     Landlords rented furnished apartments to evade rent controls. The furniture surcharge allowed them to charge excessive rents. Soon, there will be a cap on the furniture surcharge. The landlord will have to clearly disclose the amount of the surcharge. It will be much easier to enforce rent controls.
 
-These last two changes are *really* exciting, because they might put an end to two of the most common [housing scams](/guides/housing-scams). The Berlin rent registry will also help, although that [might take a while](https://www.mietervereinigung-berlin.de/news/mietenkataster-berlin.html).
+These last two changes are *really* exciting, because they might put an end to two of the most common [housing scams](/guides/housing-scams). The Berlin rent registry will also help, [when it actually works](https://www.mietervereinigung-berlin.de/news/mietenkataster-berlin.html).
 
 ### AfD in power
 
-On December 8, AfD politician Ulrich Siegmund became *Ministerpräsident* of Saxony-Anhalt. This is the first time a far-right party heads a federal state since 1945.[^2] Their [election program](https://afd-regierungsprogramm.de/) makes their anti-immigrant and anti-a-lot-of-other-things stance very clear.
+On December 8, AfD politician Ulrich Siegmund became *Ministerpräsident* of Saxony-Anhalt. This is the first time a far-right party heads a federal state since 1945.[^2] Their [election program](https://afd-regierungsprogramm.de/) is makes their anti-immigrant stance clear.
 
 ### Internet surveillance
 
 Starting mid-2027, your internet provider must log your IP address and save it for 3 months. This will allow law enforcement to connect your IP address to you. Your web searches and the websites you visit will not be logged.[^6]
 
-The goal is to help cybercrime investigations, but tax authorities, customs and intelligence agencies can also use this data.[^7] The risk is that it could help the mass surveillance and persecution of German citizens.
-
-The workaround is to use a public internet connection (like a café or hotel Wi-Fi), or to use a VPN.
+The goal is to help cybercrime investigations, but tax authorities, customs and intelligence agencies can also use this data.[^7] This information could be dangerous in the hands of the wrong government.
 
 ### New banknotes
 
@@ -96,12 +94,13 @@ The [d-you app](https://d-you.gov.de/en) will soon act like a digital ID documen
 
 Since November 2026, the [i-Kfz-App](https://www.kba.de/EN/Themen_en/ZentraleRegister_en/iKfz_App_en/ikfz_app_node_en.html) can replace your [vehicle registration papers](/glossary/Zulassungsbescheinigung). In 2027, it should also store your driving licence. You won't need to carry your driving licence when you drive in Germany. In 2030, it should work in all [EU](/glossary/European%20Union) countries.
 
-## Berlin events in January
-
-- [International Green Week](https://www.gruenewoche.de/en) (January 15 to 24)
-- [Berlin Fashion Week](https://fashionweek.berlin/) (January 29 to February 1)
-
 ## What's new on All About Berlin
+
+### Forum
+
+The forum is here! We are testing things and gathering feedback before a general release on February 1st. You should come help us!
+
+**[Join the community ➞](/forum)**
 
 ### New calculators
 
@@ -111,9 +110,9 @@ My tax calculator also has a new [comparison mode](/guides/2027#taxes-and-social
 
 ![German tax calculator with comparison mode](/images/tax-calculator-comparison.png)
 
-### RSS feeds
+### Improved search
 
-Did you know that All About Berlin has RSS feeds for its guides and newsletter? They have been there right from the start. I have added RSS buttons and [a page with more information](/rss).
+I have built a snappy new [search function](/search). It returns forum posts and replies, and it searches *inside* guides.
 
 [^2]: [dw.com](https://www.dw.com/de/erstmals-seit-1945-extrem-rechter-afd-ministerpr%C3%A4sident-gew%C3%A4hlt/a-80167624) (December 2026)
 [^3]: [en.wikipedia.org](https://en.wikipedia.org/wiki/Third_series_euro_redesign) (December 2026)

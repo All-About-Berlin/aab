@@ -11,6 +11,8 @@ class MarkdownInternalLinksLinter(OriginalInternalLinksLinter):
     ignored_urls = (
         re.compile("^/donate$"),
         re.compile("^/forum$"),
+        re.compile("^/forum/.*"),
+        re.compile("^/search$"),
         re.compile("^/google-maps$"),
         re.compile("^/guides$"),
         re.compile("^/newsletter$"),
