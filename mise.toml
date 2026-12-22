@@ -20,6 +20,7 @@ description = "Install local dependencies to run the project"
 silent = true
 depends = ["update-hosts-file"]
 run = """
+rm -f "${TMPDIR:-/tmp}/mise-aab-setup-skip"
 uv pip install -r frontend/requirements.txt
 uv pip install -r backend/requirements.txt
 uv pip install -r requirements-dev.txt
@@ -39,11 +40,13 @@ fi
 
 [hooks]
 enter = { script = '''exec bash <<'SCRIPT'
+MARKER="${TMPDIR:-/tmp}/mise-aab-setup-skip"
+[ -f "$MARKER" ] && exit 0
 set -m
 mise run setup &
 PID=$!
-trap 'echo; echo "[aborted — run \"mise setup\" when ready]"; kill -TERM -"$PID" 2>/dev/null; exit 0' INT TERM
-wait "$PID"
+trap 'echo; echo "[aborted — run \"mise setup\" when ready]"; disown "$PID" 2>/dev/null; kill -KILL -"$PID" 2>/dev/null; touch "$MARKER"; exit 0' INT TERM
+wait "$PID" && rm -f "$MARKER"
 SCRIPT
 ''' }
 
