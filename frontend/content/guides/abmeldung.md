@@ -76,7 +76,7 @@ If you are not an EU citizen, you must do your *Abmeldung* [in person](#in-perso
 
 ### In person at the Bürgeramt
 
-This is the **safest option**, because you always get an *[[Abmeldebescheinigung]]*.
+If you can't [deregister online](#online), this is the safest option, because you always get an *[[Abmeldebescheinigung]]*.
 
 To do your *Abmeldung* in person...
 
@@ -101,9 +101,9 @@ During your appointment, you will get an *[[Abmeldebescheinigung]]*.
 
 ### By email
 
-This is the **easiest option**, but it's not 100% reliable.
+Deregistering by email is easy, but it's **slow and unreliable**.
 
-Each *Bürgeramt* does things differently. They rarely email your *[[Abmeldebescheinigung]]*. They might refuse to mail to another country, so you must give them a backup address in Germany.
+Each *Bürgeramt* does things differently. They might take weeks to reply. They rarely email your *[[Abmeldebescheinigung]]*. They might refuse to mail it to another country, so you need a backup address in Germany.
 
 To deregister by email, send this message to [any *Bürgeramt* in Berlin](https://service.berlin.de/standorte/buergeraemter/):
 

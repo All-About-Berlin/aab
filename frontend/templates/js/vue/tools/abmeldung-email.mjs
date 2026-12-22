@@ -91,6 +91,13 @@ export default {
 					<span v-else v-html="fullNewAddress"></span>
 				</p>
 
+				<p v-if="language === 'en'">
+					If it is not possible to send the deregistration confirmation abroad, please send it to the following person in Germany:
+				</p>
+				<p v-if="language === 'de'">
+					Sollte ein Versand ins Ausland nicht möglich sein, senden Sie die Abmeldebestätigung bitte an die folgende Person in Deutschland:
+				</p>
+
 				<p v-if="isNewAddressAbroad">
 					<strong v-if="language === 'en'">Alternative address in Germany:</strong>
 					<strong v-if="language === 'de'">Alternative Lieferadresse in Deutschland:</strong>
