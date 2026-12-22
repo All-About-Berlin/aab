@@ -169,7 +169,7 @@ Don't be afraid to use a lawyer. Your employer can't fire you or blacklist you b
 
 ## Ask me
 
-[Ask on the forum](/forum), or write to <contact@allaboutberlin.com>. I can't answer every question, but I will try my best. Please do some research first.
+[Ask on the forum](/forum), or [write to me](/contact). I can't answer every question, but I will try my best. Please do some research first.
 
 [^0]: [joinimagine.com](https://www.joinimagine.com/faq)
 [^1]: [Berliner Mieterverein](https://www.berliner-mieterverein.de/mitgliedsbeitraege-und-leistungen.htm) (January 2026){{ fail_on('2026-12-31') }}

@@ -21,7 +21,7 @@ Hi, I'm [Nicolas](/about). You can contact me to…
 
 **Website owner**: [Nicolas Bouliane](/about)
 
-**Email**: <contact@allaboutberlin.com>
+**Email**: <contact@allaboutberlin.com> (no AI-generated emails please)
 
 **Address**: Pasewalker Str. 65, 13127 Berlin
 

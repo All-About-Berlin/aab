@@ -1,3 +1,4 @@
 User-agent: *
 Disallow: /api/
+Disallow: /contact
 Sitemap: https://agoodstart.de/sitemap.xml
