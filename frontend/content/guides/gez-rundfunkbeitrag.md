@@ -11,7 +11,7 @@ The TV tax (*Rundfunkbeitrag*) is a public broadcasting tax in Germany. It costs
 
 ## What is the TV tax?
 
-The TV tax (*Rundfunkbeitrag*) is a broadcasting fee. It pays for [dozens](https://www.rundfunkbeitrag.de/der_rundfunkbeitrag/senderfamilie/index_ger.html) of public television and radio channels. It pays for news, live sports, documentaries and entertainment. Most of the content is also on the internet.[^0]
+The TV tax (*Rundfunkbeitrag*) is a broadcasting fee. It pays for [dozens](https://www.rundfunkbeitrag.de/der-rundfunkbeitrag/senderfamilie) of public television and radio channels. It pays for news, live sports, documentaries and entertainment. You can access most of the content online.[^0]
 
 The TV tax is collected by the *[ARD ZDF Deutschlandradio Beitragsservice](https://en.wikipedia.org/wiki/Beitragsservice_von_ARD,_ZDF_und_Deutschlandradio)*. It was called the GEZ (*Gebühreneinzugszentrale*) until 2013.[^1]
 

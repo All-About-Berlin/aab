@@ -8,9 +8,9 @@ related_reviews:
     - reviews/abmeldung-deregister-in-berlin/oliver-sympatme.md
 ---
 
-When you [move out of your apartment](/guides/moving-out) and [leave Germany](/guides/leaving-germany), you must deregister your address at the *[[Bürgeramt]]*. This is called the *Abmeldung*.
+When you [move out](/guides/moving-out) and [leave Germany](/guides/leaving-germany), you must deregister your address at the *[[Bürgeramt]]*. This is called the *Abmeldung*.
 
-This guide explains why it's important, and how to do it.
+This guide explains why the *Anmeldung* is important, and how to do it.
 
 {% tableOfContents %}
 
@@ -37,28 +37,42 @@ You must deregister to...
 
 - [Stop being a German resident](/guides/leaving-germany)
 - [Stop paying taxes](/guides/leaving-germany#taxes) in Germany
+- Get a deregistration certificate (*[[Abmeldebescheinigung]]*)
 
-When you deregister, you get a deregistration certificate (*[[Abmeldebescheinigung]]*). With this certificate, you can...
+When you deregister, you get a [deregistration certificate](/glossary/Abmeldebescheinigung). Use it to...
 
-- Stop paying the [TV tax](/glossary/Rundfunkbeitrag)
+- [Stop paying the TV tax](/guides/gez-rundfunkbeitrag#how-to-stop-paying)
 - Cancel your German [health insurance](/glossary/Krankenversicherung)
-- Cancel your phone, internet, electricity, gas and gym contracts
+- [Cancel your phone, internet, electricity, gas and gym contracts](/guides/moving-out#cancel-or-move-your-contracts) early
 - Get a [refund of your pension payments](/guides/pension-payments-refund)
 
 ## How to do your Abmeldung
 
 There are 4 ways to deregister your address:
 
+- **[Online](#online)**{{ RECOMMENDED }}  
+    [EU](/glossary/European%20Union) citizens can do their *Abmeldung* online. You need an *[[eID]]*. You get a digital [deregistration certificate](/glossary/Abmeldebescheinigung).
 - **[In person at the *Bürgeramt*](#in-person-at-the-burgeramt)**{{ RECOMMENDED }}  
-    It's the fastest way to get an *[[Abmeldebescheinigung]]*. You need it to cancel your contracts and your [health insurance](/glossary/Krankenversicherung).
+    If you can't deregister online, do your *Abmeldung* in person. It's the fastest way to get a [deregistration certificate](/glossary/Abmeldebescheinigung).
 - **[By email](#by-email)**  
-    It's easier, but you might not get your *[[Abmeldebescheinigung]]* in time.
-- [By post](#by-post)
-- [Pay someone to deregister you](#pay-someone-to-do-it)
+    It's easier than going in person, but getting your [deregistration certificate](/glossary/Abmeldebescheinigung) is harder and slower.
+- **[Let someone else do it](#pay-someone-to-do-it)**  
+    Use a deregistration service or let a friend deregister you.
 
-Deregister minimum 7 days before you [move out](/guides/moving-out), and maximum 14 days after you move out.[^0] If you wait longer, it's okay. Some people take months to deregister, and nothing bad happens.[^18]
+Deregister minimum 7 days before you [move out](/guides/moving-out), and maximum 14 days after.[^0] If you wait longer, it's okay. Some people take months to deregister, and nothing bad happens.[^18]
 
-When you deregister, you get an *[[Abmeldebescheinigung]]*. This document confirms that you are deregistered. If you deregister in person, they give it to you. If you deregister by email or by post, you must ask for this document, and they will send it to you.[^1]
+### Online
+
+You can **[do your Abmeldung online](/out/abmeldung-online)**. You get your [deregistration certificate](/glossary/Abmeldebescheinigung) instantly.
+
+To deregister online, you must...
+
+- Be an [EU](/glossary/European%20Union) citizen
+- Have an EU passport or [national ID](/glossary/Personalausweis)[^6]
+- Have an [[eID]]
+- Have a BundID account
+
+If you are not an EU citizen, you must do your *Abmeldung* [in person](#in-person-at-the-burgeramt) or [by email](#by-email). You can also or [pay someone to do it](#pay-someone-to-do-it).
 
 ### In person at the Bürgeramt
 
@@ -73,11 +87,11 @@ To do your *Abmeldung* in person...
     - [ ] Your passport or *[[Personalausweis]]*, not a copy[^27]
     - [ ] A proof of your move-out date, if you deregister late (optional)[^22]
 
-If you deregister multiple people, you must also bring...
+**If you deregister multiple people**, you must also bring...
 
 - [ ] Their passport or *[[Personalausweis]]*, not a copy[^30]
 
-If you [send someone else](#pay-someone-to-do-it) to deregister you, they must also bring...
+**If you [send someone else](#pay-someone-to-do-it)** to deregister you, they must also bring...
 
 - [ ] A *[[Vollmacht]]* for each person to deregister. Use [this template](https://www.schwarmstedt.de/joomla/formulare/meldewesen/Vollmacht.pdf).
 
@@ -131,7 +145,9 @@ They can also cancel your [TV tax](/glossary/Rundfunkbeitrag), your [health insu
 
 ## What happens after you deregister
 
-When you deregister, you lose your official address in Germany. This has consequences.
+When you deregister, you get a deregistration certificate (*[[Abmeldebescheinigung]]*). If you deregister in person, they give it to you. If you deregister by email or by post, they usually send it to you.[^1]
+
+After you deregister, you lose your official address in Germany. This has consequences.
 
 ### Taxes
 
@@ -183,11 +199,12 @@ If you already left Germany, do your *Abmeldung* by email or by post.[^23] The *
 
 **[How to leave Germany ➞](/guides/leaving-germany)**
 
-[^0]: [§ 17 Abs. 2 BMG](https://www.buzer.de/17_BMG.htm), [Berlin.de](https://service.berlin.de/dienstleistung/120335/#:~:text=im%20zeitraum%20von%207%20tagen%20vor%2C%20muss%20aber%20bis%2014%20tage%20nach%20dem%20auszug%20vorgenommen%20werden) (January 2026)
+[^0]: [§ 17 Abs. 2 BMG](https://www.buzer.de/17_BMG.htm) (January 2026)
 [^1]: [Robert Hantzsch](/out/easyassist-abmeldung) (2025), [Oliver Frankfurth](https://sympat.me) (2023), [Facebook](https://www.facebook.com/groups/berlinfreelancers/posts/3107197082693988/?comment_id=3107888739291489), [reddit.com](https://old.reddit.com/r/berlin/comments/o7vjdy/abmeldung_no_confirnation/)
 [^2]: [Robert Hantzsch](/out/easyassist-abmeldung) (2025), [reddit.com](https://old.reddit.com/r/berlin/comments/o7vjdy/abmeldung_no_confirnation/)
 [^4]: [Nerea Lopez](https://www.linkedin.com/posts/nicolasbouliane_to-those-who-left-germany-what-happened-activity-7420140781635731456-XFqF/) (January 2026)
 [^5]: [wohnsitzausland.com](https://www.wohnsitzausland.com/fachwissen/wohnsitz-abmelden-bei-umzug-ins-ausland#:~:text=bleiben%20sie%20also%20mit%20ihrem%20welteinkommen%20im%20land%20steuerpflichtig) (January 2026)
+[^6]: Residence permits are [not accepted](https://service.berlin.de/dienstleistung/356639/#:~:text=die%20nutzung%20des%20elektronischen%20aufenthaltstitels%20(eat)%20ist%20nicht%20moglich.) (December 2026)
 [^14]: [wirelesslife.de](https://web.archive.org/web/20230325003244/https://icwb.com/de/wohnsitz-abmelden-umzug-ins-ausland#umzug5)
 [^16]: [wirelesslife.de](https://web.archive.org/web/20240509224226/https://yippy.business/de/thema/wohnsitz-abmelden-pro-contra)
 [^17]: [reddit.com/r/germany](https://old.reddit.com/r/germany/comments/m14kvt/what_happens_after_the_abmeldung/gqboqey/?context=3)

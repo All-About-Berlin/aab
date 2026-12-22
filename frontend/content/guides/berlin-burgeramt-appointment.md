@@ -11,9 +11,9 @@ This guide explains how to get an appointment at the [[Bürgeramt]] in Berlin.
 
 **You might not need an appointment.** For example, you can [register](/glossary/Anmeldung) and [deregister](/glossary/Abmeldung) your address online. You don't need to go to the Bürgeramt.
 
-**[How to do your Anmeldung online ➞](/guides/anmeldung-in-english-berlin#how-to-register-your-address-online)**
+**[Do your Anmeldung online ➞](/guides/anmeldung-in-english-berlin#how-to-register-your-address-online)**
 
-**[How to do your Abmeldung online ➞](/guides/abmeldung#by-email)**
+**[Do your Abmeldung online ➞](/guides/abmeldung#online)**
 
 ## Book an appointment online
 

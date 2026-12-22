@@ -16,7 +16,7 @@ You can use this document to...
 
 - Confirm that you have [left Germany](/guides/leaving-germany)
 - Cancel your [health insurance](/glossary/Krankenversicherung)
-- Cancel internet, phone, electricity, gas and gym contracts
+- [Cancel internet, phone, electricity, gas and gym contracts](/guides/moving-out#cancel-or-move-your-contracts) early
 
 ![Example Abmeldebescheinigung](/images/abmeldebescheinigung-berlin.jpg "Example Abmeldebescheinigung issued in Berlin")
 

@@ -50,12 +50,12 @@ You do not need to register if...
 
 ## How to register your address online
 
-In some cases, you can **[do your Anmeldung online](/out/anmeldung-online)**. It's a little complicated, but it's faster than going in person.
+In some cases, you can **[do your Anmeldung online](/out/anmeldung-online)**. It's faster than going in person.
 
 To register online, you must...[^13]
 
 - Be an [EU](/glossary/European%20Union) citizen
-- Have an EU passport
+- Have an EU passport or [national ID](/glossary/Personalausweis)[^29]
 - Have an [[eID]]
 - Have a BundID account
 - Move from one German address to another German address
@@ -296,6 +296,7 @@ When you move into an apartment, you must do a few things: lower your rent, get 
 [^26]: [steuerberater.com](https://www.steuerberater.com/en/church-tax-calculator)
 [^27]: [§ 7 WoAufG Bln](https://gesetze.berlin.de/bsbe/document/jlr-WoAufGBEV5P7)
 [^28]: [reddit.com/r/berlin](https://old.reddit.com/r/berlin/comments/d8o9vu/finding_my_anmeldung_appointment_confirmation/)
+[^29]: Residence permits are [not accepted](https://service.berlin.de/dienstleistung/120686/#:~:text=die%20online-anmeldung%20ist%20mit%20einem%20elektronischen%20aufenthaltstitel%20(eat)%20nicht%20moglich.) (December 2026)
 [^32]: [reddit.com/r/berlin](https://old.reddit.com/r/berlin/comments/dm65o5/adding_co_to_the_anmeldung/)
 [^33]: [§ 17 BMG](https://www.buzer.de/17_BMG.htm)
 [^34]: [§ 29 BMG](https://www.buzer.de/29_BMG.htm)

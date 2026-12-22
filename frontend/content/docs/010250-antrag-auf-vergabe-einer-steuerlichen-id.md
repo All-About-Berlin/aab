@@ -10,7 +10,7 @@ related_guides:
     - guides/anmeldung-in-english-berlin.md
 ---
 
-This form helps you request a [tax ID](/glossary/Steueridentifikationsnummer) without [registering your address](/glossary/Anmeldung). It works in all of Germany.
+This form helps you request a [tax ID](/glossary/Steueridentifikationsnummer) when you can't [register your address](/glossary/Anmeldung). It works in all of Germany.
 
 **[How to get a tax ID ➞](/guides/german-tax-id-steuernummer#how-to-get-your-tax-id)**
 
