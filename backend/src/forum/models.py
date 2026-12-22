@@ -27,16 +27,10 @@ class User(AbstractUser):
         # New users can have restricted permissions or lower rate limits
         return self.date_joined >= timezone.now() - timedelta(hours=24)
 
-    @property
-    def can_bypass_launch_mode(self) -> bool:
-        return self.is_staff or self.is_beta_tester
-
     def can_post(self) -> bool:
         if self.is_staff:
             return True
         forum_settings = ForumAdminSettings.load()
-        if forum_settings.launch_mode and not self.can_bypass_launch_mode:
-            return False
         if forum_settings.disable_posting:
             return False
         if forum_settings.readonly_new_users and self.is_new:
@@ -47,8 +41,6 @@ class User(AbstractUser):
         if self.is_staff:
             return True
         forum_settings = ForumAdminSettings.load()
-        if forum_settings.launch_mode and not self.can_bypass_launch_mode:
-            return False
         if forum_settings.disable_replying:
             return False
         if forum_settings.readonly_new_users and self.is_new:

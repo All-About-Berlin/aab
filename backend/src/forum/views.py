@@ -251,9 +251,8 @@ class IndexView(VersionedCacheMixin, ListView):
     cache_querystring_params = ("category",)
 
     def get_template_names(self) -> list[str]:
-        user = self.request.user
         forum_settings = ForumAdminSettings.load()
-        if forum_settings.launch_mode and not (user.is_authenticated and user.can_bypass_launch_mode):
+        if forum_settings.launch_mode and not self.request.user.is_authenticated:
             return ["forum/launchModeIndex.html"]
         return [self.template_name]
 
