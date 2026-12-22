@@ -1,3 +1,4 @@
+from allauth.account import app_settings as allauth_account_settings
 from allauth.account.forms import (
     LoginForm as BaseLoginForm,
     ResetPasswordForm as BaseResetPasswordForm,
@@ -10,7 +11,16 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordChangeForm as BasePasswordChangeForm
 
-from forum.models import ForumAdminSettings, Post, Reply
+from forum.models import (
+    BODY_MAX_LENGTH,
+    BODY_MIN_LENGTH,
+    TITLE_MAX_LENGTH,
+    TITLE_MIN_LENGTH,
+    ForumAdminSettings,
+    Post,
+    Reply,
+)
+from forum.validators import USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, USERNAME_REGEX
 
 
 class StripPlaceholdersMixin:
@@ -27,8 +37,17 @@ class LoginForm(StripPlaceholdersMixin, BaseLoginForm):
 class SignupForm(StripPlaceholdersMixin, BaseSignupForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["username"].help_text = "3 to 20 characters. Only letters, numbers, dots, dashes and underscores."
-        self.fields["password2"].help_text = "At least 6 characters, but more is safer."
+        password_min_length = allauth_account_settings.PASSWORD_MIN_LENGTH
+        self.fields["username"].widget.attrs.update(
+            {"minlength": USERNAME_MIN_LENGTH, "maxlength": USERNAME_MAX_LENGTH, "pattern": USERNAME_REGEX},
+        )
+        self.fields["password1"].widget.attrs["minlength"] = password_min_length
+        self.fields["password2"].widget.attrs["minlength"] = password_min_length
+        self.fields["username"].help_text = (
+            f"{USERNAME_MIN_LENGTH} to {USERNAME_MAX_LENGTH} characters. "
+            "Only letters, numbers, dots, dashes and underscores."
+        )
+        self.fields["password2"].help_text = f"At least {password_min_length} characters, but more is safer."
 
     def clean_email(self) -> str:
         email = super().clean_email()
@@ -54,6 +73,9 @@ class PasswordChangeForm(BasePasswordChangeForm):
         self.fields["new_password2"].help_text = ""
 
 
+BODY_WIDGET_ATTRS = {"minlength": BODY_MIN_LENGTH, "maxlength": BODY_MAX_LENGTH}
+
+
 class ReplyForm(forms.ModelForm):
     follow_post = forms.BooleanField(required=False, initial=True)
 
@@ -63,8 +85,8 @@ class ReplyForm(forms.ModelForm):
         labels = {"body": "Message"}
         widgets = {
             "body": forms.Textarea(
-                attrs={"rows": 6, "placeholder": "Remember to be kind, be helpful, and stay on topic."}
-            )
+                attrs={"rows": 6, "placeholder": "Be kind, be helpful, and stay on topic.", **BODY_WIDGET_ATTRS},
+            ),
         }
 
 
@@ -75,7 +97,12 @@ class PostForm(forms.ModelForm):
         model = Post
         fields = ["title", "category", "body"]
         labels = {"body": "Message"}
-        widgets = {"body": forms.Textarea(attrs={"placeholder": ""})}
+        widgets = {"body": forms.Textarea(attrs={"placeholder": "", **BODY_WIDGET_ATTRS})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["title"].widget.attrs.update({"minlength": TITLE_MIN_LENGTH, "maxlength": TITLE_MAX_LENGTH})
+        self.fields["category"].choices = sorted(self.fields["category"].choices, key=lambda choice: str(choice[1]))
 
 
 class SettingsForm(forms.ModelForm):

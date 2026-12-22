@@ -21,14 +21,14 @@
 			{% for error in form.non_field_errors() %}
 				<p class="notice error">{{ error }}</p>
 			{% endfor %}
-			<div class="form-group">
+			<div class="form-group {% if form.category.errors %}show-errors{% endif %}">
 				<label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
 				{{ form.category }}
 				{% if form.category.errors %}
 					<span class="input-instructions error">{{ form.category.errors|first }}</span>
 				{% endif %}
 			</div>
-			<div class="form-group">
+			<div class="form-group {% if form.title.errors %}show-errors{% endif %}">
 				<label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
 				{{ form.title }}
 				{% if form.title.errors %}
@@ -37,14 +37,14 @@
 					<span class="input-instructions">Choose a clear and descriptive title</span>
 				{% endif %}
 			</div>
-			<div class="form-group">
+			<div class="form-group {% if form.body.errors %}show-errors{% endif %}">
 				<label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
 				{{ form.body }}
 				{% include "forum/_bodyInstructions.html" %}
 			</div>
 			<hr>
 			{% if user.email_notifications %}
-				<div class="form-group">
+				<div class="form-group {% if form.follow_post.errors %}show-errors{% endif %}">
 					<span class="label">Notifications</span>
 					<label class="checkbox">
 						<input type="checkbox" name="follow_post" {% if form.follow_post.value() %}checked{% endif %}>

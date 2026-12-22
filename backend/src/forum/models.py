@@ -8,6 +8,11 @@ from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
 
+TITLE_MIN_LENGTH = 10
+TITLE_MAX_LENGTH = 100
+BODY_MIN_LENGTH = 10
+BODY_MAX_LENGTH = 30000
+
 
 class User(AbstractUser):
     email_notifications = models.BooleanField(default=True)
@@ -115,7 +120,6 @@ class Category(models.TextChoices):
     LIVING_IN_GERMANY = "living-in-germany", "Life in Germany"
     PERSONAL_FINANCE = "personal-finance", "Personal finance"
     FAMILY_FRIENDS_PETS = "family-friends-pets", "Family, friends, pets"
-    HEALTH = "health", "Health"
     WHERE_TO_FIND = "where-to-find", "Where to find..."
     SELF_EMPLOYMENT = "self-employment", "Self-employment"
     OTHER = "other", "Other"
@@ -190,8 +194,27 @@ class BaseEntry(models.Model):
 class Post(BaseEntry):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_posts")
     author_ip = models.GenericIPAddressField(null=True, blank=True)
-    title = models.CharField(max_length=100, validators=[MinLengthValidator(10)])
-    body = models.TextField(validators=[MinLengthValidator(10), MaxLengthValidator(30000)])
+    title = models.CharField(
+        max_length=TITLE_MAX_LENGTH,
+        validators=[
+            MinLengthValidator(
+                TITLE_MIN_LENGTH,
+                message=f"Your post title must have at least {TITLE_MIN_LENGTH} characters.",
+            ),
+        ],
+    )
+    body = models.TextField(
+        validators=[
+            MinLengthValidator(
+                BODY_MIN_LENGTH,
+                message=f"Your post must have at least {BODY_MIN_LENGTH} characters.",
+            ),
+            MaxLengthValidator(
+                BODY_MAX_LENGTH,
+                message=f"Your post must have at most {BODY_MAX_LENGTH:,} characters.",
+            ),
+        ],
+    )
     category = models.CharField(max_length=32, choices=Category, default=Category.OTHER)
     creation_date = models.DateTimeField(auto_now_add=True, db_index=True)
     modification_date = models.DateTimeField(auto_now=True, db_index=True)
@@ -237,7 +260,18 @@ class Reply(BaseEntry):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_replies")
     author_ip = models.GenericIPAddressField(null=True, blank=True)
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="replies")
-    body = models.TextField(validators=[MinLengthValidator(10), MaxLengthValidator(30000)])
+    body = models.TextField(
+        validators=[
+            MinLengthValidator(
+                BODY_MIN_LENGTH,
+                message=f"Your reply must have at least {BODY_MIN_LENGTH} characters.",
+            ),
+            MaxLengthValidator(
+                BODY_MAX_LENGTH,
+                message=f"Your reply must have at most {BODY_MAX_LENGTH:,} characters.",
+            ),
+        ],
+    )
     creation_date = models.DateTimeField(auto_now_add=True, db_index=True)
     modification_date = models.DateTimeField(auto_now=True)
     removal_date = models.DateTimeField(null=True, blank=True)

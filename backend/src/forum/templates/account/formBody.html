@@ -2,7 +2,7 @@
 	<p class="notice error">{{ error }}</p>
 {% endfor %}
 {% for field in form %}
-	<div class="form-group">
+	<div class="form-group {% if field.errors %}show-errors{% endif %}">
 		{% if field.field.widget.input_type == "checkbox" %}
 			<label class="checkbox">
 				{{ field }}

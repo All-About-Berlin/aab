@@ -501,6 +501,8 @@ input[type=range] {
 
 .show-errors :invalid,
 .show-errors:invalid,
+.show-errors [aria-invalid="true"],
+.show-errors[aria-invalid="true"],
 .show-errors .tabs:has(:invalid),
 .pension-refund-calculator .error
 {
