@@ -486,6 +486,31 @@ class SendForumDigestCommandTests(TestCase):
         self.alice.refresh_from_db()
         self.assertFalse(self.alice.email_notifications)
 
+    def test_disable_email_digests_skips_non_staff(self, send_email):
+        with self.captureOnCommitCallbacks(execute=True):
+            ForumAdminSettings(disable_email_digests=True).save()
+        post = Post.objects.create(author=self.alice, title="Hello", body="body")
+        FollowedPost.objects.create(user=self.alice, post=post)
+        Reply.objects.create(author=self.bob, post=post, body="reply!")
+
+        call_command("send_forum_email_digests")
+
+        send_email.assert_not_called()
+
+    def test_disable_email_digests_still_sends_to_staff(self, send_email):
+        with self.captureOnCommitCallbacks(execute=True):
+            ForumAdminSettings(disable_email_digests=True).save()
+        self.alice.is_staff = True
+        self.alice.save()
+        post = Post.objects.create(author=self.alice, title="Hello", body="body")
+        FollowedPost.objects.create(user=self.alice, post=post)
+        Reply.objects.create(author=self.bob, post=post, body="reply!")
+
+        call_command("send_forum_email_digests")
+
+        send_email.assert_called_once()
+        self.assertEqual(send_email.call_args.args[0], ["alice@example.com"])
+
 
 class UserTurnOffNotificationsViewTests(TestCase):
     def setUp(self):
@@ -1605,6 +1630,7 @@ class AdminSettingsViewTests(TestCase):
                 "disable_posting": "on",
                 "disable_replying": "on",
                 "readonly_new_users": "on",
+                "disable_email_digests": "on",
             },
         )
         settings_row = ForumAdminSettings.objects.get(pk=1)
@@ -1612,6 +1638,7 @@ class AdminSettingsViewTests(TestCase):
         self.assertTrue(settings_row.disable_posting)
         self.assertTrue(settings_row.disable_replying)
         self.assertTrue(settings_row.readonly_new_users)
+        self.assertTrue(settings_row.disable_email_digests)
 
         self.client.post(reverse("forum_admin_settings"), {})
         settings_row = ForumAdminSettings.objects.get(pk=1)
@@ -1619,6 +1646,7 @@ class AdminSettingsViewTests(TestCase):
         self.assertFalse(settings_row.disable_posting)
         self.assertFalse(settings_row.disable_replying)
         self.assertFalse(settings_row.readonly_new_users)
+        self.assertFalse(settings_row.disable_email_digests)
 
 
 class AdminSettingsLinkVisibilityTests(TestCase):

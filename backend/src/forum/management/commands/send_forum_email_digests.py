@@ -127,8 +127,8 @@ class Command(BaseCommand):
             users_to_notify = (
                 get_user_model().objects.filter(is_active=True, email_notifications=True).filter(candidate_filter)
             )
-            if ForumAdminSettings.load().launch_mode:
-                users_to_notify = users_to_notify.filter(Q(is_staff=True) | Q(is_beta_tester=True))
+            if ForumAdminSettings.load().disable_email_digests:
+                users_to_notify = users_to_notify.filter(is_staff=True)
 
             emails_to_send = []
             for user in users_to_notify:

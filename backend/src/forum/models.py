@@ -16,7 +16,6 @@ class User(AbstractUser):
     last_login_ip = models.GenericIPAddressField(null=True, blank=True)
     flair = models.CharField(max_length=25, blank=True)
     description = models.TextField(blank=True)
-    is_beta_tester = models.BooleanField(default=False)
 
     @property
     def display_username(self) -> str:
@@ -309,6 +308,7 @@ class ForumAdminSettings(models.Model):
     disable_posting = models.BooleanField(default=False)
     disable_replying = models.BooleanField(default=False)
     readonly_new_users = models.BooleanField(default=False)
+    disable_email_digests = models.BooleanField(default=False)
 
     @property
     def is_in_lockdown(self) -> bool:

@@ -97,11 +97,19 @@ class SettingsForm(forms.ModelForm):
 class AdminSettingsForm(forms.ModelForm):
     class Meta:
         model = ForumAdminSettings
-        fields = ["launch_mode", "disable_signup", "disable_posting", "disable_replying", "readonly_new_users"]
+        fields = [
+            "launch_mode",
+            "disable_signup",
+            "disable_posting",
+            "disable_replying",
+            "readonly_new_users",
+            "disable_email_digests",
+        ]
         labels = {
             "launch_mode": "Enable launch mode",
             "disable_signup": "Disable account creation",
             "disable_posting": "Disable posting for everyone",
             "disable_replying": "Disable replying for everyone",
             "readonly_new_users": "Disable posting and replying for accounts under a day old",
+            "disable_email_digests": "Only send email digests to moderators",
         }
