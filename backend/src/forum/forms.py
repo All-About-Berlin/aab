@@ -126,6 +126,13 @@ class SettingsForm(forms.ModelForm):
         return email
 
 
+class UserFlairForm(forms.ModelForm):
+    class Meta:
+        model = get_user_model()
+        fields = ["flair", "flair_url", "description"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 4})}
+
+
 class AdminSettingsForm(forms.ModelForm):
     class Meta:
         model = ForumAdminSettings

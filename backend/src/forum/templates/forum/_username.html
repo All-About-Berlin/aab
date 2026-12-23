@@ -18,7 +18,11 @@
 		{{ user.display_username }}
 	{% endif %}
 	{% if user.flair %}
-		<span class="flair p-job-title" itemprop="jobTitle">{{ user.flair }}</span>
+		{% if user.flair_url %}
+			<a class="flair p-job-title" itemprop="jobTitle" href="{{ user.flair_url }}">{{ user.flair }}</a>
+		{% else %}
+			<span class="flair p-job-title" itemprop="jobTitle">{{ user.flair }}</span>
+		{% endif %}
 	{% elif user.is_staff and not user.is_superuser %}
 		<span class="flair p-job-title" itemprop="jobTitle">Moderator</span>
 	{% endif %}

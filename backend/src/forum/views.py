@@ -27,7 +27,7 @@ from django.views.generic import CreateView, DetailView, ListView, TemplateView,
 from django.views.generic.edit import FormMixin
 
 from api.jinja2 import safe_markdown
-from forum.forms import AdminSettingsForm, PasswordChangeForm, PostForm, ReplyForm, SettingsForm
+from forum.forms import AdminSettingsForm, PasswordChangeForm, PostForm, ReplyForm, SettingsForm, UserFlairForm
 from forum.models import (
     Category,
     FollowedPost,
@@ -715,7 +715,29 @@ class UserProfileView(LoginRequiredMixin, DetailView):
 
         if self.request.user.is_staff:
             attach_first_reported_replies(context["posts"])
+        if self.request.user.is_superuser:
+            context["flair_form"] = UserFlairForm(instance=user)
         return context
+
+
+class UserFlairUpdateView(AdminRequiredMixin, UpdateView):
+    model = get_user_model()
+    form_class = UserFlairForm
+    slug_field = "username"
+    slug_url_kwarg = "username"
+    http_method_names = ["post"]
+
+    def form_valid(self, form) -> HttpResponse:
+        messages.success(self.request, "Profile updated.")
+        return super().form_valid(form)
+
+    def form_invalid(self, form) -> HttpResponse:
+        for error in form.errors.values():
+            messages.error(self.request, error[0])
+        return redirect(self.object)
+
+    def get_success_url(self) -> str:
+        return self.object.get_absolute_url()
 
 
 class UserBanView(StaffRequiredMixin, View):

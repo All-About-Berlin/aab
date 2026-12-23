@@ -20,6 +20,7 @@ class User(AbstractUser):
     signup_ip = models.GenericIPAddressField(null=True, blank=True)
     last_login_ip = models.GenericIPAddressField(null=True, blank=True)
     flair = models.CharField(max_length=25, blank=True)
+    flair_url = models.URLField(blank=True)
     description = models.TextField(blank=True)
 
     @property

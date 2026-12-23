@@ -61,6 +61,38 @@
 	{% endif %}
 </article>
 
+{% if request.user.is_superuser %}
+	<form class="section" method="post" action="{{ url('forum_edit_user_flair', profile_user.username) }}">
+		<h2>Edit profile</h2>
+		{{ csrf_input }}
+		{% include "forum/_messages.html" %}
+		<div class="form-group">
+			<label for="{{ flair_form.flair.id_for_label }}">Flair</label>
+			{{ flair_form.flair }}
+			{% if flair_form.flair.errors %}
+				<span class="input-instructions error">{{ flair_form.flair.errors|first }}</span>
+			{% endif %}
+		</div>
+		<div class="form-group">
+			<label for="{{ flair_form.flair_url.id_for_label }}">Flair URL</label>
+			{{ flair_form.flair_url }}
+			{% if flair_form.flair_url.errors %}
+				<span class="input-instructions error">{{ flair_form.flair_url.errors|first }}</span>
+			{% endif %}
+		</div>
+		<div class="form-group">
+			<label for="{{ flair_form.description.id_for_label }}">Description</label>
+			{{ flair_form.description }}
+			{% if flair_form.description.errors %}
+				<span class="input-instructions error">{{ flair_form.description.errors|first }}</span>
+			{% endif %}
+		</div>
+		<div class="buttons bar">
+			<button type="submit" class="button primary">Save profile</button>
+		</div>
+	</form>
+{% endif %}
+
 <section class="section posts" aria-label="Posts by {{ profile_user.display_username }}">
 	<h2>Recent posts</h2>
 	{% if posts %}
