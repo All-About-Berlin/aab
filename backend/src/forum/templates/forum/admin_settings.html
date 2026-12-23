@@ -19,6 +19,13 @@
 	{{ csrf_input }}
 	{% include "forum/_messages.html" %}
 	<div class="form-group">
+		<span class="label">Launch mode</span>
+		<label class="checkbox">
+			{{ form.launch_mode }}
+			{{ form.launch_mode.label }}
+		</label>
+	</div>
+	<div class="form-group">
 		<span class="label">Lockdown mode</span>
 		<label class="checkbox">
 			{{ form.disable_signup }}
