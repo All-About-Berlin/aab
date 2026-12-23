@@ -330,6 +330,56 @@ class RulesView(TemplateView):
     template_name = "forum/rules.html"
 
 
+class SitemapView(TemplateView):
+    template_name = "forum/sitemap.xml"
+    content_type = "application/xml"
+    cache_key = "forum-sitemap"
+    cache_ttl = 60 * 60 * 24
+
+    def dispatch(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        cached_response = cache.get(self.cache_key)
+        if cached_response is not None:
+            return cached_response
+        response = super().dispatch(request, *args, **kwargs)
+        if hasattr(response, "render") and not response.is_rendered:
+            response.render()
+        cache.set(self.cache_key, response, self.cache_ttl)
+        return response
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        page_size = settings.RESULTS_PER_PAGE
+        paginator = Paginator(Post.objects.visible(), page_size)
+        context["forum_index_page_numbers"] = list(range(2, min(paginator.num_pages, 10) + 1))
+
+        post_rows = (
+            Post.objects.visible()
+            .annotate(
+                reply_count=Count(
+                    "replies",
+                    filter=Q(replies__removal_date__isnull=True),
+                ),
+                last_reply_date=Max(
+                    "replies__modification_date",
+                    filter=Q(replies__removal_date__isnull=True),
+                ),
+            )
+            .order_by("-modification_date")
+            .values("pk", "reply_count", "modification_date", "last_reply_date")
+        )
+        posts = [
+            {
+                "pk": row["pk"],
+                "extra_pages": range(2, (row["reply_count"] + page_size - 1) // page_size + 1),
+                "lastmod": max(filter(None, (row["modification_date"], row["last_reply_date"]))),
+            }
+            for row in post_rows
+        ]
+        context["posts"] = posts
+        context["forum_index_lastmod"] = max((post["lastmod"] for post in posts), default=timezone.now())
+        return context
+
+
 class PostCreateView(LoginRequiredMixin, CreateView):
     form_class = PostForm
     template_name = "forum/newPost.html"

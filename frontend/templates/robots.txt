@@ -1,5 +1,7 @@
 User-agent: *
 Disallow: /api/search
 Disallow: /contact
+Disallow: /forum/login
+Disallow: /forum/signup
 
 Sitemap: https://allaboutberlin.com/sitemap.xml

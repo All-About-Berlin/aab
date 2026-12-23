@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+	<url>
+		<loc>{{ SITE_URL }}{{ url('forum_index') }}</loc>
+		<lastmod>{{ forum_index_lastmod.isoformat(timespec='seconds') }}</lastmod>
+	</url>
+	<url>
+		<loc>{{ SITE_URL }}{{ url('forum_rules') }}</loc>
+	</url>
+	{% for page in forum_index_page_numbers %}
+	<url>
+		<loc>{{ SITE_URL }}{{ url('forum_index_page', page) }}</loc>
+		<lastmod>{{ forum_index_lastmod.isoformat(timespec='seconds') }}</lastmod>
+	</url>
+	{% endfor %}
+	{% for post in posts %}
+	<url>
+		<loc>{{ SITE_URL }}{{ url('forum_post', post.pk) }}</loc>
+		<lastmod>{{ post.lastmod.isoformat(timespec='seconds') }}</lastmod>
+	</url>
+	{% for page in post.extra_pages %}
+	<url>
+		<loc>{{ SITE_URL }}{{ url('forum_post_page', post.pk, page) }}</loc>
+		<lastmod>{{ post.lastmod.isoformat(timespec='seconds') }}</lastmod>
+	</url>
+	{% endfor %}
+	{% endfor %}
+</urlset>

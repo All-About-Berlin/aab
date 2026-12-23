@@ -11,6 +11,7 @@ urlpatterns = [
     path("forum/feed.rss", views.IndexRssView.as_view(), name="forum_feed"),
     path("forum/signup/welcome", views.UserSignupWelcomeView.as_view(), name="forum_signup_welcome"),
     path("forum/rules", views.RulesView.as_view(), name="forum_rules"),
+    path("forum/sitemap.xml", views.SitemapView.as_view(), name="forum_sitemap"),
     path("forum/login", allauth_views.login, name="account_login"),
     path("forum/logout", allauth_views.logout, name="account_logout"),
     path("forum/signup", views.UserSignupView.as_view(), name="account_signup"),
