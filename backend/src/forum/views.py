@@ -382,7 +382,8 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         self.object = self.get_object()
         if not self.object.can_be_viewed_by(request.user):
             return HttpResponseGone()
-        return super().get(request, *args, **kwargs)
+        context = self.get_context_data(object=self.object)
+        return self.render_to_response(context)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
