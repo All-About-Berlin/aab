@@ -1,3 +1,4 @@
+from collections import Counter, OrderedDict
 from datetime import timedelta
 
 from django.conf import settings
@@ -21,11 +22,12 @@ class User(AbstractUser):
     last_login_ip = models.GenericIPAddressField(null=True, blank=True)
     flair = models.CharField(max_length=25, blank=True)
     flair_url = models.URLField(blank=True)
+    full_name = models.CharField(max_length=100, blank=True)
     description = models.TextField(blank=True)
 
     @property
     def display_username(self) -> str:
-        return f"@{self.username}"
+        return self.full_name or f"@{self.username}"
 
     @property
     def is_new(self) -> bool:
@@ -133,6 +135,15 @@ class RemovalReason(models.TextChoices):
     OTHER = "other", "Other"
 
 
+class ReactionChoices(models.TextChoices):
+    THANKS = "thanks", "Thanks"
+    METOO = "metoo", "Me too"
+    SURPRISE = "surprise", "Surprising"
+    LAUGH = "laugh", "Funny"
+    SAD = "sad", "Sad"
+    ANGRY = "angry", "Frustrating"
+
+
 class BaseEntryQuerySet(models.QuerySet):
     def visible(self):
         return self.filter(removal_date__isnull=True)
@@ -147,7 +158,8 @@ class ReplyQuerySet(BaseEntryQuerySet):
             models.Prefetch(
                 "reports",
                 queryset=ReportedReply.objects.filter(dismissed_date__isnull=True).select_related("reported_by"),
-            )
+            ),
+            "reactions",
         )
 
 
@@ -190,6 +202,22 @@ class BaseEntry(models.Model):
 
     def has_reports_dismissable_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
         return user.is_staff and self.report_count > 0
+
+    def can_be_reacted_to_by(self, user: AbstractBaseUser | AnonymousUser) -> bool:
+        return user.is_authenticated and self.author_id != user.pk and not self.is_removed and not self.post.is_locked
+
+    def reaction_by(self, user: AbstractBaseUser | AnonymousUser) -> str | None:
+        # Returns a given user's reaction, or None
+        if not user.is_authenticated:
+            return None
+        for reaction in self.reactions.all():
+            if reaction.user_id == user.pk:
+                return reaction.reaction
+        return None
+
+    def reaction_count_by_type(self) -> OrderedDict[str, int]:
+        # Returns the number of reactions of each type, sorted from highest to lowest count
+        return OrderedDict(Counter(r.reaction for r in self.reactions.all()).most_common())
 
 
 class Post(BaseEntry):
@@ -329,6 +357,28 @@ class ReportedReply(models.Model):
 
     class Meta:
         unique_together = ("reported_by", "reply")
+
+
+class PostReaction(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="forum_post_reactions")
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="reactions")
+    reaction = models.CharField(max_length=16, choices=ReactionChoices.choices)
+    creation_date = models.DateTimeField(auto_now_add=True)
+    modification_date = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("user", "post")
+
+
+class ReplyReaction(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="forum_reply_reactions")
+    reply = models.ForeignKey(Reply, on_delete=models.CASCADE, related_name="reactions")
+    reaction = models.CharField(max_length=16, choices=ReactionChoices.choices)
+    creation_date = models.DateTimeField(auto_now_add=True)
+    modification_date = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("user", "reply")
 
 
 class ForumAdminSettings(models.Model):

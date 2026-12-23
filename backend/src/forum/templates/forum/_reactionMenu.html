@@ -1,0 +1,38 @@
+{% macro reaction_menu(react_url_name, post_or_reply, aria_label) %}
+	{% set menu_id = '--' + react_url_name + '-' + post_or_reply.pk|string %}
+
+	{% set grouped_reactions %}
+		{% set reaction_count_by_type = post_or_reply.reaction_count_by_type() %}
+		{% if reaction_count_by_type %}
+			{% for emoji, count in reaction_count_by_type.items() %}
+				{% include "forum/emojis/" + emoji + ".svg" %}
+			{% endfor %}
+			{% if reaction_count_by_type.values()|first > 1 %}
+				<span class="reaction-count">{{ reaction_count_by_type.values()|sum }}</span>
+			{% endif %}
+		{% else %}
+			{% include "forum/emojis/no-reaction.svg" %}
+		{% endif %}
+	{% endset %}
+
+	{% if not user.is_authenticated %}
+		<a href="{{ url('account_login') }}" class="button link reactions" aria-label="{{ aria_label }}">{{ grouped_reactions }}</button>
+		<span class="reactions">{{ grouped_reactions }}</span>
+	{% else %}
+		<button type="button" class="button link reactions" popovertarget="{{ menu_id }}" popovertargetaction="toggle" aria-haspopup="menu" aria-label="{{ aria_label }}">{{ grouped_reactions }}</button>
+		<form id="{{ menu_id }}" popover role="menu" method="post">
+			{{ csrf_input }}
+			{% if post_or_reply.can_be_reacted_to_by(user) %}
+				{% set current_reaction = post_or_reply.reaction_by(user) %}
+				{% for choice in reaction_choices %}
+					<button type="submit" formaction="{{ url(react_url_name, post_or_reply.pk) }}" name="reaction" value="{{ '' if current_reaction == choice.value else choice.value }}" role="menuitem">
+						{% include "forum/emojis/" + choice.value + ".svg" %}
+						{{ choice.label }}
+					</button>
+				{% endfor %}
+				<hr role="separator">
+			{% endif %}
+			{{ caller() }}
+		</form>
+	{% endif %}
+{% endmacro %}

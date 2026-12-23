@@ -217,14 +217,25 @@
       "title": "Bürgeramt keeps cancelling my Anmeldung appointment - what now?",
       "category": "living-in-germany",
       "body": "I have booked **three appointments** over the past two months. Each time I get an email the day before saying it's cancelled, no reason given. My landlord is starting to get annoyed because the Wohnungsgeberbestätigung is still sitting on my kitchen table.\n\nSo far I've tried:\n\n- Refreshing the Neukölln portal at 07:00\n- Trying Mitte and Friedrichshain-Kreuzberg\n- Emailing the Bürgeramt directly (no reply)\n\nIs there any human I can call? Or is my only option to keep hammering F5 at 7 in the morning?",
+      "reactions": {
+        "metoo": ["pablo_m", "wei_zhang", "astrid_no", "jakub_z", "oleksandr_v", "hassan-m", "faisal-b", "marco_delrio", "priya_sh", "ola_k92", "dhruv_j"],
+        "angry": ["mehmet-y", "sofia_ramos", "giulia-r"],
+        "sad": ["linh_nguyen", "chinedu_ok"]
+      },
       "replies": [
         {
           "author": "pablo_m",
-          "body": "Try any Bürgeramt in Berlin, not just your local one. I got a slot in Reinickendorf when I live in Kreuzberg. Doesn't matter for the Anmeldung itself."
+          "body": "Try any Bürgeramt in Berlin, not just your local one. I got a slot in Reinickendorf when I live in Kreuzberg. Doesn't matter for the Anmeldung itself.",
+          "reactions": {
+            "thanks": ["julien_p", "wei_zhang", "ola_k92", "faisal-b", "dhruv_j", "chinedu_ok"]
+          }
         },
         {
           "author": "mehmet-y",
-          "body": "Use the AllAboutBerlin appointment finder. It refreshes every couple of minutes and pings you when a slot opens. Saved my sanity. See [the Anmeldung guide](/guides/anmeldung-berlin) for the full walk-through."
+          "body": "Use the AllAboutBerlin appointment finder. It refreshes every couple of minutes and pings you when a slot opens. Saved my sanity. See [the Anmeldung guide](/guides/anmeldung-berlin) for the full walk-through.",
+          "reactions": {
+            "thanks": ["julien_p", "sofia_ramos", "pablo_m", "wei_zhang", "ola_k92", "faisal-b", "dhruv_j", "chinedu_ok", "priya_sh", "astrid_no"]
+          }
         },
         {
           "author": "wei_zhang",
@@ -415,6 +426,11 @@
     {
       "author": "fatima_h",
       "title": "Landlord withholding deposit 8 months later, what are my options?",
+      "reactions": {
+        "metoo": ["faisal-b", "ade_okon", "koray_e", "priya_sh", "kenji-t", "valentin-d", "carmen_gs", "isabela_c", "wei_zhang", "mai_pham"],
+        "sad": ["kamila_a", "henrique_s", "hassan-m"],
+        "angry": ["jakub_z", "oleksandr_v", "gabriela_p"]
+      },
       "category": "housing",
       "body": "Moved out in December. Here's what I've done so far:\n\n1. Sent the standard letter asking for the deposit back within a reasonable time\n2. Got a reply saying they are 'waiting for the Nebenkostenabrechnung' before returning any of it\n3. Waited\n4. Sent a follow-up quoting `§ 551 BGB` and a specific deadline\n\nIt's now August. The Nebenkosten from that year should have been settled by June at the latest. They can only hold back an amount that is realistically expected to cover the outstanding utilities, not the entire deposit. Should I get a lawyer or is there a cheaper first step?",
       "replies": [
@@ -691,6 +707,11 @@
     {
       "author": "emilia_j",
       "title": "Elster password reset horror stories - anyone else?",
+      "reactions": {
+        "metoo": ["mai_pham", "zara_ali", "rahul_k", "iris_wong", "kamila_a", "ines_alv", "gabriela_p", "jakub_z", "lena_kim", "kostas-a"],
+        "laugh": ["julien_p", "mehmet-y", "pablo_m"],
+        "angry": ["hassan-m", "oleksandr_v", "tomas_bcn", "valentin-d"]
+      },
       "category": "personal-finance",
       "body": "I lost my Elster certificate file when my laptop died. Tried to reset. They mailed me an activation code that took 12 days. Then when I entered it, the portal said the code was expired.\n\nI have a tax return deadline in three weeks. Do I just... file on paper? Or is there some faster reset path I don't know about?",
       "replies": [
@@ -943,6 +964,11 @@
     {
       "author": "ade_okon",
       "title": "WG-Gesucht scams - my experience being targeted",
+      "reactions": {
+        "thanks": ["emilia_j", "tomas_bcn", "chinedu_ok", "eva_hu", "pablo_m", "ola_k92", "sofia_ramos", "thiago_br", "fatima_h", "marco_delrio", "laila_b", "isabela_c", "koray_e"],
+        "metoo": ["julien_p", "mai_pham"],
+        "sad": ["linh_nguyen"]
+      },
       "category": "housing",
       "body": "PSA for anyone new to Berlin. Got contacted by a 'landlord' on WG-Gesucht who said the flat was perfect for me, willing to hold it, just needed a deposit through 'Airbnb protection' to a link they sent. The photos were beautiful and the rent was suspiciously reasonable for the area.\n\nI ran a reverse image search on the photos. Found the same flat on Rightmove in London, listed by an actual estate agent, from 2019. Do not send anyone money before viewing a flat in person. Do not click on any 'protection' links. If it seems too good to be true, it is.",
       "replies": [
@@ -1237,10 +1263,18 @@
       "title": "Nebenkostenabrechnung shock - 1800 euro back payment",
       "category": "housing",
       "body": "Got the Nebenkostenabrechnung yesterday. I owe 1800 euros. My monthly Vorauszahlung is 220 euros so this feels absolutely crazy.\n\nThe biggest line item is 'Heizung' at like 2400 for the year. We have Fernwärme. I keep the flat around 20 degrees, I'm not blasting the heat. What are my options for challenging this?",
+      "reactions": {
+        "sad": ["iris_wong", "sofia_ramos", "henrique_s", "ines_alv", "nadia_r", "julien_p", "gabriela_p"],
+        "metoo": ["kamila_a", "thiago_br", "linh_nguyen", "rahul_k", "marta-w", "faisal-b", "hassan-m"],
+        "angry": ["dhruv_j", "laila_b"]
+      },
       "replies": [
         {
           "author": "iris_wong",
-          "body": "You have 12 months to file an objection with the Vermieter. Get the underlying meter readings and the calculation breakdown. They must provide them if you ask."
+          "body": "You have 12 months to file an objection with the Vermieter. Get the underlying meter readings and the calculation breakdown. They must provide them if you ask.",
+          "reactions": {
+            "thanks": ["kamila_a", "henrique_s", "sofia_ramos", "ines_alv", "julien_p", "rahul_k"]
+          }
         },
         {
           "author": "isabela_c",
@@ -1248,7 +1282,11 @@
         },
         {
           "author": "sofia_ramos",
-          "body": "Check if the calculation is by area (Fläche) or by consumption (Verbrauch). The law requires at least 50% by consumption. If your bill is 100% by area, that's illegal."
+          "body": "Check if the calculation is by area (Fläche) or by consumption (Verbrauch). The law requires at least 50% by consumption. If your bill is 100% by area, that's illegal.",
+          "reactions": {
+            "thanks": ["kamila_a", "iris_wong", "henrique_s", "julien_p", "rahul_k", "marta-w", "nadia_r"],
+            "surprise": ["linh_nguyen", "thiago_br"]
+          }
         },
         {
           "author": "valentin-d",
@@ -1260,7 +1298,10 @@
         },
         {
           "author": "henrique_s",
-          "body": "Once the objection deadline passes, you can't dispute it anymore. Get the Mieterverein involved fast."
+          "body": "Once the objection deadline passes, you can't dispute it anymore. Get the Mieterverein involved fast.",
+          "reactions": {
+            "thanks": ["kamila_a", "sofia_ramos", "julien_p", "rahul_k"]
+          }
         },
         {
           "author": "kamila_a",
@@ -1493,10 +1534,19 @@
       "title": "GEZ letter says I owe 400 euros, I never registered",
       "category": "living-in-germany",
       "body": "Got a scary looking letter from Beitragsservice today. They say I've been due 18.36 per month since I registered my address a year ago and now they want backpayment.\n\nI never signed up for anything, they never sent me the initial letter as far as I recall. Is this legit? Is there any way out?",
+      "reactions": {
+        "metoo": ["hugo_lisboa", "rahul_k", "tomas_bcn", "brendan_us", "jakub_z", "marco_delrio"],
+        "sad": ["giulia-r", "linh_nguyen", "mai_pham"],
+        "angry": ["kostas-a", "hassan-m"]
+      },
       "replies": [
         {
           "author": "hugo_lisboa",
-          "body": "It's legit. The Rundfunkbeitrag is compulsory once you have an Anmeldung. Doesn't matter if you own a TV or radio."
+          "body": "It's legit. The Rundfunkbeitrag is compulsory once you have an Anmeldung. Doesn't matter if you own a TV or radio.",
+          "reactions": {
+            "thanks": ["gabriela_p", "rahul_k"],
+            "sad": ["linh_nguyen"]
+          }
         },
         {
           "author": "rahul_k",
@@ -1508,7 +1558,10 @@
         },
         {
           "author": "ines_alv",
-          "body": "If you share a flat with someone who pays, only **ONE** payment per household. If your flatmates already pay, you can submit their contribution number and be removed from the bill.\n\nThe contribution number is the long code at the top of the letter, looks like this:\n\n![Beitragsnummer on a Beitragsservice letter](/images/anmeldung-taxid-info-2022-12-22.png)"
+          "body": "If you share a flat with someone who pays, only **ONE** payment per household. If your flatmates already pay, you can submit their contribution number and be removed from the bill.\n\nThe contribution number is the long code at the top of the letter, looks like this:\n\n![Beitragsnummer on a Beitragsservice letter](/images/anmeldung-taxid-info-2022-12-22.png)",
+          "reactions": {
+            "thanks": ["gabriela_p", "hugo_lisboa", "tomas_bcn", "rahul_k", "jakub_z", "marco_delrio", "linh_nguyen"]
+          }
         },
         {
           "author": "brendan_us",
@@ -1661,10 +1714,18 @@
       "title": "Sonntagsruhe - my neighbour complained I was vacuuming",
       "category": "living-in-germany",
       "body": "Sunday morning, 10am, vacuumed my flat for about 15 minutes. Doorbell rings. Neighbour is furious, tells me it's illegal to make noise on Sunday.\n\nIs this actually a rule or is this old lady bullying me? I'm not blasting music, just vacuuming.",
+      "reactions": {
+        "laugh": ["julien_p", "pablo_m", "mehmet-y", "brendan_us", "hassan-m", "kenji-t", "thiago_br"],
+        "surprise": ["ola_k92", "chinedu_ok", "linh_nguyen", "mai_pham"],
+        "metoo": ["giulia-r", "tomas_bcn", "fatima_h"]
+      },
       "replies": [
         {
           "author": "lena_kim",
-          "body": "Depends on the Hausordnung. Many have quiet hours 22:00-07:00 and all day Sunday. Check yours."
+          "body": "Depends on the Hausordnung. Many have quiet hours 22:00-07:00 and all day Sunday. Check yours.",
+          "reactions": {
+            "thanks": ["rahul_k", "chinedu_ok", "ola_k92"]
+          }
         }
       ]
     },
@@ -1767,6 +1828,10 @@
     {
       "author": "arjun-p",
       "title": "Best Christmas markets in Berlin - locals' picks?",
+      "reactions": {
+        "thanks": ["julien_p", "pablo_m", "mehmet-y", "giulia-r", "mai_pham", "lena_kim", "iris_wong", "emilia_j", "nadia_r", "fatima_h"],
+        "metoo": ["hugo_lisboa", "jakub_z"]
+      },
       "category": "where-to-find",
       "body": "First winter in Berlin. Everyone tells me to check out the Christmas markets but I want to skip the tourist traps like Gendarmenmarkt.\n\nWhere do actual Berliners go? Doesn't have to be huge, I'd rather have quality Glühwein and no queue for the toilet.",
       "replies": [
@@ -1891,6 +1956,10 @@
     {
       "author": "laila_b",
       "title": "S-Bahn strikes - what are my rights as a monthly ticket holder?",
+      "reactions": {
+        "metoo": ["julien_p", "pablo_m", "kostas-a", "mai_pham", "wei_zhang", "brendan_us"],
+        "angry": ["hassan-m", "oleksandr_v", "tomas_bcn"]
+      },
       "category": "living-in-germany",
       "body": "This is the third strike this year. I have a monthly Deutschlandticket. Do I get any compensation? I paid full price and had to Uber to work twice this week.",
       "replies": [
@@ -2601,10 +2670,17 @@
       "title": "PSA: cheap radiator hack for cold Altbau flats",
       "category": "housing",
       "body": "First winter in an Altbau. My old windows leak heat like crazy and the radiator can't keep up. I ordered a set of reflective foils that go behind the radiator (Heizkörper-Reflektor). About 20 euros for the whole flat.\n\nFlat is measurably warmer, my Vorauszahlung might actually not shock me next year. Also cracked window frames sealed with V-strips from Hornbach. Total spend under 50 euros for a huge comfort upgrade.",
+      "reactions": {
+        "thanks": ["faisal-b", "pablo_m", "koray_e", "ola_k92", "yulia_k", "ade_okon", "nadia_r", "eva_hu", "isabela_c", "giulia-r", "chinedu_ok", "mai_pham"],
+        "metoo": ["julien_p", "henrique_s", "linh_nguyen"]
+      },
       "replies": [
         {
           "author": "faisal-b",
-          "body": "This is excellent advice. Also insulating tape on the door frames."
+          "body": "This is excellent advice. Also insulating tape on the door frames.",
+          "reactions": {
+            "thanks": ["kamila_a", "pablo_m", "koray_e"]
+          }
         },
         {
           "author": "pablo_m",
@@ -2612,7 +2688,10 @@
         },
         {
           "author": "koray_e",
-          "body": "Consider heavy curtains too. Massive impact on heat retention overnight."
+          "body": "Consider heavy curtains too. Massive impact on heat retention overnight.",
+          "reactions": {
+            "thanks": ["kamila_a", "nadia_r", "yulia_k"]
+          }
         },
         {
           "author": "ola_k92",
@@ -2620,7 +2699,11 @@
         },
         {
           "author": "yulia_k",
-          "body": "Winter tip: don't heat the flat unevenly. Cold rooms suck warm humidity from warm rooms and cause mold.\n\n> Keep every room at least 16-17 degrees, even the ones you never use.\n\nA cheap hygrometer per room helps you catch problems before the mold does."
+          "body": "Winter tip: don't heat the flat unevenly. Cold rooms suck warm humidity from warm rooms and cause mold.\n\n> Keep every room at least 16-17 degrees, even the ones you never use.\n\nA cheap hygrometer per room helps you catch problems before the mold does.",
+          "reactions": {
+            "thanks": ["kamila_a", "faisal-b", "nadia_r", "ade_okon", "eva_hu", "chinedu_ok"],
+            "surprise": ["julien_p", "henrique_s"]
+          }
         },
         {
           "author": "ade_okon",
@@ -2667,6 +2750,11 @@
     {
       "author": "kamila_a",
       "title": "Radiologist appointment - 4 month wait for an MRI",
+      "reactions": {
+        "metoo": ["priya_sh", "isabela_c", "eva_hu", "faisal-b", "henrique_s", "nadia_r", "ines_alv"],
+        "angry": ["julien_p", "sofia_ramos", "giulia-r"],
+        "sad": ["linh_nguyen"]
+      },
       "category": "living-in-germany",
       "body": "My Hausarzt gave me an Überweisung for a knee MRI. Called around, all Kassenpraxen say 3-4 months. Private clinics offer next week if I pay ~600 euros out of pocket.\n\nIs 4 months just normal? My knee really hurts.",
       "replies": [
@@ -3237,10 +3325,17 @@
       "title": "Success story: got my Niederlassungserlaubnis after 4 years",
       "category": "immigration",
       "body": "Just wanted to share a positive one because forums always get negative. Arrived in 2021 on a Blue Card. Learned German to B1, been at the same job the whole time, contributed to Rentenversicherung.\n\nApplied for Niederlassungserlaubnis in March, got the appointment in July, got the card in August. Not fast but not horrible either. The clerk was actually friendly. Bring EVERY document. It matters.\n\nHappy to answer specific questions if anyone is preparing their application.",
+      "reactions": {
+        "thanks": ["ade_okon", "chinedu_ok", "emilia_j", "astrid_no", "thiago_br", "kenji-t", "arjun-p", "henrique_s", "tomas_bcn", "ola_k92", "hugo_lisboa", "mai_pham", "rahul_k", "gabriela_p"],
+        "metoo": ["julien_p", "fatima_h", "linh_nguyen"]
+      },
       "replies": [
         {
           "author": "ade_okon",
-          "body": "Congrats! Which documents did you bring? A checklist would help others."
+          "body": "Congrats! Which documents did you bring? A checklist would help others.",
+          "reactions": {
+            "metoo": ["emilia_j", "chinedu_ok", "thiago_br", "julien_p"]
+          }
         },
         {
           "author": "chinedu_ok",
@@ -3264,7 +3359,10 @@
         },
         {
           "author": "astrid_no",
-          "body": "Here's the pile I brought:\n\n- Passport and all previous residence permits\n- All Anmeldungen since arrival\n- Employment contract and last 3 payslips\n- Rentenversicherung Übersicht\n- B1 certificate\n- Krankenversicherung proof\n- Current Meldebescheinigung\n- Tax assessments if freelance\n\nBasically your entire administrative life in Germany. See [the Niederlassungserlaubnis guide](/guides/niederlassungserlaubnis) for the up-to-date checklist."
+          "body": "Here's the pile I brought:\n\n- Passport and all previous residence permits\n- All Anmeldungen since arrival\n- Employment contract and last 3 payslips\n- Rentenversicherung Übersicht\n- B1 certificate\n- Krankenversicherung proof\n- Current Meldebescheinigung\n- Tax assessments if freelance\n\nBasically your entire administrative life in Germany. See [the Niederlassungserlaubnis guide](/guides/niederlassungserlaubnis) for the up-to-date checklist.",
+          "reactions": {
+            "thanks": ["ade_okon", "emilia_j", "chinedu_ok", "thiago_br", "cheng_lin", "julien_p", "fatima_h", "hugo_lisboa", "rahul_k", "mai_pham", "henrique_s"]
+          }
         },
         {
           "author": "kenji-t",
@@ -3321,6 +3419,11 @@
       "title": "Hot take: Currywurst is objectively disgusting and only tourists pretend to like it",
       "category": "living-in-germany",
       "body": "There, I said it. Been here five years. Every time I have to eat one at a Weihnachtsmarkt to be polite I lose a little more faith in this city. It's cut-up sausage with ketchup and curry powder dust. That's not a national dish, that's a hangover snack.\n\nBefore anyone comes at me: yes I've tried Curry 36, yes I've tried Konnopke's, yes I've tried the vegan one. Still bad. Fight me in the replies.",
+      "reactions": {
+        "laugh": ["julien_p", "mehmet-y", "pablo_m", "kenji-t", "thiago_br", "jakub_z", "hugo_lisboa"],
+        "angry": ["giulia-r", "marta-w", "kostas-a", "hassan-m", "chinedu_ok", "ola_k92"],
+        "metoo": ["faisal-b", "tomas_bcn"]
+      },
       "replies": [
         {
           "author": "hassan-m",
@@ -3348,7 +3451,11 @@
         },
         {
           "author": "faisal-b",
-          "body": "Honestly, agree. Most Berliners I know don't eat Currywurst either — it's become a tourist thing more than anything else."
+          "body": "Honestly, agree. Most Berliners I know don't eat Currywurst either — it's become a tourist thing more than anything else.",
+          "reactions": {
+            "metoo": ["brendan_us", "julien_p", "tomas_bcn", "mehmet-y", "pablo_m"],
+            "laugh": ["kenji-t", "thiago_br"]
+          }
         },
         {
           "author": "wei_zhang",
@@ -3411,34 +3518,63 @@
       "title": "Forum rules refresh and new moderation team",
       "category": "other",
       "body": "A few updates for the community.\n\n- We have added two new moderators to help keep threads on topic.\n- Please re-read the [forum rules](/forum/rules) before posting. The guidelines around personal attacks and off-topic self-promotion have been tightened.\n- Report buttons now go straight to the mod queue. Expect a reply within 24 hours.\n\nThanks for keeping this forum useful. If you have feedback on the rules, reply below.",
+      "reactions": {
+        "thanks": ["julien_p", "sofia_ramos", "mehmet-y", "giulia-r", "zara_ali", "priya_sh", "wei_zhang", "nadia_r", "carmen_gs", "emilia_j", "pablo_m", "kostas-a", "mai_pham", "lena_kim", "jakub_z", "kamila_a", "iris_wong", "ola_k92", "henrique_s", "hugo_lisboa"],
+        "metoo": ["tomas_bcn", "fatima_h", "ade_okon", "koray_e", "thiago_br"],
+        "surprise": ["kenji-t", "isabela_c", "rahul_k"]
+      },
       "replies": [
         {
           "author": "aylin_t",
-          "body": "Happy to answer any questions about the new reporting flow. If something feels inconsistent with how we moderated before, flag it here and we'll look at it together."
+          "body": "Happy to answer any questions about the new reporting flow. If something feels inconsistent with how we moderated before, flag it here and we'll look at it together.",
+          "reactions": {
+            "thanks": ["julien_p", "sofia_ramos", "mehmet-y", "giulia-r", "carmen_gs", "nadia_r", "priya_sh"]
+          }
         },
         {
           "author": "noor_farsi",
-          "body": "These rules are overreach. You're silencing people who disagree with the mods. I'll be posting about this elsewhere."
+          "body": "These rules are overreach. You're silencing people who disagree with the mods. I'll be posting about this elsewhere.",
+          "reactions": {
+            "angry": ["sofia_ramos", "julien_p", "zara_ali", "giulia-r", "priya_sh", "carmen_gs"],
+            "laugh": ["mehmet-y", "wei_zhang", "pablo_m"]
+          }
         },
         {
           "author": "julien_p",
-          "body": "Thanks @superchief. Quick question: does the new self-promotion rule apply to linking your own blog posts in a reply when they actually answer the question? @aylin_t may already have a view on this."
+          "body": "Thanks @superchief. Quick question: does the new self-promotion rule apply to linking your own blog posts in a reply when they actually answer the question? @aylin_t may already have a view on this.",
+          "reactions": {
+            "metoo": ["sofia_ramos", "mehmet-y", "hugo_lisboa", "henrique_s", "emilia_j"]
+          }
         },
         {
           "author": "sofia_ramos",
-          "body": "Agree with @julien_p. A lot of the most useful answers here come from people linking their own write-ups. Would be a shame to lose that."
+          "body": "Agree with @julien_p. A lot of the most useful answers here come from people linking their own write-ups. Would be a shame to lose that.",
+          "reactions": {
+            "metoo": ["mehmet-y", "julien_p", "hugo_lisboa", "priya_sh"],
+            "thanks": ["carmen_gs", "ade_okon"]
+          }
         },
         {
           "author": "aylin_t",
-          "body": "@julien_p linking your own write-up is fine if it directly answers the question. What we are tightening is drive-by posts that are just a link with no context. @sofia_ramos your answers are exactly the kind we want to keep."
+          "body": "@julien_p linking your own write-up is fine if it directly answers the question. What we are tightening is drive-by posts that are just a link with no context. @sofia_ramos your answers are exactly the kind we want to keep.",
+          "reactions": {
+            "thanks": ["julien_p", "sofia_ramos", "mehmet-y", "hugo_lisboa", "henrique_s", "nadia_r", "carmen_gs", "emilia_j"]
+          }
         },
         {
           "author": "mehmet-y",
-          "body": "I do not agree with @noor_farsi on the 'silencing' framing, but I do think the reporting flow should show the reporter what the outcome was. Right now reports go into a black hole."
+          "body": "I do not agree with @noor_farsi on the 'silencing' framing, but I do think the reporting flow should show the reporter what the outcome was. Right now reports go into a black hole.",
+          "reactions": {
+            "metoo": ["sofia_ramos", "julien_p", "giulia-r", "priya_sh", "zara_ali", "wei_zhang", "carmen_gs", "fatima_h"],
+            "thanks": ["nadia_r"]
+          }
         },
         {
           "author": "superchief",
-          "body": "@mehmet-y good point, we'll add a short note back to the reporter when a report is actioned. Logging that as a follow-up."
+          "body": "@mehmet-y good point, we'll add a short note back to the reporter when a report is actioned. Logging that as a follow-up.",
+          "reactions": {
+            "thanks": ["mehmet-y", "julien_p", "sofia_ramos", "giulia-r", "carmen_gs", "zara_ali", "priya_sh", "wei_zhang", "nadia_r", "fatima_h", "kamila_a"]
+          }
         }
       ]
     },

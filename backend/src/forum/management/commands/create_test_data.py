@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from forum.models import Post, Reply, ReportedPost, ReportedReply
+from forum.models import Post, PostReaction, Reply, ReplyReaction, ReportedPost, ReportedReply
 
 
 FIXTURE_PATH = Path(__file__).resolve().parent.parent.parent / "fixtures" / "test_data.json"
@@ -70,6 +70,9 @@ class Command(BaseCommand):
             post_removal_date = post_date + timedelta(hours=1) if t.get("removed") else None
             for reporter_username in t.get("reports", []):
                 ReportedPost.objects.create(post=post, reported_by=users[reporter_username])
+            for reaction, reacting_usernames in t.get("reactions", {}).items():
+                for reacting_username in reacting_usernames:
+                    PostReaction.objects.create(post=post, user=users[reacting_username], reaction=reaction)
 
             replies = [
                 Reply.objects.create(
@@ -90,6 +93,9 @@ class Command(BaseCommand):
                 )
                 for reporter_username in r.get("reports", []):
                     ReportedReply.objects.create(reply=reply, reported_by=users[reporter_username])
+                for reaction, reacting_usernames in r.get("reactions", {}).items():
+                    for reacting_username in reacting_usernames:
+                        ReplyReaction.objects.create(reply=reply, user=users[reacting_username], reaction=reaction)
                 last_reply_date = max(last_reply_date, reply_date)
 
             post_locked_date = last_reply_date + timedelta(minutes=5) if t.get("locked") else None

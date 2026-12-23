@@ -16,7 +16,17 @@ from allauth.account.models import EmailAddress
 
 from api.jinja2 import safe_markdown
 from forum.management.commands.send_forum_email_digests import get_digest_email_subject
-from forum.models import ForumAdminSettings, Post, Reply, FollowedPost, RemovalReason, ReportedPost, ReportedReply
+from forum.models import (
+    FollowedPost,
+    ForumAdminSettings,
+    Post,
+    PostReaction,
+    RemovalReason,
+    Reply,
+    ReplyReaction,
+    ReportedPost,
+    ReportedReply,
+)
 from forum.views import IndexView, get_follow_unfollow_token
 
 
@@ -1820,3 +1830,216 @@ class LockdownEnforcementTests(TestCase):
         )
 
         self.assertFalse(get_user_model().objects.filter(username="dave").exists())
+
+
+class PostReactionViewTests(TestCase):
+    def setUp(self):
+        self.author = get_user_model().objects.create_user(username="bob")
+        self.reactor = get_user_model().objects.create_user(username="alice", password="pw")
+        self.post = Post.objects.create(author=self.author, title="A post title", body="This is the body of the post")
+
+    def test_anonymous_user_cannot_react(self):
+        response = self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "thanks"})
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/forum/login", response.url)
+        self.assertFalse(PostReaction.objects.filter(post=self.post).exists())
+
+    def test_authenticated_user_can_react(self):
+        self.client.force_login(self.reactor)
+
+        self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "thanks"})
+
+        row = PostReaction.objects.get(user=self.reactor, post=self.post)
+        self.assertEqual(row.reaction, "thanks")
+
+    def test_switching_reaction_updates_row_in_place(self):
+        self.client.force_login(self.reactor)
+        self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "thanks"})
+        first_pk = PostReaction.objects.get(user=self.reactor, post=self.post).pk
+
+        self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "laugh"})
+
+        rows = PostReaction.objects.filter(user=self.reactor, post=self.post)
+        self.assertEqual(rows.count(), 1)
+        self.assertEqual(rows.get().pk, first_pk)
+        self.assertEqual(rows.get().reaction, "laugh")
+
+    def test_empty_reaction_deletes_row(self):
+        PostReaction.objects.create(user=self.reactor, post=self.post, reaction="thanks")
+        self.client.force_login(self.reactor)
+
+        self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": ""})
+
+        self.assertFalse(PostReaction.objects.filter(user=self.reactor, post=self.post).exists())
+
+    def test_reacting_to_own_post_returns_400(self):
+        self.client.force_login(self.author)
+
+        response = self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "thanks"})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(PostReaction.objects.filter(user=self.author, post=self.post).exists())
+
+    def test_unknown_reaction_returns_400(self):
+        self.client.force_login(self.reactor)
+
+        response = self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "heart"})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(PostReaction.objects.filter(user=self.reactor, post=self.post).exists())
+
+    def test_reacting_to_removed_post_returns_404(self):
+        self.post.removal_date = timezone.now()
+        self.post.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
+        self.post.save()
+        self.client.force_login(self.reactor)
+
+        response = self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "thanks"})
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(PostReaction.objects.filter(user=self.reactor, post=self.post).exists())
+
+    def test_reacting_to_locked_post_returns_400(self):
+        self.post.locked_date = timezone.now()
+        self.post.save()
+        self.client.force_login(self.reactor)
+
+        response = self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "thanks"})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(PostReaction.objects.filter(user=self.reactor, post=self.post).exists())
+
+    def test_user_cannot_exceed_daily_reaction_limit(self):
+        for index in range(settings.FORUM_REACTIONS_PER_USER_PER_DAY):
+            earlier_post = Post.objects.create(
+                author=self.author, title=f"Earlier post {index}", body="This is the body of the post"
+            )
+            PostReaction.objects.create(user=self.reactor, post=earlier_post, reaction="thanks")
+        self.client.force_login(self.reactor)
+
+        response = self.client.post(
+            reverse("forum_react_post", args=[self.post.pk]),
+            {"reaction": "thanks"},
+            follow=True,
+        )
+
+        self.assertContains(response, "You have reached the reaction limit for today.")
+        self.assertFalse(PostReaction.objects.filter(user=self.reactor, post=self.post).exists())
+
+
+class ReplyReactionViewTests(TestCase):
+    def setUp(self):
+        self.author = get_user_model().objects.create_user(username="bob")
+        self.reactor = get_user_model().objects.create_user(username="alice", password="pw")
+        self.post = Post.objects.create(author=self.author, title="A post title", body="This is the body of the post")
+        self.reply = Reply.objects.create(author=self.author, post=self.post, body="A reply body")
+
+    def test_anonymous_user_cannot_react(self):
+        response = self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "thanks"})
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/forum/login", response.url)
+        self.assertFalse(ReplyReaction.objects.filter(reply=self.reply).exists())
+
+    def test_authenticated_user_can_react(self):
+        self.client.force_login(self.reactor)
+
+        self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "thanks"})
+
+        row = ReplyReaction.objects.get(user=self.reactor, reply=self.reply)
+        self.assertEqual(row.reaction, "thanks")
+
+    def test_switching_reaction_updates_row_in_place(self):
+        self.client.force_login(self.reactor)
+        self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "thanks"})
+        first_pk = ReplyReaction.objects.get(user=self.reactor, reply=self.reply).pk
+
+        self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "laugh"})
+
+        rows = ReplyReaction.objects.filter(user=self.reactor, reply=self.reply)
+        self.assertEqual(rows.count(), 1)
+        self.assertEqual(rows.get().pk, first_pk)
+        self.assertEqual(rows.get().reaction, "laugh")
+
+    def test_empty_reaction_deletes_row(self):
+        ReplyReaction.objects.create(user=self.reactor, reply=self.reply, reaction="thanks")
+        self.client.force_login(self.reactor)
+
+        self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": ""})
+
+        self.assertFalse(ReplyReaction.objects.filter(user=self.reactor, reply=self.reply).exists())
+
+    def test_reacting_to_own_reply_returns_400(self):
+        self.client.force_login(self.author)
+
+        response = self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "thanks"})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(ReplyReaction.objects.filter(user=self.author, reply=self.reply).exists())
+
+    def test_unknown_reaction_returns_400(self):
+        self.client.force_login(self.reactor)
+
+        response = self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "heart"})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(ReplyReaction.objects.filter(user=self.reactor, reply=self.reply).exists())
+
+    def test_reacting_to_removed_reply_returns_404(self):
+        self.reply.removal_date = timezone.now()
+        self.reply.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
+        self.reply.save()
+        self.client.force_login(self.reactor)
+
+        response = self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "thanks"})
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(ReplyReaction.objects.filter(user=self.reactor, reply=self.reply).exists())
+
+    def test_reacting_to_reply_on_locked_post_returns_400(self):
+        self.post.locked_date = timezone.now()
+        self.post.save()
+        self.client.force_login(self.reactor)
+
+        response = self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "thanks"})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(ReplyReaction.objects.filter(user=self.reactor, reply=self.reply).exists())
+
+
+class ReactionModelTests(TestCase):
+    def test_reaction_by_returns_user_reaction_code(self):
+        author = get_user_model().objects.create_user(username="bob")
+        reactor = get_user_model().objects.create_user(username="alice")
+        post = Post.objects.create(author=author, title="A post title", body="This is the body of the post")
+        PostReaction.objects.create(user=reactor, post=post, reaction="thanks")
+
+        self.assertEqual(post.reaction_by(reactor), "thanks")
+
+    def test_reaction_by_returns_none_without_reaction(self):
+        author = get_user_model().objects.create_user(username="bob")
+        other = get_user_model().objects.create_user(username="alice")
+        post = Post.objects.create(author=author, title="A post title", body="This is the body of the post")
+
+        self.assertIsNone(post.reaction_by(other))
+
+    def test_reaction_count_by_type_groups_by_emoji_and_sorts_descending(self):
+        author = get_user_model().objects.create_user(username="author")
+        alice = get_user_model().objects.create_user(username="alice")
+        bob = get_user_model().objects.create_user(username="bob")
+        charlie = get_user_model().objects.create_user(username="charlie")
+        dan = get_user_model().objects.create_user(username="dan")
+        post = Post.objects.create(author=author, title="A post title", body="This is the body of the post")
+        PostReaction.objects.create(user=alice, post=post, reaction="thanks")
+        PostReaction.objects.create(user=bob, post=post, reaction="thanks")
+        PostReaction.objects.create(user=charlie, post=post, reaction="thanks")
+        PostReaction.objects.create(user=dan, post=post, reaction="laugh")
+
+        self.assertEqual(list(post.reaction_count_by_type().items()), [("thanks", 3), ("laugh", 1)])
+
+    def test_reaction_count_by_type_is_empty_without_reactions(self):
+        author = get_user_model().objects.create_user(username="author")
+        post = Post.objects.create(author=author, title="A post title", body="This is the body of the post")
+
+        self.assertEqual(post.reaction_count_by_type(), {})

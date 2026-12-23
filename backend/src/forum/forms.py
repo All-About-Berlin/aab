@@ -129,7 +129,7 @@ class SettingsForm(forms.ModelForm):
 class UserFlairForm(forms.ModelForm):
     class Meta:
         model = get_user_model()
-        fields = ["flair", "flair_url", "description"]
+        fields = ["full_name", "flair", "flair_url", "description"]
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
 

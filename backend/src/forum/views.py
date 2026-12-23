@@ -33,8 +33,11 @@ from forum.models import (
     FollowedPost,
     ForumAdminSettings,
     Post,
+    PostReaction,
+    ReactionChoices,
     RemovalReason,
     Reply,
+    ReplyReaction,
     ReportedPost,
     ReportedReply,
     User,
@@ -119,7 +122,16 @@ def apply_rate_limit(model, user, ip: str | None = None) -> None:
             + ReportedReply.objects.filter(**report_filters).count()
         )
         if report_count_in_last_24_hours >= settings.FORUM_REPORTS_PER_USER_PER_DAY:
-            raise RateLimitError("You have reached the reporting limit.")
+            raise RateLimitError("You have reached the reporting limit for today.")
+
+    elif model in (PostReaction, ReplyReaction):
+        reaction_filters = {"user": user, "modification_date__gte": a_day_ago}
+        reaction_count_in_last_24_hours = (
+            PostReaction.objects.filter(**reaction_filters).count()
+            + ReplyReaction.objects.filter(**reaction_filters).count()
+        )
+        if reaction_count_in_last_24_hours >= settings.FORUM_REACTIONS_PER_USER_PER_DAY:
+            raise RateLimitError("You have reached the reaction limit for today.")
 
     elif model is User:
         if not user.signup_ip:
@@ -421,7 +433,8 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
                 Prefetch(
                     "reports",
                     queryset=ReportedPost.objects.filter(dismissed_date__isnull=True).select_related("reported_by"),
-                )
+                ),
+                "reactions",
             )
         )
 
@@ -443,6 +456,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
             context["page_obj"] = paginator.page(self.kwargs.get("page", 1))
         except EmptyPage:
             raise Http404
+        context["reaction_choices"] = ReactionChoices
         if self.request.user.is_authenticated:
             context["is_following"] = FollowedPost.objects.filter(user=self.request.user, post=self.object).exists()
             context["forum_settings"] = ForumAdminSettings.load()
@@ -506,6 +520,27 @@ class PostReportView(LoginRequiredMixin, View):
             messages.error(request, str(error))
             return redirect(post)
         ReportedPost.objects.get_or_create(reported_by=request.user, post=post)
+        return redirect(post)
+
+
+class PostReactionView(LoginRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        post = Post.objects.visible().filter(pk=pk).first()
+        if post is None:
+            raise Http404
+        if not post.can_be_reacted_to_by(request.user):
+            return HttpResponseBadRequest()
+        try:
+            apply_rate_limit(PostReaction, request.user)
+        except RateLimitError:
+            return redirect(post)
+        reaction = request.POST.get("reaction")
+        if not reaction:
+            PostReaction.objects.filter(user=request.user, post=post).delete()
+        elif reaction in ReactionChoices.values:
+            PostReaction.objects.update_or_create(user=request.user, post=post, defaults={"reaction": reaction})
+        else:
+            return HttpResponseBadRequest()
         return redirect(post)
 
 
@@ -600,6 +635,27 @@ class ReplyReportView(LoginRequiredMixin, View):
             messages.error(request, str(error))
             return redirect(reply)
         ReportedReply.objects.get_or_create(reported_by=request.user, reply=reply)
+        return redirect(reply)
+
+
+class ReplyReactionView(LoginRequiredMixin, View):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        reply = Reply.objects.visible().filter(pk=pk).first()
+        if reply is None:
+            raise Http404
+        if not reply.can_be_reacted_to_by(request.user):
+            return HttpResponseBadRequest()
+        try:
+            apply_rate_limit(ReplyReaction, request.user)
+        except RateLimitError:
+            return redirect(reply)
+        reaction = request.POST.get("reaction")
+        if not reaction:
+            ReplyReaction.objects.filter(user=request.user, reply=reply).delete()
+        elif reaction in ReactionChoices.values:
+            ReplyReaction.objects.update_or_create(user=request.user, reply=reply, defaults={"reaction": reaction})
+        else:
+            return HttpResponseBadRequest()
         return redirect(reply)
 
 

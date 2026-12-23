@@ -182,6 +182,16 @@
     }
 }
 
+.reactions{ // Can be a span or a summary element
+    gap: 0!important; // Make the <span> gap match the <summary> gap
+    .emoji:not(:first-child){ 
+        margin-left: var(--xs);
+    }
+    .reaction-count{
+        margin-left: var(--s);
+    }
+}
+
 .replies .post-meta, .post-meta + .post-meta{
     justify-content: space-between;
     color: var(--c-text-light);
@@ -203,12 +213,6 @@
             justify-content: flex-end;
         }
     }
-}
-
-.admin-actions{
-    background-color: var(--c-bg-error);
-    border-radius: var(--b-radius);
-    padding: var(--s);
 }
 
 .login-paragraph{
