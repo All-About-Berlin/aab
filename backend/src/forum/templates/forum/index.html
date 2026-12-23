@@ -1,8 +1,16 @@
 {% extends "forum/layout.html" %}
 
 {% block page_title %}{% if page_obj.number > 1 %}Page {{ page_obj.number }} - {% endif %}All About Berlin forum{% endblock %}
+{% block page_description %}A forum where immigrants help immigrants in Berlin. Ask anything, answer what you can.{% endblock %}
 
 {% block postHead %}
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="{{ SITE_URL }}{{ url('forum_index') }}">
+	<meta property="og:title" content="All About Berlin forum">
+	<meta property="og:description" content="{{ self.page_description() }}">
+	<meta property="og:image" content="{{ SITE_URL }}/staticimages/forum-cover.png">
+	<meta property="og:logo" content="{{ SITE_URL }}/staticimages/logo.png">
+	<link rel="canonical" href="{{ SITE_URL }}{{ url('forum_index') }}">
 	{% set qs = request.GET.urlencode() %}
 	{% if page_obj.has_previous() %}
 		{% if page_obj.previous_page_number() == 1 %}
