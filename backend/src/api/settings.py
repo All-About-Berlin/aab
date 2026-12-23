@@ -113,6 +113,19 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": DATABASE_PATH,
+        "OPTIONS": {
+            # WAL lets readers run while a writer is active. NORMAL skips the fsync
+            # on each commit; it is safe under WAL. The cache holds 20 MB of pages
+            # per connection. mmap lets SQLite read 128 MB of the file directly from
+            # the OS page cache. MEMORY keeps temp tables in RAM.
+            "init_command": (
+                "PRAGMA journal_mode = WAL;"
+                "PRAGMA synchronous = NORMAL;"
+                "PRAGMA cache_size = -20000;"
+                "PRAGMA mmap_size = 134217728;"
+                "PRAGMA temp_store = MEMORY;"
+            ),
+        },
     }
 }
 
