@@ -232,6 +232,7 @@
         grid-template-columns: auto 1fr;
         gap: var(--xs) var(--m);
         align-items: center;
+        padding: 0!important;
 
         picture{
             background: var(--c-bg-image) var(--i-logo) no-repeat center / var(--w-logo) auto;
@@ -266,6 +267,7 @@
     grid-template-columns: auto 1fr;
     grid-template-areas: "image description";
     align-items: center;
+    gap: var(--s) var(--l);
 
     svg{
         grid-area: image;
@@ -286,6 +288,11 @@
 
     @include only-phone{
         grid-template-columns: 1fr 1f;
-        grid-template-areas: "description" "image"
+        grid-template-areas: "description" "image"!important;
     }
+}
+
+.section > .two-columns.we-need-you{
+    grid-template-columns:  1fr auto;
+    grid-template-areas: "description image";
 }
