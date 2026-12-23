@@ -8,11 +8,12 @@
 	<h1>Welcome in the community!</h1>
 	<div class="article-body">
 		{% include "forum/_rulesList.html" %}
-		<p>If you agree with that, then I am glad to welcome you aboard.</p>
+		<p>If you agree with that, then we are glad to welcome you aboard.</p>
 	</div>
 	<hr>
-	<nav class="buttons bar previous-next">
-		<a class="next" href="{{ url('forum_index') }}">Go to the forum</a>
+	<nav class="buttons bar">
+		<a class="button primary" href="{{ url('forum_new_post') }}">Create a post</a>
+		<a class="button" href="{{ url('forum_index') }}">See the forum</a>
 	</nav>
 </article>
 {% endblock %}
