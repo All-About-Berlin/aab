@@ -726,6 +726,7 @@ class SignupRateLimitTests(TestCase):
             HTTP_X_REAL_IP=ip,
         )
 
+    @override_settings(FORUM_SIGNUPS_PER_IP_PER_HOUR=1)
     def test_second_signup_from_same_ip_within_an_hour_is_blocked(self):
         get_user_model().objects.create_user(**self.test_users[0], signup_ip="1.2.3.4")
 
@@ -739,6 +740,7 @@ class SignupRateLimitTests(TestCase):
         )
         self.assertFalse(get_user_model().objects.filter(username=self.test_users[1]["username"]).exists())
 
+    @override_settings(FORUM_SIGNUPS_PER_IP_PER_HOUR=1)
     def test_signup_from_ip_used_for_recent_login_is_blocked(self):
         user = get_user_model().objects.create_user(
             **self.test_users[0],
@@ -785,6 +787,7 @@ class SignupRateLimitTests(TestCase):
         )
         self.assertFalse(get_user_model().objects.filter(username=self.test_users[5]["username"]).exists())
 
+    @override_settings(FORUM_SIGNUPS_PER_IP_PER_HOUR=1)
     def test_banned_users_count_against_rate_limit(self):
         banned_user = get_user_model().objects.create_user(**self.test_users[0], signup_ip="1.2.3.4")
         banned_user.ban(remove_posts_and_comments=False)
