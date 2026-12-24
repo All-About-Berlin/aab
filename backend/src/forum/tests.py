@@ -133,6 +133,7 @@ class SafeMarkdownTests(SimpleTestCase):
 @patch.object(IndexView, "paginate_by", 2)
 class ForumCacheTests(TestCase):
     def setUp(self):
+        ForumAdminSettings.objects.filter(pk=1).update(launch_mode=False)
         cache.clear()
         self.user = get_user_model().objects.create_user(username="alice")
         self.post = Post.objects.create(author=self.user, title="Original title", body="Original body")
@@ -302,6 +303,7 @@ class ForumCacheTests(TestCase):
 @patch.object(IndexView, "paginate_by", 2)
 class ForumPaginationMetadataTests(TestCase):
     def setUp(self):
+        ForumAdminSettings.objects.filter(pk=1).update(launch_mode=False)
         cache.clear()
         self.user = get_user_model().objects.create_user(username="alice")
 
