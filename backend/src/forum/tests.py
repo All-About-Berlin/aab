@@ -1100,7 +1100,7 @@ class RateLimitTests(TestCase):
 
         response = self.client.post(reverse("forum_report_post", args=[post_to_report.pk]), follow=True)
 
-        self.assertContains(response, "You have reached the reporting limit.")
+        self.assertContains(response, "You have reached the reporting limit for today.")
         self.assertFalse(ReportedPost.objects.filter(reported_by=reporter, post=post_to_report).exists())
 
     def test_daily_report_limit_resets_after_24_hours(self):
