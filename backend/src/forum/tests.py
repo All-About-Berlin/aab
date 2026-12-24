@@ -357,6 +357,7 @@ class DigestEmailSubjectTests(SimpleTestCase):
 @patch("forms.utils.send_email")
 class SendForumDigestCommandTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.alice = get_user_model().objects.create_user(username="alice", email="alice@example.com")
         self.bob = get_user_model().objects.create_user(username="bob", email="bob@example.com")
 
