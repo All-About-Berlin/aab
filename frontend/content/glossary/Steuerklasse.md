@@ -11,7 +11,7 @@ related_guides:
     - guides/english-speaking-steuerberater-berlin.md
 ---
 
-Your tax class (*Steuerklasse*) decides how much [wage tax](/glossary/Lohnsteuer) you pay. It does not affect how much [income tax](/glossary/Einkommensteuer) you pay. It only affects how much income tax you pay *in advance*, as wage tax.
+Your tax class (*Steuerklasse*) decides how much [wage tax](/glossary/Lohnsteuer) you pay. It only affects how much income tax you pay *in advance*, as wage tax. It does not affect how much [income tax](/glossary/Einkommensteuer) you should pay.
 
 There are 6 tax classes (*Steuerklassen*).
 
