@@ -697,11 +697,10 @@ class BannedUserLoginTests(TestCase):
         response = self.client.post(
             reverse("account_login"),
             {"login": "alice", "password": "abc123"},
+            follow=True,
         )
         self.assertRedirects(response, reverse("account_login"))
-
-        follow = self.client.get(reverse("account_login"))
-        self.assertContains(follow, "This account has been banned.")
+        self.assertContains(response, "This account has been banned.")
 
 
 class SignupRateLimitTests(TestCase):
