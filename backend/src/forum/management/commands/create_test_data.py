@@ -53,6 +53,7 @@ class Command(BaseCommand):
             users[u["username"]] = user
 
         created_posts = 0
+        replies_by_id = {}
         for t in data["posts"]:
             post, created = Post.objects.get_or_create(
                 title=t["title"],
@@ -74,15 +75,18 @@ class Command(BaseCommand):
                 for reacting_username in reacting_usernames:
                     PostReaction.objects.create(post=post, user=users[reacting_username], reaction=reaction)
 
-            replies = [
-                Reply.objects.create(
+            replies = []
+            for r in t.get("replies", []):
+                reply = Reply.objects.create(
                     post=post,
                     author=users[r["author"]],
                     body=r["body"],
                     removal_reason=r.get("removal_reason", ""),
+                    parent_reply=replies_by_id[r["quotes"]] if r.get("quotes") else None,
                 )
-                for r in t.get("replies", [])
-            ]
+                if r.get("id"):
+                    replies_by_id[r["id"]] = reply
+                replies.append(reply)
             last_reply_date = post_date
             for reply, r in zip(replies, t.get("replies", [])):
                 reply_date = post_date + timedelta(seconds=rng.randint(60, 5 * 24 * 60 * 60))

@@ -150,14 +150,22 @@ class BaseEntryQuerySet(models.QuerySet):
 
 
 class ReplyQuerySet(BaseEntryQuerySet):
-    def with_author_and_reports(self):
+    def with_parent_children_author_and_reports(self):
         """
         Used to display the reply list
         """
-        return self.select_related("author", "post").prefetch_related(
+        return self.select_related(
+            "author",
+            "post",
+            "parent_reply__author",
+        ).prefetch_related(
             models.Prefetch(
                 "reports",
                 queryset=ReportedReply.objects.filter(dismissed_date__isnull=True).select_related("reported_by"),
+            ),
+            models.Prefetch(
+                "child_replies",
+                queryset=Reply.objects.visible().order_by("creation_date"),
             ),
             "reactions",
         )
@@ -289,6 +297,13 @@ class Reply(BaseEntry):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_replies")
     author_ip = models.GenericIPAddressField(null=True, blank=True)
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="replies")
+    parent_reply = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="child_replies",
+    )
     body = models.TextField(
         validators=[
             MinLengthValidator(

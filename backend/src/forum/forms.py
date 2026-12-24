@@ -81,12 +81,13 @@ class ReplyForm(forms.ModelForm):
 
     class Meta:
         model = Reply
-        fields = ["body"]
+        fields = ["body", "parent_reply"]
         labels = {"body": "Message"}
         widgets = {
             "body": forms.Textarea(
                 attrs={"rows": 6, "placeholder": "Be kind, be helpful, and stay on topic.", **BODY_WIDGET_ATTRS},
             ),
+            "parent_reply": forms.HiddenInput(),
         }
 
 

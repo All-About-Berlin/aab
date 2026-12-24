@@ -450,7 +450,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        replies = self.object.replies.with_author_and_reports().order_by("creation_date")
+        replies = self.object.replies.with_parent_children_author_and_reports().order_by("creation_date")
         paginator = Paginator(replies, settings.RESULTS_PER_PAGE)
         try:
             context["page_obj"] = paginator.page(self.kwargs.get("page", 1))
@@ -810,7 +810,7 @@ class UserProfileView(LoginRequiredMixin, DetailView):
         else:
             posts = posts.visible()
 
-        replies = user.forum_replies.with_author_and_reports().order_by("-creation_date")
+        replies = user.forum_replies.with_parent_children_author_and_reports().order_by("-creation_date")
         if not self.request.user.is_staff:
             replies = replies.visible()
 

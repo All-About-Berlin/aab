@@ -232,10 +232,21 @@
         },
         {
           "author": "mehmet-y",
+          "id": "anmeldung_mehmet_finder",
           "body": "Use the AllAboutBerlin appointment finder. It refreshes every couple of minutes and pings you when a slot opens. Saved my sanity. See [the Anmeldung guide](/guides/anmeldung-berlin) for the full walk-through.",
           "reactions": {
             "thanks": ["julien_p", "sofia_ramos", "pablo_m", "wei_zhang", "ola_k92", "faisal-b", "dhruv_j", "chinedu_ok", "priya_sh", "astrid_no"]
           }
+        },
+        {
+          "author": "julien_p",
+          "quotes": "anmeldung_mehmet_finder",
+          "body": "This worked. Ping landed at 4:17 am on a Monday, slot booked by 4:19. Does anyone track which Bezirk releases slots most regularly? I've only ever seen Reinickendorf and Spandau."
+        },
+        {
+          "author": "ola_k92",
+          "quotes": "anmeldung_mehmet_finder",
+          "body": "Enable the browser notification *and* the email. The email sometimes lags by 2-3 minutes, which is enough for the slot to be gone."
         },
         {
           "author": "wei_zhang",
@@ -243,7 +254,13 @@
         },
         {
           "author": "astrid_no",
+          "id": "anmeldung_astrid_brokers",
           "body": "There are brokered appointment services now. Around 25 euros. I would not have paid it a few years ago but honestly at this point it's worth it if you need to open a bank account or get a tax ID."
+        },
+        {
+          "author": "hassan-m",
+          "quotes": "anmeldung_astrid_brokers",
+          "body": "25 euros is fine. Anything over 80 is a scam, it's the same scraping bot behind all of them. I saw one quoting 200 euros last week."
         },
         {
           "author": "jakub_z",
@@ -259,7 +276,13 @@
         },
         {
           "author": "faisal-b",
+          "id": "anmeldung_faisal_documents",
           "body": "Bring absolutely every document to the appointment when you finally get one. Passport, contract, Wohnungsgeberbestätigung signed, old address if any. They will find a reason to send you home if anything is missing."
+        },
+        {
+          "author": "sofia_ramos",
+          "quotes": "anmeldung_faisal_documents",
+          "body": "One to add: bring the lease, not just the Wohnungsgeberbestätigung. A clerk once refused mine because the signature on the Wohnungsgeberbestätigung looked different from the lease. I showed both and it was fine."
         }
       ]
     },
@@ -436,7 +459,13 @@
       "replies": [
         {
           "author": "faisal-b",
+          "id": "deposit_faisal_mieterverein",
           "body": "Mieterverein. 90 euros a year for a membership, they write the Mahnung for you and it works in like 80 percent of cases."
+        },
+        {
+          "author": "valentin-d",
+          "quotes": "deposit_faisal_mieterverein",
+          "body": "The Berliner Mieterverein does English consultations. 94 euros a year now. Worth it even for one deposit case."
         },
         {
           "author": "ade_okon",
@@ -448,7 +477,13 @@
         },
         {
           "author": "priya_sh",
+          "id": "deposit_priya_mahnverfahren",
           "body": "Small claims through Mahnverfahren is like 30 euros filing fee. You don't need a lawyer."
+        },
+        {
+          "author": "ade_okon",
+          "quotes": "deposit_priya_mahnverfahren",
+          "body": "The online Mahnbescheid form takes about 15 minutes to fill out. The only snag is picking the right Mahngericht for your Bundesland. In Berlin it's the one in Wedding."
         },
         {
           "author": "kenji-t",
@@ -464,7 +499,18 @@
         },
         {
           "author": "isabela_c",
+          "id": "deposit_isabela_skeleton",
           "body": "Send the Mahnung, wait 14 days, then file the Mahnbescheid online at mahngerichte.de. Very cheap and they usually pay once they see the official form.\n\nHere's the skeleton I used for the Mahnung itself:\n\n```\nSehr geehrte Frau X,\n\nich fordere Sie hiermit auf, die noch offene Kaution\nin Höhe von 1.500,00 EUR bis spätestens zum 30.09.2025\nauf mein Konto zurückzuerstatten.\n\nMit freundlichen Grüßen\n```"
+        },
+        {
+          "author": "fatima_h",
+          "quotes": "deposit_isabela_skeleton",
+          "body": "This is exactly what I needed, thank you. Do I address it to the landlord personally or to the property management company that sent me the move-out letter?"
+        },
+        {
+          "author": "isabela_c",
+          "quotes": "deposit_isabela_skeleton",
+          "body": "Whoever signed the lease. If both the landlord and the management company signed, send a copy to each. Keep the original Einschreiben receipts."
         },
         {
           "author": "wei_zhang",
@@ -978,7 +1024,13 @@
         },
         {
           "author": "tomas_bcn",
+          "id": "scam_tomas_abroad",
           "body": "The classic tell is when the 'landlord' is 'currently in another country' and can't show the flat."
+        },
+        {
+          "author": "linh_nguyen",
+          "quotes": "scam_tomas_abroad",
+          "body": "Add to that: when they immediately offer a 'virtual tour by video' and ask for a deposit before you ever get keys. I had one who even sent a deepfake video of the flat with their 'voice.'"
         },
         {
           "author": "chinedu_ok",
@@ -986,7 +1038,13 @@
         },
         {
           "author": "eva_hu",
+          "id": "scam_eva_cash",
           "body": "Also watch out for people asking for the first month's rent in cash on viewing day 'to secure the flat.' Legit landlords do everything through contracts and bank transfers."
+        },
+        {
+          "author": "pablo_m",
+          "quotes": "scam_eva_cash",
+          "body": "Had this pitch last week in Steglitz. Woman said 'cash deposit on viewing to hold the flat' and I walked out. Two weeks later the same listing was back up with a different name."
         },
         {
           "author": "dmitri-s",
@@ -2944,7 +3002,8 @@
         },
         {
           "author": "pablo_m",
-          "body": "Mieterverein again. They handle mold cases weekly."
+          "quotes": "deposit_faisal_mieterverein",
+          "body": "Mieterverein again. They handle mold cases weekly, and the 94 euros a year pays for itself the first time you need a letter drafted."
         },
         {
           "author": "sofia_ramos",

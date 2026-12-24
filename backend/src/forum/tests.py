@@ -1518,6 +1518,99 @@ class ReplyOnRemovedOrLockedPostTests(TestCase):
         self.assertContains(response, "This post was removed by a moderator.")
 
 
+class ReplyParentReplyTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.author = get_user_model().objects.create_user(username="alice", password="pw")
+        self.other_author = get_user_model().objects.create_user(username="bob", password="pw")
+        self.post = Post.objects.create(author=self.author, title="A post title", body="This is the body of the post")
+
+    def test_posting_reply_stores_parent_reply(self):
+        parent = Reply.objects.create(author=self.author, post=self.post, body="Parent reply body")
+        self.client.force_login(self.other_author)
+
+        response = self.client.post(
+            reverse("forum_post", args=[self.post.pk]),
+            {"body": "A child reply body", "parent_reply": parent.pk},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        child = Reply.objects.get(author=self.other_author, post=self.post)
+        self.assertEqual(child.parent_reply_id, parent.pk)
+
+    def test_posting_reply_with_parent_from_another_post_is_allowed(self):
+        other_post = Post.objects.create(
+            author=self.author, title="Another post title", body="This is the body of another post"
+        )
+        other_parent = Reply.objects.create(author=self.author, post=other_post, body="Parent reply body")
+        self.client.force_login(self.other_author)
+
+        response = self.client.post(
+            reverse("forum_post", args=[self.post.pk]),
+            {"body": "A cross-post child reply", "parent_reply": other_parent.pk},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        child = Reply.objects.get(author=self.other_author, post=self.post)
+        self.assertEqual(child.parent_reply_id, other_parent.pk)
+        self.assertNotEqual(child.post_id, other_parent.post_id)
+
+    def test_parent_reply_cannot_be_in_locked_post(self):
+        parent = Reply.objects.create(author=self.author, post=self.post, body="Parent reply body")
+        self.post.locked_date = timezone.now()
+        self.post.save()
+        self.client.force_login(self.other_author)
+
+        response = self.client.post(
+            reverse("forum_post", args=[self.post.pk]),
+            {"body": "A reply with a parent", "parent_reply": parent.pk},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Reply.objects.filter(author=self.other_author).exists())
+
+    @override_settings(RESULTS_PER_PAGE=2)
+    def test_parent_reply_permalink_on_different_page(self):
+        first_page_parent = Reply.objects.create(author=self.author, post=self.post, body="Parent reply body")
+        for index in range(4):
+            Reply.objects.create(
+                author=self.other_author,
+                post=self.post,
+                body=f"Filler reply body number {index}",
+            )
+        last_page_child = Reply.objects.create(
+            author=self.other_author,
+            post=self.post,
+            body="Child reply body",
+            parent_reply=first_page_parent,
+        )
+
+        self.assertEqual(
+            first_page_parent.get_absolute_url(),
+            f"/forum/{self.post.pk}#reply-{first_page_parent.pk}",
+        )
+        self.assertEqual(
+            last_page_child.get_absolute_url(),
+            f"/forum/{self.post.pk}/page-3#reply-{last_page_child.pk}",
+        )
+
+    def test_reply_visible_if_parent_reply_is_removed(self):
+        parent = Reply.objects.create(author=self.author, post=self.post, body="Parent reply body")
+        child = Reply.objects.create(
+            author=self.other_author, post=self.post, body="Child reply body", parent_reply=parent
+        )
+        parent.removal_date = timezone.now()
+        parent.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
+        parent.save()
+
+        response = self.client.get(reverse("forum_post", args=[self.post.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'id="reply-{parent.pk}"')
+        self.assertContains(response, f'id="reply-{child.pk}"')
+        self.assertContains(response, "This reply was removed by a moderator.")
+
+
 class PasswordChangeViewTests(TestCase):
     def test_logged_out_user_is_redirected_to_login(self):
         response = self.client.get(reverse("forum_password_change"))
