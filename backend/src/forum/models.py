@@ -416,17 +416,21 @@ class ForumAdminSettings(models.Model):
 
     def save(self, *args, **kwargs) -> None:
         self.pk = 1
-        previous_launch_mode_value = (
-            ForumAdminSettings.objects.filter(pk=1).values_list("launch_mode", flat=True).first()
-        )
-        super().save(*args, **kwargs)
+        with transaction.atomic():
+            previous_launch_mode_value = (
+                ForumAdminSettings.objects.select_for_update()
+                .filter(pk=1)
+                .values_list("launch_mode", flat=True)
+                .first()
+            )
+            super().save(*args, **kwargs)
 
-        def refresh_cache() -> None:
-            if previous_launch_mode_value != self.launch_mode:
-                cache.clear()
-            cache.set(self.CACHE_KEY, self)
+            def refresh_cache() -> None:
+                if previous_launch_mode_value != self.launch_mode:
+                    cache.clear()
+                cache.set(self.CACHE_KEY, self)
 
-        transaction.on_commit(refresh_cache)
+            transaction.on_commit(refresh_cache)
 
     @classmethod
     def load(cls) -> "ForumAdminSettings":

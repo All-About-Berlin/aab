@@ -15,6 +15,7 @@ from django.contrib.syndication.views import Feed
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, Paginator
+from django.db import transaction
 from django.db.models import Count, Exists, F, IntegerField, Max, OuterRef, Prefetch, Q, Subquery
 from django.db.models.functions import Coalesce
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest, HttpResponseGone
@@ -52,6 +53,9 @@ class RateLimitError(Exception):
 
 
 def apply_rate_limit(model, user, ip: str | None = None) -> None:
+    if user.is_staff:
+        return
+
     now = timezone.now()
     a_minute_ago = now - timedelta(minutes=1)
     an_hour_ago = now - timedelta(hours=1)
@@ -92,7 +96,7 @@ def apply_rate_limit(model, user, ip: str | None = None) -> None:
             Reply.objects.filter(author=user, creation_date__gte=a_day_ago).values_list("creation_date", flat=True)
         )
         replies_last_hour = [reply_date for reply_date in replies_last_24_hours if reply_date >= an_hour_ago]
-        replies_last_minute = [reply_date for reply_date in replies_last_hour if reply_date > a_minute_ago]
+        replies_last_minute = [reply_date for reply_date in replies_last_hour if reply_date >= a_minute_ago]
 
         if len(replies_last_minute):
             raise RateLimitError("Wait at least 60 seconds between replies.")
@@ -561,17 +565,18 @@ class PostFollowToggleView(LoginRequiredMixin, View):
         post = Post.objects.visible().filter(pk=pk).first()
         if post is None:
             raise Http404
-        follow = FollowedPost.objects.filter(user=request.user, post=post).first()
-        if follow:
-            follow.delete()
-            messages.success(
-                request, "You are no longer following this post. You will not get notifications about new replies."
-            )
-        else:
-            FollowedPost.objects.create(user=request.user, post=post)
+        with transaction.atomic():
+            follow, created = FollowedPost.objects.get_or_create(user=request.user, post=post)
+            if not created:
+                follow.delete()
+        if created:
             messages.success(
                 request,
                 "You are following this post. You will get a notification when someone replies.",
+            )
+        else:
+            messages.success(
+                request, "You are no longer following this post. You will not get notifications about new replies."
             )
         return redirect(post)
 

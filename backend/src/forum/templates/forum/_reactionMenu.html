@@ -16,8 +16,7 @@
 	{% endset %}
 
 	{% if not user.is_authenticated %}
-		<a href="{{ url('account_login') }}" class="button link reactions" aria-label="{{ aria_label }}">{{ grouped_reactions }}</button>
-		<span class="reactions">{{ grouped_reactions }}</span>
+		<a href="{{ url('account_login') }}" class="button link reactions" aria-label="{{ aria_label }}">{{ grouped_reactions }}</a>
 	{% else %}
 		<button type="button" class="button link reactions" popovertarget="{{ menu_id }}" popovertargetaction="toggle" aria-haspopup="menu" aria-label="{{ aria_label }}">{{ grouped_reactions }}</button>
 		<form id="{{ menu_id }}" popover role="menu" method="post">
