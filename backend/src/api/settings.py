@@ -49,6 +49,7 @@ MEILI_URL = "http://search:7700"
 MEILI_MASTER_KEY = SECRET_KEY
 
 MIDDLEWARE = [
+    "forum.middleware.SetRealClientIpMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "forum.middleware.LogoutBannedUserMiddleware",
