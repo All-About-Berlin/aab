@@ -1,5 +1,6 @@
 from allauth.account import views as allauth_views
 from django.urls import path, re_path
+from django.views.generic import RedirectView
 
 from forum import views
 from forum.models import Post, Reply
@@ -7,6 +8,7 @@ from forum.models import Post, Reply
 
 urlpatterns = [
     path("forum", views.IndexView.as_view(), name="forum_index"),
+    path("forum/page-1", RedirectView.as_view(pattern_name="forum_index", permanent=True, query_string=True)),
     path("forum/page-<int:page>", views.IndexView.as_view(), name="forum_index_page"),
     path("forum/feed.rss", views.IndexRssView.as_view(), name="forum_feed"),
     path("forum/signup/welcome", views.UserSignupWelcomeView.as_view(), name="forum_signup_welcome"),
