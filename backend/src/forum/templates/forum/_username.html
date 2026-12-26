@@ -23,7 +23,7 @@
 		{% else %}
 			<span class="flair p-job-title" itemprop="jobTitle">{{ user.flair }}</span>
 		{% endif %}
-	{% elif user.is_staff and not user.is_superuser %}
+	{% elif user.is_staff %}
 		<span class="flair p-job-title" itemprop="jobTitle">Moderator</span>
 	{% endif %}
 </span>
