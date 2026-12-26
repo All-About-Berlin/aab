@@ -575,9 +575,11 @@ class PostDismissReportView(LoginRequiredMixin, View):
 
 class PostFollowToggleView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        post = Post.objects.visible().filter(pk=pk).first()
+        post = Post.objects.filter(pk=pk).first()
         if post is None:
             raise Http404
+        if not post.can_be_followed_by(request.user):
+            raise PermissionDenied
         with transaction.atomic():
             follow, created = FollowedPost.objects.get_or_create(user=request.user, post=post)
             if not created:
