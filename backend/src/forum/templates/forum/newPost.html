@@ -19,20 +19,20 @@
 		<form method="post" action="{{ url('forum_new_post') }}">
 			{{ csrf_input }}
 			{% for error in form.non_field_errors() %}
-				<p class="notice error">{{ error }}</p>
+				<p class="notice error" role="alert">{{ error }}</p>
 			{% endfor %}
 			<div class="form-group {% if form.category.errors %}show-errors{% endif %}">
 				<label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
 				{{ form.category }}
 				{% if form.category.errors %}
-					<span class="input-instructions error">{{ form.category.errors|first }}</span>
+					<span class="input-instructions error" role="alert">{{ form.category.errors|first }}</span>
 				{% endif %}
 			</div>
 			<div class="form-group {% if form.title.errors %}show-errors{% endif %}">
 				<label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
 				{{ form.title }}
 				{% if form.title.errors %}
-					<span class="input-instructions error">{{ form.title.errors|first }}</span>
+					<span class="input-instructions error" role="alert">{{ form.title.errors|first }}</span>
 				{% else %}
 					<span class="input-instructions">Choose a clear and descriptive title</span>
 				{% endif %}

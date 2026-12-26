@@ -1,5 +1,5 @@
 {% if form.body.errors %}
-	<span class="input-instructions error">{{ form.body.errors|first }}</span>
+	<span class="input-instructions error" role="alert">{{ form.body.errors|first }}</span>
 {% else %}
 	<details class="input-instructions article-body">
 		<summary>How to format text</summary>

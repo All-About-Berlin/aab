@@ -190,7 +190,7 @@
 		<hr>
 		{{ csrf_input }}
 		{% for error in form.non_field_errors() %}
-			<p class="notice error">{{ error }}</p>
+			<p class="notice error" role="alert">{{ error }}</p>
 		{% endfor %}
 		<div class="form-group">
 			<label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
