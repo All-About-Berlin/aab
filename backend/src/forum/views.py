@@ -3,6 +3,7 @@ import hmac
 from datetime import datetime, timedelta
 from urllib.parse import urlencode
 
+from allauth.account import app_settings as allauth_settings
 from allauth.account.models import EmailAddress
 from allauth.account.views import (
     ConfirmEmailView as BaseConfirmEmailView,
@@ -16,6 +17,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import PasswordChangeView as DjangoPasswordChangeView
 from django.contrib.syndication.views import Feed
+from django.core import signing
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, Paginator
@@ -731,6 +733,19 @@ class BaseEntryRestoreView(StaffRequiredMixin, View):
 
 class ConfirmAccountCreationView(BaseConfirmEmailView):
     template_name = "account/account_creation_confirm.html"
+
+    def get(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        response = super().get(request, *args, **kwargs)
+        if self.object is not None:
+            return response
+        try:
+            email_address_pk = signing.loads(self.kwargs["key"], salt=allauth_settings.SALT)
+        except signing.BadSignature:
+            return response
+        is_account_already_verified = EmailAddress.objects.filter(pk=email_address_pk, verified=True).exists()
+        if is_account_already_verified:
+            return redirect("forum_index")
+        return response
 
 
 class ConfirmEmailChangeView(BaseConfirmEmailView):
