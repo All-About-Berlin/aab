@@ -7,6 +7,7 @@ from django.template.loader import render_to_string
 
 from forms.utils import send_email
 from forum.models import ForumAdminSettings, Reply
+from forum.views import get_list_unsubscribe_headers
 
 
 @receiver(post_save, sender=Reply)
@@ -32,4 +33,9 @@ def send_launch_mode_thank_you_email(sender, request, email_address: EmailAddres
 
     subject = render_to_string("forum/email/launch_thank_you_subject.txt").strip()
     body = render_to_string("forum/email/launch_thank_you_message.html", {"user": email_address.user})
-    send_email(recipients=[email_address.email], subject=subject, body=body)
+    send_email(
+        recipients=[email_address.email],
+        subject=subject,
+        body=body,
+        headers=get_list_unsubscribe_headers(email_address.user),
+    )

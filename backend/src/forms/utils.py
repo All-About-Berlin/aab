@@ -108,18 +108,19 @@ def send_email(
     recipients: List[str],
     subject: str,
     body: str,
-    reply_to: str | None = None,
+    reply_to: str = "contact@allaboutberlin.com",
     session: requests.Session | None = None,
     headers: dict[str, str] | None = None,
+    allow_tracking: bool = True,
 ):
     if settings.IS_RUNNING_TESTS or settings.DEBUG:
         if settings.DEBUG_EMAILS:
-            reply_to_line = f"\tReply-To: {reply_to}\n" if reply_to else ""
             headers_line = "".join(f"\t{name}: {value}\n" for name, value in (headers or {}).items())
             logger.info(
                 f"Sending email message:\n"
                 f"\tTo: {', '.join(recipients)}\n"
-                f"{reply_to_line}"
+                f"\tReply-To: {reply_to}\n"
+                f"\tTracking: {'yes' if allow_tracking else 'no'}\n"
                 f"{headers_line}"
                 f"\tSubject: {subject}\n"
                 f"\tBody: {body}"
@@ -136,10 +137,9 @@ def send_email(
         "to": recipients,
         "subject": subject,
         "html": body,
+        "h:Reply-To": reply_to,
+        "o:tracking": "yes" if allow_tracking else "no",
     }
-
-    if reply_to:
-        message_data["h:Reply-To"] = reply_to
 
     for header_name, header_value in (headers or {}).items():
         message_data[f"h:{header_name}"] = header_value

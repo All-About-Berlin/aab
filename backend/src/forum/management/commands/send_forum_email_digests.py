@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from forms.utils import EmailMessage, send_emails
 from forum.models import ForumAdminSettings, Post, Reply, User, FollowedPost
-from forum.views import get_follow_unfollow_token
+from forum.views import get_follow_unfollow_token, get_list_unsubscribe_headers, get_notifications_off_url
 from management.models import update_monitor
 
 logger = logging.getLogger(__name__)
@@ -52,11 +52,6 @@ def get_digest_email_subject(reply_count: int, post_count: int) -> str:
     if post_count:
         parts.append(f"{post_count} {'post' if post_count == 1 else 'posts'}")
     return "Recently on the All About Berlin forum: " + ", ".join(parts)
-
-
-def get_notifications_off_url(user: User) -> str:
-    query = urlencode({"user": user.username, "token": get_follow_unfollow_token(user)})
-    return f"{settings.BASE_URL}{reverse('forum_turn_off_notifications')}?{query}"
 
 
 def get_unfollow_url(user: User, post: Post) -> str:
@@ -142,10 +137,7 @@ class Command(BaseCommand):
                     recipients=[user.email],
                     subject=subject,
                     body=body,
-                    headers={
-                        "List-Unsubscribe": f"<{get_notifications_off_url(user)}>",
-                        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-                    },
+                    headers=get_list_unsubscribe_headers(user),
                 )
                 for user, subject, body in emails_to_send
             ]

@@ -165,6 +165,18 @@ def get_follow_unfollow_token(user: User, post_id: int | None = None) -> str:
     return hmac.new(settings.SECRET_KEY.encode(), message.encode(), hashlib.sha256).hexdigest()
 
 
+def get_notifications_off_url(user: User) -> str:
+    query = urlencode({"user": user.username, "token": get_follow_unfollow_token(user)})
+    return f"{settings.BASE_URL}{reverse('forum_turn_off_notifications')}?{query}"
+
+
+def get_list_unsubscribe_headers(user: User) -> dict[str, str]:
+    return {
+        "List-Unsubscribe": f"<{get_notifications_off_url(user)}>",
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    }
+
+
 class VersionedCacheMixin:
     """
     Serves a cached page to anonymous GET and HEAD requests. No cache for logged-in users.

@@ -20,7 +20,7 @@ class ForumAccountAdapter(DefaultAccountAdapter):
     def send_mail(self, template_prefix, email, context):
         subject = render_to_string(f"{template_prefix}_subject.txt", context).strip()
         body = render_to_string(f"{template_prefix}_message.html", context)
-        send_email(recipients=[email], subject=subject, body=body)
+        send_email(recipients=[email], subject=subject, body=body, allow_tracking=False)
 
     def send_account_already_exists_mail(self, email: str) -> None:
         return
