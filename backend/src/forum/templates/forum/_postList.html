@@ -21,7 +21,10 @@
 				{% if post.can_be_restored_by(user) %}
 					<form class="notice warning" method="post" action="{{ url('forum_restore_post', post.pk) }}">
 						{{ csrf_input }}
-						<button type="submit" class="button link">Undo</button>
+						<button type="submit" class="button link">
+							<i class="icon moderator" aria-hidden="true"></i>
+							Restore
+						</button>
 						{% if post.removal_reason == 'user_banned' %}
 							This post was removed because its author was banned.
 						{% elif post.removal_reason == 'removed_by_moderator' %}

@@ -58,19 +58,23 @@
 
 				{% if post.has_reports_dismissable_by(user) %}
 					<button type="submit" formaction="{{ url('forum_dismiss_reported_post', post.pk) }}" role="menuitem">
+						<i class="icon moderator" aria-hidden="true"></i>
 						Dismiss {{ post.report_count }} report{{ post.report_count|pluralize }}
 					</button>
 				{% endif %}
 
 				{% if post.can_be_restored_by(user) %}
 					<button type="submit" formaction="{{ url('forum_restore_post', post.pk) }}" role="menuitem">
+						<i class="icon moderator" aria-hidden="true"></i>
 						Restore
 					</button>
 				{% else %}
 					<button type="submit" formaction="{{ url('forum_lock_post', post.pk) }}" role="menuitem">
+						<i class="icon moderator" aria-hidden="true"></i>
 						{{ 'Unlock post' if post.is_locked else 'Lock post' }}
 					</button>
 					<button type="submit" formaction="{{ url('forum_remove_post', post.pk) }}" role="menuitem">
+						<i class="icon moderator" aria-hidden="true"></i>
 						Remove post
 					</button>
 				{% endif %}
@@ -107,8 +111,10 @@
 		{% elif post.has_reports_dismissable_by(user) %}
 			<form class="notice error" method="post" action="{{ url('forum_dismiss_reported_post', post.pk) }}">
 				{{ csrf_input }}
-				<button type="submit" class="button link">Dismiss</button>
-				{% include "forum/emojis/report.svg" %}
+				<button type="submit" class="button link">
+					<i class="icon moderator" aria-hidden="true"></i>
+					Dismiss
+				</button>
 				Reported by {% with user = post.reports.all()[0].reported_by %}{% include "forum/_username.html" %}{% endwith %}
 				{% if post.report_count > 1 %}
 					and {{ post.report_count - 1 }} other user{{(post.report_count - 1)|pluralize}}

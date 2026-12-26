@@ -21,7 +21,7 @@
 		</h1>
 		{% if profile_user.can_be_banned_by(request.user) or profile_user.can_be_unbanned_by(request.user) or profile_user.can_be_promoted_by(request.user) or profile_user.can_be_demoted_by(request.user) %}
 			<div class="buttons">
-				<button type="button" class="button" popovertarget="--moderation-menu" popovertargetaction="toggle" aria-haspopup="menu">Moderation</button>
+				<button type="button" class="button" popovertarget="--moderation-menu" popovertargetaction="toggle" aria-haspopup="menu"><i class="icon moderator" aria-hidden="true"></i> Moderation</button>
 				<form id="--moderation-menu" popover role="menu" method="post">
 					{{ csrf_input }}
 					{% if profile_user.can_be_promoted_by(request.user) %}

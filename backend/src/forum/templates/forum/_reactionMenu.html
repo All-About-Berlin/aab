@@ -15,11 +15,7 @@
 		{% endif %}
 	{% endset %}
 
-	{% if not user.is_authenticated %}
-		{% if reaction_count_by_type %}
-			<a href="{{ url('account_login') }}" class="button link reactions" aria-label="{{ aria_label }}">{{ grouped_reactions }}</a>
-		{% endif %}
-	{% else %}
+	{% if user.is_authenticated %}
 		<button type="button" class="button link reactions" popovertarget="{{ menu_id }}" popovertargetaction="toggle" aria-haspopup="menu" aria-label="{{ aria_label }}">{{ grouped_reactions }}</button>
 		<form id="{{ menu_id }}" popover role="menu" method="post">
 			{{ csrf_input }}
@@ -35,5 +31,9 @@
 			{% endif %}
 			{{ caller() }}
 		</form>
+	{% else %}
+		{% if reaction_count_by_type %}
+			<a href="{{ url('account_login') }}" class="button link reactions" aria-label="{{ aria_label }}">{{ grouped_reactions }}</a>
+		{% endif %}
 	{% endif %}
 {% endmacro %}

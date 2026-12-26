@@ -171,9 +171,9 @@
         }
     }
 
-    // h1 username
+    // h1 username on profile page
     .pill{
-        font-size: var(--l);
+        font-size: var(--m);
         align-self: center;
         &.staff{
             color: var(--c-text-error)!important;

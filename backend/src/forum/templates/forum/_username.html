@@ -10,7 +10,7 @@
 	{%- elif not user.is_active -%}
 		banned
 	{%- endif -%}">
-	{% if user.is_active %}
+	{% if user.is_active or request.user.is_staff %}
 		<a title="View {{ user.display_username }}'s profile" href="{{ SITE_URL }}{{ url('forum_user', user.username) }}" title="View {{ user.display_username }}'s profile" itemprop="p-name u-url name">
 			{{ user.display_username }}
 		</a>

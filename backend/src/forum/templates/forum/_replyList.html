@@ -26,7 +26,6 @@
 						{% if show_actions|default(True) %}
 							{% call reactions.reaction_menu('forum_react_reply', reply, 'Reply menu') %}
 								<a class="u-url" href="{{ SITE_URL }}{{ url('forum_post_page', reply.post.pk, page_obj.number) if page_obj.number > 1 else url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}" role="menuitem">
-									{% include "forum/emojis/link.svg" %}
 									Link to reply
 								</a>
 
@@ -36,7 +35,6 @@
 									</button>
 								{% elif reply.can_be_reported_by(user) %}
 									<button type="submit" formaction="{{ url('forum_report_reply', reply.pk) }}" role="menuitem">
-										{% include "forum/emojis/report.svg" %}
 										Report
 									</button>
 								{% endif %}
@@ -45,15 +43,18 @@
 									<hr role="separator">
 									{% if reply.has_reports_dismissable_by(user) %}
 										<button type="submit" formaction="{{ url('forum_dismiss_reported_reply', reply.pk) }}" role="menuitem">
+											<i class="icon moderator" aria-hidden="true"></i>
 											Dismiss {{ reply.report_count }} report{{ reply.report_count|pluralize }}
 										</button>
 									{% endif %}
 									{% if reply.can_be_restored_by(user) %}
 										<button type="submit" formaction="{{ url('forum_restore_reply', reply.pk) }}" role="menuitem">
+											<i class="icon moderator" aria-hidden="true"></i>
 											Restore
 										</button>
 									{% else %}
 										<button type="submit" formaction="{{ url('forum_remove_reply', reply.pk) }}" role="menuitem">
+											<i class="icon moderator" aria-hidden="true"></i>
 											Remove
 										</button>
 									{% endif %}
@@ -70,7 +71,10 @@
 							{% if reply.can_be_restored_by(user) %}
 								<form class="notice warning" method="post" action="{{ url('forum_restore_reply', reply.pk) }}">
 									{{ csrf_input }}
-									<button type="submit" class="button link">Undo</button>
+									<button type="submit" class="button link">
+										<i class="icon moderator" aria-hidden="true"></i>
+										Restore
+									</button>
 									{% if reply.removal_reason == 'user_banned' %}
 										This reply was removed because its author was banned.
 									{% elif reply.removal_reason == 'removed_by_moderator' %}
@@ -85,8 +89,10 @@
 							{% elif reply.has_reports_dismissable_by(user) %}
 								<form class="notice error" method="post" action="{{ url('forum_dismiss_reported_reply', reply.pk) }}">
 									{{ csrf_input }}
-									<button type="submit" class="button link">Dismiss</button>
-									{% include "forum/emojis/report.svg" %}
+									<button type="submit" class="button link">
+										<i class="icon moderator" aria-hidden="true"></i>
+										Dismiss
+									</button>
 									Reported by {% with user = reply.reports.all()[0].reported_by %}{% include "forum/_username.html" %}{% endwith %}
 									{% if reply.report_count > 1 %}
 										and {{ reply.report_count - 1 }} other user{{(reply.report_count - 1)|pluralize}}
