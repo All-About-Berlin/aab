@@ -97,4 +97,4 @@ Photography studios can take pictures and cut them to the correct size.
 [^7]: [dm.de](https://newsroom.dm.de/pressreleases/ab-1-mai-bietet-dm-guenstige-digitale-passbilder-und-sicheren-transfer-fuer-buergerbueros-vorteile-595-euro-fuer-digitale-fotos-plus-papierbilder-mehrfachverwendung-ueber-6-monate-3374913) (2025)
 [^8]: [Elliot Herman](https://www.sorted.berlin/) (2025)
 [^9]: [Elliot Herman](https://www.sorted.berlin/) (2025)
-[^10]: [Berlin.de](https://service.berlin.de/dienstleistung/121627/) (January 2026){{ fail_on('2026-12-31') }}
+[^10]: [Berlin.de](https://service.berlin.de/dienstleistung/121627/#:~:text=1%20aktuelles%2C%20biometrisches%20passfoto%20auf%20papier%20) (December 2026){{ fail_on('2027-07') }}

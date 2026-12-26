@@ -19,10 +19,10 @@ Disability insurance replaces your income if...
 - You can't work after an accident
 - You can't do your normal job because of a disability
 
-Disability insurance makes sense if your family depends on your income, or if you have a mortgage. It costs €50 to €150 per month.[^1]{{ fail_on('2026-12-31') }}
+Disability insurance makes sense if your family depends on your income, or if you have a mortgage. It costs €50 to €150 per month.[^1]{{ fail_on('2027-12-31') }}
 
 **[Types of insurance in Germany ➞](/guides/insurance)**
 
 **[Sick leave options for freelancers ➞](/guides/sick-leave#sick-leave-for-freelancers)**
 
-[^1]: [Seamus Wolf](https://horizon65.com/) (2025), [Check24](https://www.check24.de/berufsunfaehigkeitsversicherung/kosten/#kosten) (2025)
+[^1]: [Seamus Wolf](https://horizon65.com/) (2025), [Check24](https://www.check24.de/berufsunfaehigkeitsversicherung/kosten/#kosten) (2025), [Rob Schumacher](/out/feather) (December 2026)

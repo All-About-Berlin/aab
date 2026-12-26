@@ -11,7 +11,7 @@ This guide explains how to get a car or motorcycle licence in Berlin.
 
 ## Cost and timeline
 
-Getting a driving licence takes around 6 months.[^35] It costs **€2,500 to €4,000**.[^0]{{fail_on('2026-12-31')}}
+Getting a driving licence takes around 6 months.[^35] It costs **€2,500 to €4,000**.[^0]{{fail_on('2027-07')}}
 
 The costs include:
 
@@ -104,7 +104,7 @@ The *Bürgeramt* needs these documents:[^7]
 - [ ] Passport or *[[Personalausweis]]*
 - [ ] [First aid course](#first-aid-course) certificate
 - [ ] [Eye test](#eye-test) certificate
-- [ ] [Biometric picture](/guides/biometric-pictures-in-berlin){{ fail_on('2026-12-31')}}
+- [ ] [Biometric picture](/guides/biometric-pictures-in-berlin){{ fail_on('2027-07')}}
 - [ ] Driving school [contract](/images/ausbildungvertrag.jpg) (*Ausbildungsvertrag*)
 - [ ] Payment for the €{{DRIVING_LICENCE_FEE|cur}} fee - Check if your *Bürgeramt* accepts cash or credit cards.
 
@@ -183,7 +183,7 @@ You can also [rent a car when you need it](/guides/public-transit#rent-a-car). I
 [^0]: [Reddit](https://old.reddit.com/r/germany/comments/1jqaysg/driving_school_in_germany_my_running_bill_is_at/) (2025), [Reddit](https://old.reddit.com/r/de/comments/1bewalm/f%C3%BChrerscheinkosten_summieren_sich_oft_auf_3500/) (2024), [Reddit](https://old.reddit.com/r/berlin/comments/8kgizw/is_anyone_into_bikes_especially_cafe_racer_type/dz8bvqd/), [Reddit](https://old.reddit.com/r/germany/comments/1lvfean/my_noneu_to_german_driving_licence_conversion/) (2025), [ArbeitNow](https://www.arbeitnow.com/blog/drivers-license-in-germany#total-costs-of-the-driving-license-in-berlin) (2025), [t-online.de](https://www.t-online.de/mobilitaet/aktuelles/id_100663882/fuehrerschein-im-ausland-machen-sparen-ja-aber-rechtliche-huerden-beachten.html) (2025)
 [^1]: [dekra.de](https://www.dekra.de/de/theoretische-praktische-fuehrerscheinpruefung/) (November 2025), [TÜV](https://www.tuvsud.com/de-de/branchen/mobilitaet-und-automotive/fuehrerschein-und-pruefung/fuehrerschein-und-pruefung/rund-um-die-fuehrerscheinpruefung/gebuehren) (November 2025), [ArbeitNow](https://www.arbeitnow.com/blog/drivers-license-in-germany#:~:text=i%20did%20not%20pay%20the%20fee%20of%2025%E2%82%AC%20online) (2025)
 [^2]: [fahrschule-ibf.de](https://www.fahrschule-ibf.de/fahrschule/preise) (2025), [Fahrschule Asma](https://fahrschule-asma.com/angebote/) (November 2025)
-[^3]: [Berlin.de](https://www.berlin.de/labo/mobilitaet/aktuelles/aktuelle-bearbeitungsstaende-736453.php#:~:text=%20antrag%20auf%20ersterteilung%20einer%20fahrerlaubnis%20) {{ fail_on('2026-12-31') }}
+[^3]: [Berlin.de](https://www.berlin.de/labo/mobilitaet/aktuelles/aktuelle-bearbeitungsstaende-736453.php#:~:text=%20antrag%20auf%20ersterteilung%20einer%20fahrerlaubnis%20) {{ fail_on('2028') }}
 [^4]: [§ 19 FeV](https://www.gesetze-im-internet.de/fev_2010/__19.html) (November 2025), [ersthelfer.tv](https://www.ersthelfer.tv/standorte/berlin-erste-hilfe-kurse/) (November 2025), [ArbeitNow](https://www.arbeitnow.com/blog/drivers-license-in-germany) (2025), [reddit.com/r/berlinmoto](https://old.reddit.com/r/berlinmoto/comments/8fzfkt/how_to_get_a_motorcycle_licence_in_germany/dz9y44t/)
 [^5]: [Allianz](https://www.allianzdirect.de/kfz-versicherung/fahrpruefung-durchfallquoten/) (2023)
 [^6]: [ersthelfer.tv](https://www.ersthelfer.tv/leistungen/sehtest/), [first-aid-courses-berlin.myshopify.com](https://first-aid-courses-berlin.myshopify.com/collections/fahrschule-oscar)

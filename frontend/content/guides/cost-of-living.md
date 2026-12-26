@@ -29,7 +29,7 @@ Your employer deducts [taxes and social contributions](/guides/taxes) from your 
 
 In Germany, there is the cold rent (*[[Kaltmiete]]*), and the warm rent (*[[Warmmiete]]*). The warm rent includes utilities (*[[Nebenkosten]]*).
 
-Rent is usually your biggest expense. An unfurnished apartment costs [€16 to €25 per m^2^](/tools/rent-map).{{ fail_on('2026-12-31')}} Temporary furnished apartments are more expensive.
+Rent is usually your biggest expense. An unfurnished apartment costs [€16 to €25 per m^2^](/tools/rent-map).{{ fail_on('2027-07')}} Temporary furnished apartments are more expensive.
 
 If you just moved to Germany, you might need to pay more. Recent immigrants usually pay higher rents. They get overpriced furnished apartments because they have no other options. Cheap apartments usually go to long-term residents.
 
@@ -92,7 +92,7 @@ In Berlin, you rarely need a car. If you have a car, you must pay for parking, [
 
 **[Cost of owning a car ➞](/guides/car-cost-of-ownership-germany)**
 
-You need a [driving licence](/guides/driving-licence) to drive in Germany. It costs around €2,500 to €4,000.{{fail_on('2026-12-31')}} You can sometimes [convert your foreign driving licence](/guides/convert-to-german-driving-licence). It's cheaper and faster. There is no yearly cost for a driving licence.
+You need a [driving licence](/guides/driving-licence) to drive in Germany. It costs around €2,500 to €4,000.{{fail_on('2027-07')}} You can sometimes [convert your foreign driving licence](/guides/convert-to-german-driving-licence). It's cheaper and faster. There is no yearly cost for a driving licence.
 
 ## Mobile phone
 
