@@ -32,7 +32,7 @@
 					{% endif %}
 					{% if profile_user.can_be_banned_by(request.user) %}
 						<button type="submit" formaction="{{ url('forum_ban_user', profile_user.username) }}" role="menuitem">Ban</button>
-						<button type="submit" formaction="{{ url('forum_ban_user', profile_user.username) }}?remove_posts_and_comments=1" role="menuitem">Ban, remove posts and replies</button>
+						<button type="submit" formaction="{{ url('forum_ban_user', profile_user.username) }}" name="remove_posts_and_comments" value="1" role="menuitem">Ban, remove posts and replies</button>
 					{% elif profile_user.can_be_unbanned_by(request.user) %}
 						<button type="submit" formaction="{{ url('forum_unban_user', profile_user.username) }}" role="menuitem">Lift ban</button>
 					{% endif %}

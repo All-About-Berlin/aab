@@ -871,7 +871,7 @@ class UserBanView(StaffRequiredMixin, View):
             raise Http404
         if not user.can_be_banned_by(request.user):
             return HttpResponseBadRequest()
-        remove_posts_and_comments = request.GET.get("remove_posts_and_comments") == "1"
+        remove_posts_and_comments = request.POST.get("remove_posts_and_comments") == "1"
         user.ban(remove_posts_and_comments=remove_posts_and_comments)
         return redirect(user)
 
