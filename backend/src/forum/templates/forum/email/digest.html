@@ -24,4 +24,7 @@
 {% endif %}
 {% endblock %}
 
-{% block reason %}To stop receiving these emails <a href="{{ notifications_off_url }}">turn off notifications</a>.{% endblock %}
+{% block footer %}
+<hr>
+<p><small>To stop receiving these emails <a href="{{ notifications_off_url }}">turn off notifications</a>.</small></p>
+{% endblock %}
