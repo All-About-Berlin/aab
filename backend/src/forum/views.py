@@ -4,7 +4,11 @@ from datetime import datetime, timedelta
 from urllib.parse import urlencode
 
 from allauth.account.models import EmailAddress
-from allauth.account.views import SignupView as BaseSignupView
+from allauth.account.views import (
+    ConfirmEmailView as BaseConfirmEmailView,
+    EmailVerificationSentView as BaseEmailVerificationSentView,
+    SignupView as BaseSignupView,
+)
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -725,6 +729,18 @@ class BaseEntryRestoreView(StaffRequiredMixin, View):
         return redirect(obj)
 
 
+class ConfirmAccountCreationView(BaseConfirmEmailView):
+    template_name = "account/account_creation_confirm.html"
+
+
+class ConfirmEmailChangeView(BaseConfirmEmailView):
+    template_name = "account/email_change_confirm.html"
+
+
+class AccountCreationEmailSentView(BaseEmailVerificationSentView):
+    template_name = "account/account_creation_email_sent.html"
+
+
 class UserSignupView(BaseSignupView):
     def closed(self) -> HttpResponse:
         return self.render_to_response(self.get_context_data(signup_closed=True))
@@ -738,10 +754,6 @@ class UserSignupView(BaseSignupView):
             response.status_code = 429
             return response
         return super().form_valid(form)
-
-
-class UserSignupWelcomeView(LoginRequiredMixin, TemplateView):
-    template_name = "forum/signup/welcome.html"
 
 
 class UserSettingsView(LoginRequiredMixin, UpdateView):

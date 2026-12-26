@@ -1,11 +1,11 @@
 {% extends "forum/layout.html" %}
 
-{% block page_title %}Confirm your email address - All About Berlin forum{% endblock %}
+{% block page_title %}Confirm your new email address - All About Berlin forum{% endblock %}
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block content %}
 <article class="section">
-	<h1>Confirm your email address</h1>
+	<h1>Confirm your new email address</h1>
 	<div class="post-meta">
 		<nav class="breadcrumbs" aria-label="Breadcrumbs">
 			<i class="icon folder" aria-hidden="true"></i>
@@ -17,11 +17,11 @@
 	</div>
 	{% if confirmation %}
 		{% if can_confirm %}
-			<p>Confirm that <strong>{{ confirmation.email_address.email }}</strong> is the correct email address for user <strong>{{ confirmation.email_address.user.get_username() }}</strong>.</p>
-			<form class="buttons bar" method="POST" action="{{ url('account_confirm_email', confirmation.key) }}">
+			<p>Confirm that <strong>{{ confirmation.email_address.email }}</strong> is the new email address for user <strong>{{ confirmation.email_address.user.get_username() }}</strong>.</p>
+			<form class="buttons bar" method="POST" action="{{ url('account_confirm_email_change', confirmation.key) }}">
 				{{ csrf_input }}
 				{{ redirect_field }}
-				<button class="button primary" type="submit">Confirm email address</button>
+				<button class="button primary" type="submit">Verify email</button>
 			</form>
 		{% else %}
 			<p>Unable to confirm {{ confirmation.email_address.email }} because it is already confirmed by a different account.</p>

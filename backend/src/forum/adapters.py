@@ -1,9 +1,10 @@
 from allauth.account.adapter import DefaultAccountAdapter
-from allauth.account.models import EmailAddress
+from allauth.account.models import EmailAddress, EmailConfirmation
 from django.contrib import messages
 from django.http import HttpRequest
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
+from django.urls import reverse
 
 from forms.utils import send_email
 from forum.models import ForumAdminSettings
@@ -18,6 +19,17 @@ class ForumAccountAdapter(DefaultAccountAdapter):
         user.signup_ip = request.META.get("HTTP_X_REAL_IP")
         user.signup_ip_location = get_cloudflare_ip_country_code(request)
         return super().save_user(request, user, form, commit=commit)
+
+    def get_email_confirmation_url(self, request: HttpRequest, emailconfirmation: EmailConfirmation) -> str:
+        """
+        Applies to both verifying a new account email, and verifying an email change
+        """
+        email_address = emailconfirmation.email_address
+        is_email_change = (
+            EmailAddress.objects.filter(user=email_address.user, verified=True).exclude(pk=email_address.pk).exists()
+        )
+        url_name = "account_confirm_email_change" if is_email_change else "verify_account"
+        return request.build_absolute_uri(reverse(url_name, args=[emailconfirmation.key]))
 
     def send_mail(self, template_prefix, email, context):
         subject = render_to_string(f"{template_prefix}_subject.txt", context).strip()

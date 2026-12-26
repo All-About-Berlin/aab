@@ -99,7 +99,7 @@ class Command(BaseCommand):
                 replies.append(reply)
             last_reply_date = post_date
             for reply, r in zip(replies, t.get("replies", [])):
-                reply_date = post_date + timedelta(seconds=rng.randint(60, 5 * 24 * 60 * 60))
+                reply_date = min(post_date + timedelta(seconds=rng.randint(60, 5 * 24 * 60 * 60)), now)
                 reply_removal_date = reply_date + timedelta(hours=1) if r.get("removed") else None
                 Reply.objects.filter(pk=reply.pk).update(
                     creation_date=reply_date,

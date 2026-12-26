@@ -1,0 +1,37 @@
+{% extends "forum/layout.html" %}
+
+{% block page_title %}Agree to the rules - All About Berlin forum{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<article class="section">
+	<h1>One last step&hellip;</h1>
+	<div class="post-meta">
+		<nav class="breadcrumbs" aria-label="Breadcrumbs">
+			<i class="icon folder" aria-hidden="true"></i>
+			<ol>
+				<li><a href="{{ SITE_URL }}{{ url('forum_index') }}">Forum</a></li>
+				<li>Rules</li>
+			</ol>
+		</nav>
+	</div>
+	<div class="article-body">
+		{% if confirmation %}
+			{% if can_confirm %}
+				<p>Your account is verified! To join our community, you must agree to our rules.</p>
+				{% include "forum/_rulesList.html" %}
+				<p>If you agree, then you are ready to join and participate.</p>
+				<form class="buttons bar" method="POST" action="{{ url('verify_account', confirmation.key) }}">
+					{{ csrf_input }}
+					{{ redirect_field }}
+					<button class="button primary" type="submit">Agree and join</button>
+				</form>
+			{% else %}
+				<p>Unable to confirm {{ confirmation.email_address.email }} because it is already confirmed by a different account.</p>
+			{% endif %}
+		{% else %}
+			<p>This email confirmation link expired or is invalid. Please <a href="{{ url('account_email_verification_sent') }}">issue a new email confirmation request</a>.</p>
+		{% endif %}
+	</div>
+</article>
+{% endblock %}
