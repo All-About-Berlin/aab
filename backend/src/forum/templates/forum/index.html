@@ -1,7 +1,7 @@
 {% extends "forum/layout.html" %}
 
 {% block page_title %}{% if page_obj.number > 1 %}Page {{ page_obj.number }} - {% endif %}All About Berlin forum{% endblock %}
-{% block page_description %}A forum where immigrants help immigrants in Berlin. Ask anything, answer what you can.{% endblock %}
+{% block page_description %}A forum for immigrants in Germany. Get helpful advice from locals and immigration experts about living in Berlin.{% endblock %}
 
 {% block postHead %}
 	{% set canonical_url = SITE_URL + (url('forum_index') if page_obj.number == 1 else url('forum_index_page', page=page_obj.number)) %}
@@ -30,7 +30,7 @@
 			<div class="intro-text">
 				{% block introParagraph %}
 					<h1>Wiser together</h1>
-					<p>A forum where immigrants help immigrants. Ask anything, answer what you can.</p>
+					<p>A forum where immigrants help immigrants. Get helpful advice from locals and immigration experts.</p>
 				{% endblock %}
 				<div class="buttons bar left">
 					<a class="button primary" href="{{ url('account_signup') }}">Create an account</a>
