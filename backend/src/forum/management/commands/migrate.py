@@ -36,10 +36,8 @@ This file only exists to migrate the current production database once.
 Once prod has run this migrate, the problem is fixed forever. Any backup
 taken after that runs this command as a no-op.
 
-To make sure the file does not live in the codebase forever, the command
-fails hard after 2027-06-01. When that happens, delete this file. The
-default Django migrate command takes over. If you still need the fix
-after that date for an old backup, run this SQL once by hand:
+Every migrate run prints a reminder to delete this file. If you still
+need the fix later for an old backup, run this SQL once by hand:
 
     DELETE FROM django_migrations WHERE app = 'admin';
     DROP TABLE IF EXISTS django_admin_log;
@@ -48,29 +46,21 @@ after that date for an old backup, run this SQL once by hand:
     DROP TABLE IF EXISTS auth_user;
 """
 
-from datetime import date
-
-from django.core.management.base import CommandError
 from django.core.management.commands.migrate import Command as MigrateCommand
 from django.db import connection
 from django.db.migrations.recorder import MigrationRecorder
 
 
-SELF_DESTRUCT_DATE = date(2027, 6, 1)
-
-
 class Command(MigrateCommand):
     def handle(self, *args, **options) -> None:
-        if date.today() >= SELF_DESTRUCT_DATE:
-            raise CommandError(
-                "This custom migrate command was a one-time workaround for "
-                "the switch to a custom user model. The deadline to remove "
-                f"it ({SELF_DESTRUCT_DATE.isoformat()}) has passed. Delete "
-                "backend/src/forum/management/commands/migrate.py and run "
-                "migrate again. The default Django migrate command will "
-                "take over."
+        self.stdout.write(
+            self.style.WARNING(
+                "This custom migrate command is a one-time workaround for the "
+                "switch to a custom user model. Once prod has run it, delete "
+                "backend/src/forum/management/commands/migrate.py. The default "
+                "Django migrate command will take over."
             )
-
+        )
         self.reset_pre_swap_user_tables()
         super().handle(*args, **options)
 
