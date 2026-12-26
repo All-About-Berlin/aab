@@ -48,6 +48,7 @@
 				<li>User profile</li>
 			</ol>
 		</nav>
+		{% with obj = profile_user %}{% include "forum/_geolocation.html" %}{% endwith %}
 		<div class="date">
 			<i class="icon calendar" aria-hidden="true"></i>
 			<time datetime="{{ profile_user.date_joined.isoformat() }}">Joined on {{ profile_user.date_joined|date("F j, Y") }}</time>

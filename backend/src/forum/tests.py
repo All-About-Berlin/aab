@@ -661,6 +661,95 @@ class AuthorIpTests(TestCase):
         self.assertEqual(reply.author_ip, "5.6.7.8")
 
 
+class IpLocationTests(TestCase):
+    def test_creating_a_post_saves_cloudflare_country_as_author_ip_location(self):
+        user = get_user_model().objects.create_user(username="alice", password="pw")
+        self.client.force_login(user)
+
+        self.client.post(
+            reverse("forum_new_post"),
+            {"title": "Hello there", "category": "other", "body": "This is the body of the post"},
+            HTTP_X_REAL_IP="1.2.3.4",
+            HTTP_CF_IPCOUNTRY="DE",
+        )
+
+        post = Post.objects.get(title="Hello there")
+        self.assertEqual(post.author_ip_location, "DE")
+
+    def test_creating_a_post_with_invalid_cloudflare_country_leaves_author_ip_location_blank(self):
+        user = get_user_model().objects.create_user(username="alice", password="pw")
+        self.client.force_login(user)
+
+        self.client.post(
+            reverse("forum_new_post"),
+            {"title": "Hello there", "category": "other", "body": "This is the body of the post"},
+            HTTP_X_REAL_IP="1.2.3.4",
+            HTTP_CF_IPCOUNTRY="XX",
+        )
+
+        post = Post.objects.get(title="Hello there")
+        self.assertEqual(post.author_ip_location, "")
+
+    def test_creating_a_post_without_cloudflare_country_leaves_author_ip_location_blank(self):
+        user = get_user_model().objects.create_user(username="alice", password="pw")
+        self.client.force_login(user)
+
+        self.client.post(
+            reverse("forum_new_post"),
+            {"title": "Hello there", "category": "other", "body": "This is the body of the post"},
+            HTTP_X_REAL_IP="1.2.3.4",
+        )
+
+        post = Post.objects.get(title="Hello there")
+        self.assertEqual(post.author_ip_location, "")
+
+    def test_creating_a_reply_saves_cloudflare_country_as_author_ip_location(self):
+        author = get_user_model().objects.create_user(username="bob")
+        post = Post.objects.create(author=author, title="Hello there", body="This is the body of the post")
+        user = get_user_model().objects.create_user(username="alice", password="pw")
+        self.client.force_login(user)
+
+        self.client.post(
+            reverse("forum_post", args=[post.pk]),
+            {"body": "This is a reply to the post"},
+            HTTP_X_REAL_IP="5.6.7.8",
+            HTTP_CF_IPCOUNTRY="GB",
+        )
+
+        reply = Reply.objects.get(post=post, author=user)
+        self.assertEqual(reply.author_ip_location, "GB")
+
+    def test_signup_saves_cloudflare_country_as_signup_ip_location(self):
+        self.client.post(
+            reverse("account_signup"),
+            {
+                "email": "alice@example.com",
+                "username": "alice",
+                "password1": "abc123",
+                "password2": "abc123",
+            },
+            HTTP_X_REAL_IP="1.2.3.4",
+            HTTP_CF_IPCOUNTRY="TR",
+        )
+
+        user = get_user_model().objects.get(username="alice")
+        self.assertEqual(user.signup_ip_location, "TR")
+
+    def test_login_saves_cloudflare_country_as_last_login_ip_location(self):
+        user = get_user_model().objects.create_user(username="alice", email="alice@example.com", password="abc123")
+        EmailAddress.objects.create(user=user, email="alice@example.com", verified=True, primary=True)
+
+        self.client.post(
+            reverse("account_login"),
+            {"login": "alice", "password": "abc123"},
+            HTTP_X_REAL_IP="2.3.4.5",
+            HTTP_CF_IPCOUNTRY="IN",
+        )
+
+        user.refresh_from_db()
+        self.assertEqual(user.last_login_ip_location, "IN")
+
+
 class SignupAndLoginIpTests(TestCase):
     def test_signup_saves_signup_ip(self):
         self.client.post(

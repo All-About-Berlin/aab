@@ -44,6 +44,7 @@
 	</div>
 	<div class="post-meta" aria-label="Post author, publication date and category">
 		{% with user = post.author %}{% include "forum/_username.html" %}{% endwith %}
+		{% with obj = post %}{% include "forum/_geolocation.html" %}{% endwith %}
 		{% call reactions.reaction_menu('forum_react_post', post, 'Post menu') %}
 			{% if post.reports_can_be_dismissed_by(user) and not user.is_staff %}
 				<button type="submit" formaction="{{ url('forum_dismiss_reported_post', post.pk) }}" role="menuitem">Undo report</button>

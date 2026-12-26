@@ -23,6 +23,7 @@
 						{% else %}
 							{% with user = reply.author %}{% include "forum/_username.html" %}{% endwith %}
 						{% endif %}
+						{% with obj = reply %}{% include "forum/_geolocation.html" %}{% endwith %}
 						{% if show_actions|default(True) %}
 							{% call reactions.reaction_menu('forum_react_reply', reply, 'Reply menu') %}
 								<a class="u-url" href="{{ SITE_URL }}{{ url('forum_post_page', reply.post.pk, page_obj.number) if page_obj.number > 1 else url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}" role="menuitem">

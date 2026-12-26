@@ -32,6 +32,7 @@ class Command(BaseCommand):
         now = timezone.now()
 
         users = {}
+        ips_by_username = {u["username"]: f"203.0.113.{index + 1}" for index, u in enumerate(data["users"])}
         for u in data["users"]:
             user, _ = get_user_model().objects.get_or_create(
                 username=u["username"],
@@ -44,6 +45,10 @@ class Command(BaseCommand):
             user.flair = u.get("flair", "")
             user.flair_url = u.get("flair_url", "")
             user.description = u.get("description", "")
+            user.signup_ip = ips_by_username[u["username"]]
+            user.signup_ip_location = u["country"]
+            user.last_login_ip = ips_by_username[u["username"]]
+            user.last_login_ip_location = u["country"]
             user.save()
             EmailAddress.objects.update_or_create(
                 user=user,
@@ -52,6 +57,7 @@ class Command(BaseCommand):
             )
             users[u["username"]] = user
 
+        countries_by_username = {u["username"]: u["country"] for u in data["users"]}
         created_posts = 0
         replies_by_id = {}
         for t in data["posts"]:
@@ -62,6 +68,8 @@ class Command(BaseCommand):
                     "body": t["body"],
                     "category": t.get("category", ""),
                     "removal_reason": t.get("removal_reason", ""),
+                    "author_ip": ips_by_username[t["author"]],
+                    "author_ip_location": countries_by_username[t["author"]],
                 },
             )
             if not created:
@@ -83,6 +91,8 @@ class Command(BaseCommand):
                     body=r["body"],
                     removal_reason=r.get("removal_reason", ""),
                     parent_reply=replies_by_id[r["quotes"]] if r.get("quotes") else None,
+                    author_ip=ips_by_username[r["author"]],
+                    author_ip_location=countries_by_username[r["author"]],
                 )
                 if r.get("id"):
                     replies_by_id[r["id"]] = reply

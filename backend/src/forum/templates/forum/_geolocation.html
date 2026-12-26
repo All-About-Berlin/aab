@@ -1,0 +1,15 @@
+{% if obj.__class__.__name__ == "User" %}
+	{% set ip = obj.last_login_ip %}
+	{% set country = obj.last_login_ip_location %}
+	{% set prefix = "Last login from" %}
+{% else %}
+	{% set ip = obj.author_ip %}
+	{% set country = obj.author_ip_location %}
+	{% set prefix = "Posted from" %}
+{% endif %}
+{% if user.is_staff and country and country.code != 'DE' %}
+	<span title="{{ prefix }} {{ country.name }}. IP address: {{ ip }}">
+		<i class="icon location" aria-hidden="true"></i>
+		{{ country.name }}
+	</span>
+{% endif %}

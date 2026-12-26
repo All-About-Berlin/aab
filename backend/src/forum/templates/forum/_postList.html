@@ -10,6 +10,7 @@
 							{{ post.pending_report_count }}
 						</a>
 					{% endif %}
+					{% with obj = post %}{% include "forum/_geolocation.html" %}{% endwith %}
 					<div aria-label="{{ post.reply_count }} repl{{ post.reply_count|pluralize('y,ies') }}" title="{{ post.reply_count }} repl{{ post.reply_count|pluralize('y,ies') }}">
 						<i class="icon bubble" aria-hidden="true"></i> {{ post.reply_count }}
 					</div>

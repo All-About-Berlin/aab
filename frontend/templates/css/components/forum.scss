@@ -1,3 +1,18 @@
+:root{
+    --i-location: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2.5A10.6 10.6 0 0 0 5.5 13.1c0 5.5 8.4 14.9 9.4 15.9a1.5 1.5 0 0 0 2.2 0c1-1 9.4-10.4 9.4-15.9A10.6 10.6 0 0 0 16 2.5m0 23.2c-3.3-3.8-7.5-9.6-7.5-12.6a7.5 7.5 0 1 1 15 0c0 3-4.2 8.8-7.5 12.6m0-17.2a4.5 4.5 0 1 0 4.5 4.5A4.5 4.5 0 0 0 16 8.5m0 6a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5'/></svg>");
+    --i-moderator: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 36 36'><path d='M27 4.8q-1.2 0-1.6 1.1c-1.1 4.7-6.5 4.4-7.9 0 0-2-3-2-3 0-1 4.6-6.7 4.6-7.9 0-.2-2-3.2-1.6-3 .3a28 28 0 0 0 11.5 23q.9.6 1.7 0a28 28 0 0 0 11.5-23Q28.2 5 27 4.9M16 26c-4.7-3.7-8-9-9-15a7 7 0 0 0 9-1.7 7 7 0 0 0 9 1.7c-1 6-4.3 11.3-9 15'/></svg>");
+    --i-notification: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 1500 1500'><path d='M975 806.3h-18.7V525a356 356 0 0 0-300-351.4V150a56.3 56.3 0 0 0-112.5 0v23.6a356 356 0 0 0-300 351.4v281.3H225a56.3 56.3 0 0 0 0 112.5h170a205.9 205.9 0 0 0 410.2 0h170a56.3 56.3 0 0 0 0-112.6zM356.3 525a243.8 243.8 0 0 1 487.5 0v281.3H356.3zM600 993.8a94 94 0 0 1-91.9-75H692a94 94 0 0 1-91.9 75'/></svg>");
+}
+.icon.location:after{
+    mask-image: var(--i-location);
+}
+.icon.moderator:after{
+    mask-image: var(--i-moderator);
+}
+.icon.notification:after{
+    mask-image: var(--i-notification);
+}
+
 .post-meta{
     .breadcrumbs{
         flex: 1;
