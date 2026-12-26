@@ -172,8 +172,8 @@ Don't be afraid to use a lawyer. Your employer can't fire you or blacklist you b
 [Ask on the forum](/forum), or [write to me](/contact). I can't answer every question, but I will try my best. Please do some research first.
 
 [^0]: [joinimagine.com](https://www.joinimagine.com/faq)
-[^1]: [Berliner Mieterverein](https://www.berliner-mieterverein.de/mitgliedsbeitraege-und-leistungen.htm) (January 2026){{ fail_on('2026-12-31') }}
-[^2]: [Mieterschutzbund](https://www.mieterschutzbund-berlin.de/beitragsordnung.html) (January 2026){{ fail_on('2026-12-31') }}
+[^1]: [Berliner Mieterverein](https://www.berliner-mieterverein.de/mitgliedsbeitraege-und-leistungen.htm) (December 2026){{ fail_on('2028') }}
+[^2]: [Mieterschutzbund](https://www.mieterschutzbund-berlin.de/beitragsordnung.html) (December 2026){{ fail_on('2028') }}
 [^3]: [augsburger-allgemeine.de](https://www.augsburger-allgemeine.de/themenwelten/wirtschaft/Police-oder-Mieterverein-Rechtsschutz-fuer-Mieter-id5396231.html)
 [^4]: [Finanztip](https://www.finanztip.de/rechtsschutzversicherung/)
 [^5]: [gesetze-im-internet.de](http://www.gesetze-im-internet.de/englisch_berathig/englisch_berathig.html#p0013)

@@ -12,7 +12,7 @@ related_guides:
     - docs/resignation-letter.md
 ---
 
-If you have a [residence permit](/glossary/Aufenthaltstitel), and you [lose your job](/guides/losing-your-job), you must [tell the *Ausländerbehörde*](/guides/losing-your-job#tell-the-auslanderbehorde).[^2] Use this letter template to do it.{{ fail_on('2026-12-31') }}
+If you have a [residence permit](/glossary/Aufenthaltstitel), and you [lose your job](/guides/losing-your-job), you must [tell the *Ausländerbehörde*](/guides/losing-your-job#tell-the-auslanderbehorde).[^2] Use this letter template to do it.{{ fail_on('2027-03') }}
 
 If you change jobs, use the [official form](/out/auslanderbehorde-job-change) to report a job change.
 

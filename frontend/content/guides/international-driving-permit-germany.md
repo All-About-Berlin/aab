@@ -27,7 +27,7 @@ Go to your appointment and bring...
 
 - [ ] **€{{INTERNATIONAL_DRIVING_PERMIT_FEE|cur}} for the fee**  
     See which payment methods your Bürgeramt accepts. In {{ now.year }}, they usually accept Visa and Mastercard.
-- [ ] **A [biometric picture](/guides/biometric-pictures-in-berlin)**{{fail_on('2026-12-31')}}
+- [ ] **A [biometric picture](/guides/biometric-pictures-in-berlin)**{{fail_on('2028')}}
 - [ ] **A valid German driver's licence**  
     Temporary licences issued to new drivers (*vorläufiger Nachweis der Fahrerlaubnis*) are not accepted. You must bring a valid plastic driving licence (*Kartenführerschein*).
 

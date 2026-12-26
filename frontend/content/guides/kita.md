@@ -25,7 +25,7 @@ The *Kita* can charge up to €100 for optional services: sports, language lesso
 
 ## Difficulty
 
-In Berlin, **it's now easy** to find a *Kita* for your child. There are too many Kitas and not enough children.[^3]{{ fail_on('2026-12-31') }} It was *really* hard before, but things have changed.[^2]
+In Berlin, **it's now easy** to find a *Kita* for your child. There are too many Kitas and not enough children.[^3]{{ fail_on('2027-06') }} It was *really* hard before, but things have changed.[^2]
 
 It's harder to find a Kita that accepts children under 1 year old.[^4]
 

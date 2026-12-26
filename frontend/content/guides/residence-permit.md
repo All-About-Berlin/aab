@@ -408,7 +408,7 @@ Citizenship and [permanent residence](/glossary/Niederlassungserlaubnis) applica
 
 Your residence permit is valid for 6 months to 4 years. The expiration date is written on the card.
 
-When it's about to expire, you must renew it at the *[[Ausländerbehörde]]*. In Berlin, you must renew your residence permit 6 weeks before it expires, not sooner.[^11] It takes [{{ WAIT_TIME_RESIDENCE_PERMIT }}](/guides/immigration-office/wait-times) to renew a residence permit.{{ fail_on('2026-12-31') }}
+When it's about to expire, you must renew it at the *[[Ausländerbehörde]]*. In Berlin, you must renew your residence permit 6 weeks before it expires, not sooner.[^11] It takes [{{ WAIT_TIME_RESIDENCE_PERMIT }}](/guides/immigration-office/wait-times) to renew a residence permit.
 
 The *[[Ausländerbehörde]]* will check if you still meet all the requirements of your residence permit. You need a few documents to prove this. Start preparing them in advance.
 

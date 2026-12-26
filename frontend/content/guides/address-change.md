@@ -70,7 +70,7 @@ To change your business address, you must update your address in these places:
 
 ## Forward your mail
 
-You might still receive letters at your old address. You can ask the *Deutsche Post* to forward mail to your new address. It's called a *Nachsendeantrag*. It costs €31.90 for 6 months.{{ fail_on('2027-01-31') }}
+You might still receive letters at your old address. You can ask the *Deutsche Post* to forward mail to your new address. It's called a *Nachsendeauftrag*. It costs €31.90 for 6 months.[^3]
 
 **[Forward your mail ➞](https://shop.deutschepost.de/nachsendeservice-beauftragen)**
 
@@ -87,6 +87,7 @@ Mail forwarding is **not reliable**. Official mail from the *[[Bürgeramt]]*, *[
 [^0]: [umzugsportal.de](https://www.umzugsportal.de/umzugstipps/finanzamt-umzug/)
 [^1]: [umziehen.de](https://umziehen.de/an-ab-ummelden/finanzamt-ummelden-166)
 [^2]: [berlin.de](https://service.berlin.de/dienstleistung/120918/)
+[^3]: [deutschepost.de](https://www.deutschepost.de/de/n/nachsendeservice.html) (December 2026){{fail_on('2028')}}
 [^5]: [reddit.com](https://old.reddit.com/r/Munich/comments/1168mai/residence_permit_card_delay_aufenthaltstitel/), [reddit.com](https://old.reddit.com/r/germany/comments/13c04eb/nachsendeauftrag_for_ausl%C3%A4nderbeh%C3%B6rde/), [Oliver Frankfurth](/out/deregistrationde-abmeldung) (2023), [verbraucherzentrale.de](https://www.verbraucherzentrale.de/wissen/vertraege-reklamation/kundenrechte/nachsendeauftrag-wann-er-sinnvoll-ist-und-was-sie-beachten-muessen-29305), [paketda.de](https://www.paketda.de/nachsendung/nachsendeauftrag-faq.html#nichtnachsenden), [reddit.com](https://old.reddit.com/r/askberliners/comments/160tdtv/forwarded_mail_not_getting_received/) (2023), [reddit.com](https://old.reddit.com/r/germany/comments/1j114cl/forwarding_mail_in_berlin_germany/) (2025), [Arbeitsagentur](https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/arbeitslosengeld/das-muessen-sie-beachten/urlaub-und-umzug#:~:text=nachsendeantrag%20reicht%20nicht%20aus) (2025)
 [^6]: Kathleen Parker at [Red Tape Translation](https://redtapetranslation.com/) (2023)
 [^8]: [Berlin.de](https://www.berlin.de/einwanderung/aufenthalt/elektronischer-aufenthaltstitel/#Adresse) (2025), [Reddit](https://old.reddit.com/r/germany/comments/yqviwt/aufenthaltstitel_and_new_address/) (2022), personal experience (2019)

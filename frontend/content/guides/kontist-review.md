@@ -17,7 +17,7 @@ In my opinion, **there is no good reason to choose Kontist**. Use one of the [Ko
 
 ## Cost and fees
 
-A Kontist account costs [€0 to €25 per month](/out/kontist-plans){{ fail_on('2026-12-31') }}.
+A Kontist account costs [€0 to €25 per month](/out/kontist-plans){{ fail_on('2027-07') }}.
 
 There are extra fees:
 

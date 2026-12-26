@@ -57,7 +57,7 @@ To join a club, you must...[^18]
 
 ### Is medicinal marijuana legal?
 
-**Yes**. Medical marijuana is legal. It is rarely prescribed. Only a few hundred people have a prescription.[^1] Legalisation made it easier to get a prescription.[^8] It's currently the easiest way to buy cannabis.{{ fail_on('2026-12-31') }}
+**Yes**. Medical marijuana is legal. It is rarely prescribed. Only a few hundred people have a prescription.[^1] Legalisation made it easier to get a prescription.[^8] It's currently the easiest way to buy cannabis.{{ fail_on('2027-04') }}
 
 **[How to get a cannabis prescription ➞](/guides/buying-marijuana-in-berlin#cannabis-prescription)**
 

@@ -107,13 +107,13 @@ You only get *Kinderkrankengeld* if...
 - and you get *unpaid* leave from your employer
 - and you apply for it
 
-Each parent can get 15 days of *Kinderkrankengeld* per child per year. They can get up to 35 days in total. Single parents get twice as many days of *Kinderkrankengeld*.[^33]{{ fail_on('2027-01-01')}}
+Each parent can get 10 days of *Kinderkrankengeld* per child per year. They can get up to 25 days in total. Single parents get twice as many days of *Kinderkrankengeld*.[^33]
 
 | Number of children | Paid leave | Paid leave for single parents |
 |---|---|---|
-| 1 child | 15 days per parent | 30 days |
-| 2 children | 30 days per parent | 60 days |
-| 3 or more children | 35 days per parent | 70 days |
+| 1 child | 10 days per parent | 20 days |
+| 2 children | 20 days per parent | 40 days |
+| 3 or more children | 25 days per parent | 50 days |
 
 To get *Kinderkrankengeld*, you must...
 
@@ -210,7 +210,7 @@ If you [quit or lose your job](/guides/losing-your-job), and you are in your [no
 [^30]: Personal experience (September 2025)
 [^31]: [Arbeitsagentur](https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/arbeitslosengeld/das-muessen-sie-beachten/krankheit-pflege-betreuung) (December 2025)
 [^32]: [hammer-rechtsanwaelte.de](https://hammer-rechtsanwaelte.de/neuigkeiten-detail/krankmeldung-nach-kuendigung/#:~:text=grundsatzlich%20gilt%20das%20auch%20bei%20erfolgter%20kundigung) (2024)
-[^33]: [TK](https://www.tk.de/firmenkunden/versicherung/versicherung-faq/kinderkrankengeld/wie-viele-tage-kinderkrankengeld-fuer-eltern-2037466) (July 2026), [§ 45 Abs. 2a SGB V](https://www.buzer.de/45_SGB_V.htm)
+[^33]: [haufe.de](https://www.haufe.de/sozialwesen/leistungen-sozialversicherung/kinderkrankengeld-anspruch-dauer-hoehe_242_485720.html) (December 2026), [§ 45 Abs. 2a SGB V](https://www.buzer.de/45_SGB_V.htm){{ fail_on('2028')}}
 [^34]: [§ 45 Abs. 1a SGB V](https://www.buzer.de/45_SGB_V.htm)
 [^35]: [kvberlin.de](https://www.kvberlin.de/fuer-praxen/aktuelles/praxis-news/pn231220) (2023), [Techniker Krankenkasse](https://www.tk.de/firmenkunden/service/fachthemen/versicherung-fachthema/kinderkrankengeld-2025-und-2026-2160374#:~:text=kann%20die%20%22kindkrankschreibung%22%20auch%20per%20telefon%20erfolgen%3F) (July 2026)
 [^36]: [Techniker Krankenkasse](https://www.tk.de/firmenkunden/service/fachthemen/versicherung-fachthema/kinderkrankengeld-2025-und-2026-2160374#:~:text=zur%20freistellung%20der%20mitarbeitenden%20verpflichtet) (July 2026)

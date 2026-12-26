@@ -106,7 +106,7 @@ When you go to the doctor, you show your [insurance card](/glossary/Gesundheitsk
 
 [Public health insurers](/glossary/Krankenkasse) have almost the same cost and coverage.[^85] The price difference is less than €20 per month after taxes. Look for better customer service and coverage of specific treatments.[^15] For example, one insurer can have better coverage for pregnancy, eyeglasses, dental care or travel vaccinations.
 
-**[Techniker Krankenkasse](/out/tk)** and **[Barmer](/out/barmer)** speak English. Most people choose them. Techniker Krankenkasse is cheaper, and it's [really good](/guides/techniker-krankenkasse-review).{{ fail_on('2026-12-31') }}
+**[Techniker Krankenkasse](/out/tk)** and **[Barmer](/out/barmer)** speak English. Most people choose them. Techniker Krankenkasse is cheaper, and it's [really good](/guides/techniker-krankenkasse-review).{{ fail_on('2027-04') }}
 
 If you are not sure, [ask my insurance expert](#need-help). It's free.
 
@@ -119,7 +119,7 @@ You can choose private health insurance if...
 - or you are a student
 - or you are a civil servant (*Beamter*)[^31]
 
-Use my [recommendation tool](#your-options) to see if you qualify. Everyone else must choose [public health insurance](#public-health-insurance). 11% of Germans have private health insurance.[^2]{{ fail_on('2026-12-31') }}
+Use my [recommendation tool](#your-options) to see if you qualify. Everyone else must choose [public health insurance](#public-health-insurance). 11% of Germans have private health insurance.[^2]{{ fail_on('2028') }}
 
 ### Cost of private health insurance
 
@@ -232,7 +232,7 @@ These options are valid for a [[National Visa]] application. You can use them to
 - [Ottonova](/out/ottonova-expats)
 - [Mawista](/out/mawista-expats) - Not recommended. They often reject reimbursement claims.
 
-[Expatrio](/out/expatrio), [Fintiba](/out/fintiba) and [Coracle](/out/coracle) sell packages that include a [blocked account](/glossary/Sperrkonto), expat health insurance and public health insurance. Their expat health insurance is valid for a [[National Visa]] application.
+[Expatrio](/out/expatrio) and [Fintiba](/out/fintiba) sell packages that include a [blocked account](/glossary/Sperrkonto), expat health insurance and public health insurance. Their expat health insurance is valid for a [[National Visa]] application.
 
 If you are not sure, [ask my insurance expert](#need-help) to help you choose.
 
@@ -392,7 +392,7 @@ You only need an ID document and a photo for your insurance card. You do not nee
 
 - If you choose [expat health insurance](/glossary/Expat%20health%20insurance), you get insured in a few minutes.
 - If you choose [public health insurance](/glossary/gesetzliche%20Krankenversicherung), you can get your [proof of health insurance](/glossary/Mitgliedsbescheinigung) on the same day, and your [insurance card](/glossary/Gesundheitskarte) in 2 to 4 weeks. It takes longer for freelancers.[^33] You can get healthcare before your insurance card arrives.
-- If you choose [private health insurance](/glossary/private%20Krankenversicherung), it takes around 2 weeks. You usually need a health check from a doctor.[^44] It costs around €250.[^30]{{ fail_on('2026-12-31') }}
+- If you choose [private health insurance](/glossary/private%20Krankenversicherung), it takes around 2 weeks. You usually need a health check from a doctor.[^44] It costs around €250.[^30]{{ fail_on('2027-04') }}
 
 If you are self-employed and new in Germany, it can be hard to get health insurance. Public and private health insurers can reject you. You might need to try multiple insurers. I strongly recommend [asking an expert to help you](#need-help).
 
@@ -436,7 +436,7 @@ When you are self-employed, the cost of public health insurance is based on your
 - [ ] **[Become an organ donor](/guides/organ-donor)**{{ RECOMMENDED }}  
     It's really easy. It can save another person's life.
 - [ ] **Get [job disability insurance](/glossary/Berufsunfähigkeitsversicherung)**  
-    It gives you an income if you can't work anymore because of a disability. It's recommended if you have a family or a mortgage. It costs €50 to €150 per month.{{ fail_on('2026-12-31') }}
+    It gives you an income if you can't work anymore because of a disability. It's recommended if you have a family or a mortgage. It costs €50 to €150 per month.{{[^36] fail_on('2028') }}
 
 ## Need help?
 
@@ -483,6 +483,7 @@ Talk to a broker (*Makler*), not an agent (*Vertreter*). Brokers are independent
 [^33]: [Rob Schumacher](/out/feather) (September 2025)
 [^34]: [verbraucherzentrale.de](https://www.verbraucherzentrale.de/wissen/gesundheit-pflege/krankenversicherung/familienversicherung-in-der-krankenkasse-wer-kostenlos-mit-rein-kommt-28982) (2025) [minijob-zentrale.de](https://www.minijob-zentrale.de/DE/meta/faq-bereich/urlaub-krankheit-und-arbeitsrechte/96_warum_kein_geld_f%C3%BCr_minijobber_aus_kv/faq_96_warum_kein_geld_f%C3%BCr_minijobber_aus_kv.html#:~:text=oft%20besteht%20eine%20beitragsfreie%20familienversicherung%20uber%20den%20ehepartner%20oder%20die%20eltern) (2025)
 [^35]: Personal experience (2025), [Seamus Wolf](https://horizon65.com/) (2025)
+[^36]: [Feather Insurance](/out/feather-disability) (December 2026), Seamus Wolf (December 2026)
 [^37]: [verbraucherzentrale.de](https://www.verbraucherzentrale.de/wissen/gesundheit-pflege/krankenversicherung/familienversicherung-in-der-krankenkasse-wer-kostenlos-mit-rein-kommt-28982#:~:text=schlie%C3%9Ft%20eine%20Familienversicherung-,aus.,-Man%20darf%20nicht) (2025)
 [^38]: [Feather Insurance](https://feather-insurance.com/blog/is-an-ehic-card-still-valid-in-germany/#:~:text=generally%20limited%20to%203%20months) (2023)
 [^39]: [Feather Insurance](https://faq.feather-insurance.com/en/articles/29608-what-is-ehic-european-health-insurance-card#:~:text=coverage%20throughout%20the%20whole%20duration%20of%20studies) (2023), [Feather Insurance](https://faq.feather-insurance.com/en/articles/28609-i-am-about-to-enrol-into-a-german-university-what-insurance-options-do-i-have#:~:text=if%20you%20are%20statutorily%20insured%20in%20one%20of%20the%20aforementioned%20countries%2C%20you%20can%20stay%20on%20your%20home%20insurance%20for%20the%20whole%20duration%20of%20your%20studies%20regardless%20of%20your%20age.) (2025), [krankenkassen.de](https://www.krankenkassen.de/incoming/student/ehic/) (2025)

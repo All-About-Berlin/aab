@@ -94,7 +94,7 @@ Disability insurance replaces your income if...
 - You can't work after an accident
 - You can't do your normal job because of a disability
 
-Disability insurance makes sense if your family depends on your income, or if you have a mortgage.[^7] Around 26% of Germans have disability insurance.[^4] It costs around €50 to €150 per month.[^2]{{ fail_on('2026-12-31') }}
+Disability insurance makes sense if your family depends on your income, or if you have a mortgage.[^7] Around 26% of Germans have disability insurance.[^4] It costs around €50 to €150 per month.[^2]
 
 If you don't speak German, [Feather](/out/feather-disability) and [Getsafe](/out/getsafe-berufunfahigkeit) sell disability insurance, and they speak English. [Tarifcheck](/out/tarifcheck-berufunfahigkeit) helps you compare options.
 
@@ -129,7 +129,7 @@ Life insurance (*Lebensversicherung*) pays money to your family when you die. It
 
 [^0]: [dieversicherer.de](https://www.dieversicherer.de/versicherer/beruf-freizeit/news/berufshaftpflichtversicherung-wer-braucht-sie-und-was-deckt-sie-ab--61280#:~:text=fur%20wen%20ist%20die%20berufshaftpflichtversicherung%20sinnvoll)
 [^1]: [dieversicherer.de](https://www.dieversicherer.de/versicherer/beruf-freizeit/news/berufshaftpflichtversicherung-wer-braucht-sie-und-was-deckt-sie-ab--61280#:~:text=wie%20sind%20angestellte%20haftpflichtversichert)
-[^2]: [Seamus Wolf](https://horizon65.com/) (2025), [Check24](https://www.check24.de/berufsunfaehigkeitsversicherung/kosten/#kosten) (2025)
+[^2]: [Seamus Wolf](https://horizon65.com/) (December 2026), [Check24](https://www.check24.de/berufsunfaehigkeitsversicherung/kosten/#kosten) (2025), [Feather Insurance](/out/feather-disability) (December 2026) {{ fail_on('2028') }}
 [^3]: [ruv.de](https://www.ruv.de/ratgeber/versicherungsinfos/bauen-wohnen/hausratschaeden)
 [^4]: [gdv.de](https://www.gdv.de/de/themen/news/versicherungsschutz-versicherungsdichte-ueberversicherung-49418) (2019)
 [^5]: [verbraucherzentrale.de](https://www.verbraucherzentrale.de/wissen/geld-versicherungen/weitere-versicherungen/krankenversicherungen-fuer-haustiere-sinnvoll-oder-ueberfluessig-10781#2)

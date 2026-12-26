@@ -207,14 +207,14 @@ Use PDF files or photos. Don't use Word documents or other file formats. Put dat
 
 A freelance visa renewal costs **€{{NATIONAL_VISA_RENEWAL_FEE|cur}}**. It's cheaper for Turkish citizens.[^12] If you get a *[[Fiktionsbescheinigung]]*, it might cost €13.[^13]
 
-Some of the [required documents](/guides/renew-german-freelance-visa#required-documents) also cost money:{{ fail_on('2026-12-31') }}
+Some of the [required documents](/guides/renew-german-freelance-visa#required-documents) also cost money:{{ fail_on('2027-05') }}
 
 - *Aktueller Handelsregisterauszug*: €10 if you need it[^7]
 - *Bescheinigung in Steuersachen*: €{{ BESCHEINIGUNG_IN_STEUERSACHEN_FEE|cur }}[^8]
 - *[[Gewerbeschein]]*: €15 to €31, but you probably have it already[^14]
 - *[[Prüfungsbericht]]*: up to €800[^11] - [Tax Germany](/out/taxgermany) is cheaper
 - *[[Netto-Gewinnermittlung]]*: €100 to €150
-- [Certified translations](/glossary/beglaubigte%20Übersetzung): €15 to €70 per document
+- [Certified translations](/glossary/beglaubigte%20Übersetzung): around €70 per page[^21]
 
 Keep the receipts. Those expenses are [tax-deductible](/glossary/steuerlich%20absetzbar).[^20]
 
@@ -251,7 +251,7 @@ If you plan to become a permanent resident, you should make voluntary [public pe
 [^8]: [berlin.de](https://service.berlin.de/dienstleistung/324713/)
 [^9]: [berlin.de](https://service.berlin.de/dienstleistung/324288/), [Facebook](https://www.facebook.com/groups/germanfreelancevisa/permalink/952250981910272/), [VAB 21.5](/out/vab) (2024)
 [^10]: [reddit.com/r/berlin](https://old.reddit.com/r/berlin/comments/lciddy/my_ausl%C3%A4nderbeh%C3%B6rde_adventure_part_1/)
-[^11]: [stb-franke.de](https://www.stb-franke.de/steuerbuero-berlin-steuerberater/pruefungsbericht-auslaenderbehoerde.html)
+[^11]: [stb-franke.de](https://www.stb-franke.de/steuerbuero/pruefungsbericht-auslaenderbehoerde.html)
 [^12]: [berlin.de](https://service.berlin.de/dienstleistung/324288/)
 [^13]: [berlin.de](https://service.berlin.de/dienstleistung/326233/en/)
 [^14]: [firma.de](https://www.firma.de/firmengruendung/gewerbeanmeldung-berlin-infos-und-kosten-in-der-hauptstadt/), [berlin.de](https://service.berlin.de/dienstleistung/121921/en/)
@@ -261,3 +261,4 @@ If you plan to become a permanent resident, you should make voluntary [public pe
 [^18]: [§ 21 Abs. 4 and 5 AufenthG](https://www.buzer.de/21_AufenthG.htm), [Berlin.de](https://service.berlin.de/dienstleistung/326564/#:~:text=keine%20freiberufliche)
 [^19]: Relocation consultants (February 2026)
 [^20]: [haufe.de](https://www.haufe.de/id/beitrag/abc-der-werbungskosten-einbuergerungaufenthaltstitel-HI7472120.html) (2026)
+[^21]: [Red Tape Translation](/out/red-tape-translation) (December 2026)

@@ -32,7 +32,7 @@ Routine tests are harder. It's hard to get an appointment quickly. You might hav
     - **[Doctolib](https://www.doctolib.de/search?location=berlin&speciality=sti-test)** or **[dagnä](https://www.dagnae.de/schwerpunktarztsuche)**  
         Find more doctors that offer STI tests.
 - **At home**  
-    [s.a.m. health](https://www.samhealth.de/en/) sells home tests for HIV, Syphilis, Gonorrhoea and Chlamydia. It costs €75 the first time, then €69.[^0]{{ fail_on('2026-12-31') }}
+    [s.a.m. health](https://www.samhealth.de/en/) sells home tests for HIV, Syphilis, Gonorrhoea and Chlamydia. It costs €75 the first time, then €69.[^0]
 - **[Zentrum für sexuelle Gesundheit](https://www.berlin.de/ba-mitte/politik-und-verwaltung/aemter/gesundheitsamt/zentren/artikel.106172.php)**  
     HIV tests for €10. If you have a low income, it's free.[^1] They don't have general STI tests. There are [4 locations in Berlin](https://www.google.com/maps/search/Zentrum+für+sexuelle+Gesundheit/@52.5947073,13.3052094,11z/). They speak English.
 - **[Berlin Aids-Hilfe](https://www.berlin-aidshilfe.de/angebote/test-angebote/)** (German, other languages)  
@@ -68,7 +68,7 @@ If the test is not covered by your health insurance, it costs **between €10 an
 - **[Our forum](/forum)**  
     Ask the community.
 
-[^0]: [samhealth.de](https://www.samhealth.de/en/interesting-facts/prices-and-costs/)
+[^0]: [samhealth.de](https://www.samhealth.de/en/interesting-facts/prices-and-costs/) (December 2026){{ fail_on('2028') }}
 [^1]: [spiegel.de](https://www.spiegel.de/gesundheit/sex/geschlechtskrankheiten-tests-muessen-endlich-von-der-krankenkasse-uebernommen-werden-a-a2a415dc-b5d5-42bf-a0b1-12f944ee1758), [berlin.de](https://www.berlin.de/ba-friedrichshain-kreuzberg/politik-und-verwaltung/aemter/gesundheitsamt/zentrum-fuer-sexuelle-gesundheit-und-familienplanung/artikel.833280.php)
 [^3]: [spiegel.de](https://www.spiegel.de/gesundheit/sex/geschlechtskrankheiten-tests-muessen-endlich-von-der-krankenkasse-uebernommen-werden-a-a2a415dc-b5d5-42bf-a0b1-12f944ee1758), [praxis-prenzlauer-berg.de](https://praxis-prenzlauer-berg.de/DE/arzt-geschlechtskrankheiten-berlin.htm), [International Women in Berlin](https://www.internationalwomeninberlin.com/how-to-get-sti-tests-in-berlin) (2025)
 [^4]: [limbachgruppe.com](https://www.limbachgruppe.com/fileadmin/downloads/Patientenflyer/EinfachGesund/Geschlechtskrankheiten.pdf)
