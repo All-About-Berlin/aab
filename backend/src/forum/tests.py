@@ -1697,6 +1697,30 @@ class ReplyParentReplyTests(TestCase):
             f"/forum/{self.post.pk}/page-3#reply-{last_page_child.pk}",
         )
 
+    @override_settings(RESULTS_PER_PAGE=2)
+    def test_reply_permalink_counts_removed_replies(self):
+        # The thread page paginates over ALL replies (removed ones render as placeholder rows),
+        # so get_absolute_url must count the same way. Otherwise the URL points at a page
+        # that does not contain the reply.
+        for index in range(3):
+            removed = Reply.objects.create(
+                author=self.other_author,
+                post=self.post,
+                body=f"Removed reply body number {index}",
+            )
+            removed.removal_date = timezone.now()
+            removed.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
+            removed.save()
+        target = Reply.objects.create(author=self.author, post=self.post, body="Target reply body")
+
+        self.assertEqual(
+            target.get_absolute_url(),
+            f"/forum/{self.post.pk}/page-2#reply-{target.pk}",
+        )
+
+        response = self.client.get(reverse("forum_post_page", args=[self.post.pk, 2]))
+        self.assertContains(response, f'id="reply-{target.pk}"')
+
     def test_reply_visible_if_parent_reply_is_removed(self):
         parent = Reply.objects.create(author=self.author, post=self.post, body="Parent reply body")
         child = Reply.objects.create(
