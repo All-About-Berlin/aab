@@ -74,11 +74,11 @@ The photographer takes your photo, uploads it, and gives you a QR code.[^4] Brin
 
 Photos from photo booths are **not accepted** by the *[[Bürgeramt]]* or the *[[Ausländerbehörde]]*.[^2]
 
-There are Fotofix photo booths everywhere in Berlin. Photos cost around €10.{{ fail_on('2026-12-31') }} You get five 35 × 45 mm passport pictures printed on the same sheet.
-
-**[Find a photo booth](https://www.google.com/maps?q=fotoautomat)** - Google Maps
+There are Fotofix photo booths everywhere in Berlin. Photos cost around €10.{{ fail_on('2027-07') }} You get five 35 × 45 mm passport pictures printed on the same sheet.
 
 **[List of passport photo machines](https://www.passbilder.net/ort/berlin)** - Passbilder.net
+
+**[Find a photo booth](https://www.google.com/maps?q=fotoautomat)** - incomplete list, Google Maps
 
 ## Biometric pictures for other countries
 
