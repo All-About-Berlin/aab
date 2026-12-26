@@ -7,7 +7,7 @@ from django.template.loader import render_to_string
 
 from forms.utils import send_email
 from forum.models import ForumAdminSettings, Reply
-from forum.views import get_list_unsubscribe_headers
+from forum.views import get_cloudflare_ip_country_code, get_list_unsubscribe_headers
 
 
 @receiver(post_save, sender=Reply)
@@ -18,7 +18,8 @@ def bump_post_modification_date(sender, instance, **kwargs):
 @receiver(user_logged_in)
 def record_last_login_ip(sender, request, user, **kwargs):
     user.last_login_ip = request.META.get("HTTP_X_REAL_IP")
-    user.save(update_fields=["last_login_ip"])
+    user.last_login_ip_location = get_cloudflare_ip_country_code(request)
+    user.save(update_fields=["last_login_ip", "last_login_ip_location"])
 
 
 @receiver(email_confirmed)

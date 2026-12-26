@@ -27,6 +27,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView, View
 from django.views.generic.edit import FormMixin
+from django_countries import countries
 
 from api.jinja2 import safe_markdown
 from forum.forms import AdminSettingsForm, PasswordChangeForm, PostForm, ReplyForm, SettingsForm, UserFlairForm
@@ -51,6 +52,11 @@ RATE_LIMIT_INTERVAL = timedelta(minutes=1)
 
 class RateLimitError(Exception):
     pass
+
+
+def get_cloudflare_ip_country_code(request: HttpRequest) -> str:
+    cf_country = request.META.get("HTTP_CF_IPCOUNTRY", "")
+    return cf_country if cf_country in countries else ""
 
 
 def apply_rate_limit(model, user, ip: str | None = None) -> None:
@@ -426,6 +432,7 @@ class PostCreateView(LoginRequiredMixin, CreateView):
             return self.form_invalid(form)
         form.instance.author = self.request.user
         form.instance.author_ip = self.request.META.get("HTTP_X_REAL_IP")
+        form.instance.author_ip_location = get_cloudflare_ip_country_code(self.request)
         response = super().form_valid(form)
         if form.cleaned_data["follow_post"]:
             FollowedPost.objects.create(user=self.request.user, post=self.object)
@@ -501,6 +508,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         reply = form.save(commit=False)
         reply.author = self.request.user
         reply.author_ip = self.request.META.get("HTTP_X_REAL_IP")
+        reply.author_ip_location = get_cloudflare_ip_country_code(self.request)
         reply.post = self.object
         reply.save()
         if form.cleaned_data["follow_post"]:

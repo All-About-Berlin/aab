@@ -7,6 +7,7 @@ from django.template.loader import render_to_string
 
 from forms.utils import send_email
 from forum.models import ForumAdminSettings
+from forum.views import get_cloudflare_ip_country_code
 
 
 class ForumAccountAdapter(DefaultAccountAdapter):
@@ -15,6 +16,7 @@ class ForumAccountAdapter(DefaultAccountAdapter):
 
     def save_user(self, request, user, form, commit=True):
         user.signup_ip = request.META.get("HTTP_X_REAL_IP")
+        user.signup_ip_location = get_cloudflare_ip_country_code(request)
         return super().save_user(request, user, form, commit=commit)
 
     def send_mail(self, template_prefix, email, context):

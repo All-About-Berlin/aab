@@ -8,6 +8,7 @@ from django.core.validators import MaxLengthValidator, MinLengthValidator
 from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
+from django_countries.fields import CountryField
 
 TITLE_MIN_LENGTH = 10
 TITLE_MAX_LENGTH = 100
@@ -19,7 +20,9 @@ class User(AbstractUser):
     email_notifications = models.BooleanField(default=True)
     last_email_digest_date = models.DateTimeField(null=True, blank=True)
     signup_ip = models.GenericIPAddressField(null=True, blank=True)
+    signup_ip_location = CountryField(blank=True)
     last_login_ip = models.GenericIPAddressField(null=True, blank=True)
+    last_login_ip_location = CountryField(blank=True)
     flair = models.CharField(max_length=25, blank=True)
     flair_url = models.URLField(blank=True)
     full_name = models.CharField(max_length=100, blank=True)
@@ -231,6 +234,7 @@ class BaseEntry(models.Model):
 class Post(BaseEntry):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_posts")
     author_ip = models.GenericIPAddressField(null=True, blank=True)
+    author_ip_location = CountryField(blank=True)
     title = models.CharField(
         max_length=TITLE_MAX_LENGTH,
         validators=[
@@ -296,6 +300,7 @@ class Post(BaseEntry):
 class Reply(BaseEntry):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="forum_replies")
     author_ip = models.GenericIPAddressField(null=True, blank=True)
+    author_ip_location = CountryField(blank=True)
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="replies")
     parent_reply = models.ForeignKey(
         "self",
