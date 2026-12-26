@@ -10,7 +10,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
-from forms.utils import send_emails
+from forms.utils import EmailMessage, send_emails
 from forum.models import ForumAdminSettings, Post, Reply, User, FollowedPost
 from forum.views import get_follow_unfollow_token
 from management.models import update_monitor
@@ -137,7 +137,18 @@ class Command(BaseCommand):
                     subject, body = digest
                     emails_to_send.append((user, subject, body))
 
-            messages = [([user.email], subject, body) for user, subject, body in emails_to_send]
+            messages = [
+                EmailMessage(
+                    recipients=[user.email],
+                    subject=subject,
+                    body=body,
+                    headers={
+                        "List-Unsubscribe": f"<{get_notifications_off_url(user)}>",
+                        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+                    },
+                )
+                for user, subject, body in emails_to_send
+            ]
             results = send_emails(messages, max_requests_per_second=100)
 
             sent_user_ids = []

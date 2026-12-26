@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from datetime import timedelta
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -10,6 +11,14 @@ import logging
 import random
 import requests
 import time
+
+
+@dataclass
+class EmailMessage:
+    recipients: list[str]
+    subject: str
+    body: str
+    headers: dict[str, str] | None = None
 
 
 logger = logging.getLogger(__name__)
@@ -101,14 +110,17 @@ def send_email(
     body: str,
     reply_to: str | None = None,
     session: requests.Session | None = None,
+    headers: dict[str, str] | None = None,
 ):
     if settings.IS_RUNNING_TESTS or settings.DEBUG:
         if settings.DEBUG_EMAILS:
             reply_to_line = f"\tReply-To: {reply_to}\n" if reply_to else ""
+            headers_line = "".join(f"\t{name}: {value}\n" for name, value in (headers or {}).items())
             logger.info(
                 f"Sending email message:\n"
                 f"\tTo: {', '.join(recipients)}\n"
                 f"{reply_to_line}"
+                f"{headers_line}"
                 f"\tSubject: {subject}\n"
                 f"\tBody: {body}"
             )
@@ -129,11 +141,15 @@ def send_email(
     if reply_to:
         message_data["h:Reply-To"] = reply_to
 
+    for header_name, header_value in (headers or {}).items():
+        message_data[f"h:{header_name}"] = header_value
+
     post = session.post if session else requests.post
     response = post(
         "https://api.eu.mailgun.net/v3/allaboutberlin.com/messages",
         auth=("api", settings.MAILGUN_API_KEY),
         data=message_data,
+        timeout=10,
     )
 
     if response.status_code != 200:
@@ -141,9 +157,12 @@ def send_email(
 
 
 def send_emails(
-    messages: list[tuple[list[str], str, str]],
+    messages: list[EmailMessage],
     max_requests_per_second: int,
 ) -> list[Exception | None]:
+    """
+    Multithreaded email-sending
+    """
     interval = 1 / max_requests_per_second
     results: list[Exception | None] = [None] * len(messages)
 
@@ -152,19 +171,19 @@ def send_emails(
     session.mount("https://", adapter)
     session.mount("http://", adapter)
 
-    def worker(index: int, recipients: list[str], subject: str, body: str) -> None:
+    def worker(index: int, message: EmailMessage) -> None:
         try:
-            send_email(recipients, subject, body, session=session)
+            send_email(message.recipients, message.subject, message.body, session=session, headers=message.headers)
         except Exception as exc:
             results[index] = exc
 
     next_slot = time.monotonic()
     with session, ThreadPoolExecutor(max_workers=max_requests_per_second) as executor:
-        for index, (recipients, subject, body) in enumerate(messages):
+        for index, message in enumerate(messages):
             now = time.monotonic()
             if now < next_slot:
                 time.sleep(next_slot - now)
             next_slot = max(next_slot, now) + interval
-            executor.submit(worker, index, recipients, subject, body)
+            executor.submit(worker, index, message)
 
     return results

@@ -24,6 +24,7 @@ from django.template.defaultfilters import pluralize
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView, View
 from django.views.generic.edit import FormMixin
 
@@ -896,10 +897,12 @@ class UserDemoteView(AdminRequiredMixin, View):
         return redirect(user)
 
 
+@method_decorator(csrf_exempt, name="dispatch")
 class UserTurnOffNotificationsView(View):
     """
     The URL requires an unguessable HMAC hash to prevent one user from
-    turning off notifications for another.
+    turning off notifications for another. CSRF-exempt so Gmail's one-click
+    unsubscribe (RFC 8058) can POST here; the HMAC token is the auth.
     """
 
     template_name = "forum/turnOffAllNotifications.html"
@@ -924,10 +927,17 @@ class UserTurnOffNotificationsView(View):
         )
 
     def post(self, request, *args, **kwargs):
+        # Gmail's one-click unsubscribe button makes a POST request with no other params
+        is_one_click_unsubscribe = request.POST.get("List-Unsubscribe") == "One-Click"
+
+        # Otherwise, it's the standard one-click unsubscribe link at the bottom of the email
+        request_params = request.GET if is_one_click_unsubscribe else request.POST
         try:
-            user = self.get_user_from_params(request.POST)
+            user_to_unsubscribe = self.get_user_from_params(request_params)
         except KeyError:
             return HttpResponseBadRequest()
-        user.email_notifications = False
-        user.save()
-        return render(request, self.template_name, {"token_user": user})
+
+        user_to_unsubscribe.email_notifications = False
+        user_to_unsubscribe.save()
+
+        return render(request, self.template_name, {"token_user": user_to_unsubscribe})

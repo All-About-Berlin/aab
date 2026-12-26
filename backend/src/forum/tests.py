@@ -548,6 +548,20 @@ class UserTurnOffNotificationsViewTests(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.email_notifications)
 
+    def test_gmail_one_click_post_disables_notifications(self):
+        url = f"{self.url}?user=alice&token={self.token}"
+        response = self.client.post(url, {"List-Unsubscribe": "One-Click"})
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.email_notifications)
+
+    def test_gmail_one_click_post_with_tampered_token_rejected(self):
+        url = f"{self.url}?user=alice&token=wrong"
+        response = self.client.post(url, {"List-Unsubscribe": "One-Click"})
+        self.assertEqual(response.status_code, 400)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.email_notifications)
+
 
 class PostUnfollowViewTests(TestCase):
     def setUp(self):
