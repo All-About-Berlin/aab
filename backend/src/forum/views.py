@@ -313,9 +313,13 @@ class IndexView(VersionedCacheMixin, ListView):
 
     def get_queryset(self):
         visible_replies = Q(replies__removal_date__isnull=True)
-        queryset = self.get_base_queryset().annotate(
-            last_activity_date=Coalesce(Max("replies__creation_date", filter=visible_replies), F("creation_date")),
-            reply_count=Count("replies", filter=visible_replies),
+        queryset = (
+            self.get_base_queryset()
+            .defer("body")
+            .annotate(
+                last_activity_date=Coalesce(Max("replies__creation_date", filter=visible_replies), F("creation_date")),
+                reply_count=Count("replies", filter=visible_replies),
+            )
         )
         if self.request.user.is_staff:
             return annotate_posts_with_report_info(queryset).order_by("-pending_report_count", "-last_activity_date")
@@ -364,7 +368,13 @@ class IndexRssFeed(Feed):
 
 class IndexRssView(IndexView):
     def get(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
-        return IndexRssFeed(self.get_queryset().select_related("author"))(request, *args, **kwargs)
+        # RSS item_description needs body; undo IndexView's defer.
+        queryset = (
+            self.get_queryset()
+            .select_related("author")
+            .only("pk", "title", "body", "category", "author", "creation_date")
+        )
+        return IndexRssFeed(queryset)(request, *args, **kwargs)
 
 
 class RulesView(TemplateView):
