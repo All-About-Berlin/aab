@@ -1152,7 +1152,11 @@ class RateLimitTests(TestCase):
             HTTP_X_REAL_IP="1.2.3.4",
         )
 
-        self.assertContains(response, "Wait before posting. There is too much activity from this IP address.")
+        self.assertContains(
+            response,
+            "Wait before posting. There is too much activity from this IP address.",
+            status_code=429,
+        )
         self.assertFalse(Post.objects.filter(author=other_user).exists())
 
     def test_user_cannot_exceed_daily_reply_limit_per_ip(self):
@@ -1179,7 +1183,11 @@ class RateLimitTests(TestCase):
             HTTP_X_REAL_IP="1.2.3.4",
         )
 
-        self.assertContains(response, "Wait before replying. There is too much activity from this IP address.")
+        self.assertContains(
+            response,
+            "Wait before replying. There is too much activity from this IP address.",
+            status_code=429,
+        )
         self.assertFalse(Reply.objects.filter(author=other_user).exists())
 
     def test_user_cannot_exceed_daily_report_limit(self):

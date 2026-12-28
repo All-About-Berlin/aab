@@ -435,7 +435,9 @@ class PostCreateView(LoginRequiredMixin, CreateView):
             apply_rate_limit(Post, self.request.user, self.request.META.get("HTTP_X_REAL_IP"))
         except RateLimitError as error:
             form.add_error(None, str(error))
-            return self.form_invalid(form)
+            response = self.form_invalid(form)
+            response.status_code = 429
+            return response
         form.instance.author = self.request.user
         form.instance.author_ip = self.request.META.get("HTTP_X_REAL_IP")
         form.instance.author_ip_location = get_cloudflare_ip_country_code(self.request)
@@ -510,7 +512,9 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
             apply_rate_limit(Reply, self.request.user, self.request.META.get("HTTP_X_REAL_IP"))
         except RateLimitError as error:
             form.add_error(None, str(error))
-            return self.form_invalid(form)
+            response = self.form_invalid(form)
+            response.status_code = 429
+            return response
         reply = form.save(commit=False)
         reply.author = self.request.user
         reply.author_ip = self.request.META.get("HTTP_X_REAL_IP")
