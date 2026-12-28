@@ -36,6 +36,12 @@ class ForumAdminSettingsSingletonTests(TestCase):
     CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "admin-settings-view"}},
 )
 class AdminSettingsViewTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user(username="bob")
+        cls.moderator = get_user_model().objects.create_user(username="mod", is_staff=True)
+        cls.admin = get_user_model().objects.create_user(username="admin", is_staff=True, is_superuser=True)
+
     def setUp(self):
         cache.clear()
 
@@ -46,26 +52,23 @@ class AdminSettingsViewTests(TestCase):
         self.assertTrue(response.url.startswith("/forum/login"))
 
     def test_regular_user_gets_403(self):
-        self.client.force_login(get_user_model().objects.create_user(username="bob"))
+        self.client.force_login(self.user)
         response = self.client.get(reverse("forum_admin_settings"))
         self.assertEqual(response.status_code, 403)
 
     def test_moderator_gets_403(self):
-        moderator = get_user_model().objects.create_user(username="mod", is_staff=True)
-        self.client.force_login(moderator)
+        self.client.force_login(self.moderator)
         response = self.client.get(reverse("forum_admin_settings"))
         self.assertEqual(response.status_code, 403)
 
     def test_admin_can_view_page(self):
-        admin = get_user_model().objects.create_user(username="admin", is_staff=True, is_superuser=True)
-        self.client.force_login(admin)
+        self.client.force_login(self.admin)
         response = self.client.get(reverse("forum_admin_settings"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Disable posting")
 
     def test_admin_can_set_and_clear_flags(self):
-        admin = get_user_model().objects.create_user(username="admin", is_staff=True, is_superuser=True)
-        self.client.force_login(admin)
+        self.client.force_login(self.admin)
 
         self.client.post(
             reverse("forum_admin_settings"),
@@ -94,41 +97,41 @@ class AdminSettingsViewTests(TestCase):
 
 
 class AdminSettingsLinkVisibilityTests(TestCase):
-    def test_admin_sees_link_in_settings(self):
-        admin = get_user_model().objects.create_user(
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = get_user_model().objects.create_user(
             username="admin", email="admin@example.com", is_staff=True, is_superuser=True
         )
-        self.client.force_login(admin)
+        cls.moderator = get_user_model().objects.create_user(username="mod", email="mod@example.com", is_staff=True)
+        cls.user = get_user_model().objects.create_user(username="bob", email="bob@example.com")
+
+    def test_admin_sees_link_in_settings(self):
+        self.client.force_login(self.admin)
         response = self.client.get(reverse("forum_settings"))
         self.assertContains(response, reverse("forum_admin_settings"))
 
     def test_moderator_does_not_see_link_in_settings(self):
-        moderator = get_user_model().objects.create_user(username="mod", email="mod@example.com", is_staff=True)
-        self.client.force_login(moderator)
+        self.client.force_login(self.moderator)
         response = self.client.get(reverse("forum_settings"))
         self.assertNotContains(response, reverse("forum_admin_settings"))
 
     def test_regular_user_does_not_see_link_in_settings(self):
-        user = get_user_model().objects.create_user(username="bob", email="bob@example.com")
-        self.client.force_login(user)
+        self.client.force_login(self.user)
         response = self.client.get(reverse("forum_settings"))
         self.assertNotContains(response, reverse("forum_admin_settings"))
 
     def test_admin_sees_link_in_forum_user_menu(self):
-        admin = get_user_model().objects.create_user(username="admin", is_staff=True, is_superuser=True)
-        self.client.force_login(admin)
+        self.client.force_login(self.admin)
         response = self.client.get(reverse("forum_index"))
         self.assertContains(response, reverse("forum_admin_settings"))
 
     def test_moderator_does_not_see_link_in_forum_user_menu(self):
-        moderator = get_user_model().objects.create_user(username="mod", is_staff=True)
-        self.client.force_login(moderator)
+        self.client.force_login(self.moderator)
         response = self.client.get(reverse("forum_index"))
         self.assertNotContains(response, reverse("forum_admin_settings"))
 
     def test_regular_user_does_not_see_link_in_forum_user_menu(self):
-        user = get_user_model().objects.create_user(username="bob")
-        self.client.force_login(user)
+        self.client.force_login(self.user)
         response = self.client.get(reverse("forum_index"))
         self.assertNotContains(response, reverse("forum_admin_settings"))
 
@@ -139,16 +142,19 @@ class AdminSettingsLinkVisibilityTests(TestCase):
     },
 )
 class LockdownEnforcementTests(TestCase):
-    def setUp(self):
-        cache.clear()
+    @classmethod
+    def setUpTestData(cls):
         thirty_days_ago = timezone.now() - timedelta(days=30)
-        self.author = get_user_model().objects.create_user(username="alice", date_joined=thirty_days_ago)
-        self.old_user = get_user_model().objects.create_user(username="bob", password="pw", date_joined=thirty_days_ago)
-        self.new_user = get_user_model().objects.create_user(username="carol", password="pw")
-        self.staff_user = get_user_model().objects.create_user(
+        cls.author = get_user_model().objects.create_user(username="alice", date_joined=thirty_days_ago)
+        cls.old_user = get_user_model().objects.create_user(username="bob", password="pw", date_joined=thirty_days_ago)
+        cls.new_user = get_user_model().objects.create_user(username="carol", password="pw")
+        cls.staff_user = get_user_model().objects.create_user(
             username="mod", password="pw", is_staff=True, date_joined=thirty_days_ago
         )
-        self.post = Post.objects.create(author=self.author, title="A post title", body="This is the body of the post")
+        cls.post = Post.objects.create(author=cls.author, title="A post title", body="This is the body of the post")
+
+    def setUp(self):
+        cache.clear()
 
     def test_disable_posting_blocks_non_staff(self):
         ForumAdminSettings(disable_posting=True).save()

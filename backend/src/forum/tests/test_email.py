@@ -17,15 +17,18 @@ from forum.views import get_follow_unfollow_token
 
 @patch("forms.utils.send_email")
 class SendForumDigestCommandTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user_1 = get_user_model().objects.create_user(username="alice", email="alice@example.com")
+        cls.user_2 = get_user_model().objects.create_user(username="bob", email="bob@example.com")
+
     def setUp(self):
         cache.clear()
-        self.alice = get_user_model().objects.create_user(username="alice", email="alice@example.com")
-        self.bob = get_user_model().objects.create_user(username="bob", email="bob@example.com")
 
     def test_reply_to_followed_topic_triggers_daily_email(self, send_email):
-        post = Post.objects.create(author=self.alice, title="Hello", body="body")
-        FollowedPost.objects.create(user=self.alice, post=post)
-        Reply.objects.create(author=self.bob, post=post, body="reply!")
+        post = Post.objects.create(author=self.user_1, title="Hello", body="body")
+        FollowedPost.objects.create(user=self.user_1, post=post)
+        Reply.objects.create(author=self.user_2, post=post, body="reply!")
 
         call_command("send_forum_email_digests")
 
@@ -33,56 +36,56 @@ class SendForumDigestCommandTests(TestCase):
         self.assertEqual(send_email.call_args.args[0], ["alice@example.com"])
 
     def test_reply_to_own_post_does_not_trigger_email(self, send_email):
-        post = Post.objects.create(author=self.alice, title="Hi", body="body")
-        FollowedPost.objects.create(user=self.alice, post=post)
-        Reply.objects.create(author=self.alice, post=post, body="my own reply")
+        post = Post.objects.create(author=self.user_1, title="Hi", body="body")
+        FollowedPost.objects.create(user=self.user_1, post=post)
+        Reply.objects.create(author=self.user_1, post=post, body="my own reply")
 
         call_command("send_forum_email_digests")
 
         send_email.assert_not_called()
 
     def test_removed_posts_or_replies_do_not_trigger_email(self, send_email):
-        followed = Post.objects.create(author=self.alice, title="Hi", body="body")
-        FollowedPost.objects.create(user=self.alice, post=followed)
-        Reply.objects.create(author=self.bob, post=followed, body="reply", removal_date=timezone.now())
+        followed = Post.objects.create(author=self.user_1, title="Hi", body="body")
+        FollowedPost.objects.create(user=self.user_1, post=followed)
+        Reply.objects.create(author=self.user_2, post=followed, body="reply", removal_date=timezone.now())
 
         call_command("send_forum_email_digests")
 
         send_email.assert_not_called()
 
     def test_only_new_posts_skips_user(self, send_email):
-        Post.objects.create(author=self.bob, title="Unrelated", body="body")
+        Post.objects.create(author=self.user_2, title="Unrelated", body="body")
 
         call_command("send_forum_email_digests")
 
         send_email.assert_not_called()
 
     def test_no_email_sent_if_notifications_disabled(self, send_email):
-        self.alice.email_notifications = False
-        self.alice.save()
-        post = Post.objects.create(author=self.alice, title="Hi", body="body")
-        FollowedPost.objects.create(user=self.alice, post=post)
-        Reply.objects.create(author=self.bob, post=post, body="reply")
+        self.user_1.email_notifications = False
+        self.user_1.save()
+        post = Post.objects.create(author=self.user_1, title="Hi", body="body")
+        FollowedPost.objects.create(user=self.user_1, post=post)
+        Reply.objects.create(author=self.user_2, post=post, body="reply")
 
         call_command("send_forum_email_digests")
 
         send_email.assert_not_called()
 
     def test_no_email_sent_to_banned_user(self, send_email):
-        self.alice.is_active = False
-        self.alice.save()
-        post = Post.objects.create(author=self.alice, title="Hi", body="body")
-        FollowedPost.objects.create(user=self.alice, post=post)
-        Reply.objects.create(author=self.bob, post=post, body="reply")
+        self.user_1.is_active = False
+        self.user_1.save()
+        post = Post.objects.create(author=self.user_1, title="Hi", body="body")
+        FollowedPost.objects.create(user=self.user_1, post=post)
+        Reply.objects.create(author=self.user_2, post=post, body="reply")
 
         call_command("send_forum_email_digests")
 
         send_email.assert_not_called()
 
     def test_user_without_notifications_gets_weekly_digest(self, send_email):
-        self.alice.last_email_digest_date = timezone.now() - timedelta(days=8)
-        self.alice.save()
-        Post.objects.create(author=self.bob, title="Fresh thread", body="unrelated to alice")
+        self.user_1.last_email_digest_date = timezone.now() - timedelta(days=8)
+        self.user_1.save()
+        Post.objects.create(author=self.user_2, title="Fresh thread", body="unrelated to alice")
 
         call_command("send_forum_email_digests")
 
@@ -92,9 +95,9 @@ class SendForumDigestCommandTests(TestCase):
         self.assertIn("Fresh thread", body)
 
     def test_no_weekly_digest_if_no_new_posts_in_a_week(self, send_email):
-        self.alice.last_email_digest_date = timezone.now() - timedelta(days=8)
-        self.alice.save()
-        stale = Post.objects.create(author=self.bob, title="Old thread", body="old")
+        self.user_1.last_email_digest_date = timezone.now() - timedelta(days=8)
+        self.user_1.save()
+        stale = Post.objects.create(author=self.user_2, title="Old thread", body="old")
 
         Post.objects.filter(pk=stale.pk).update(creation_date=timezone.now() - timedelta(days=10))
 
@@ -103,21 +106,21 @@ class SendForumDigestCommandTests(TestCase):
         send_email.assert_not_called()
 
     def test_no_weekly_digest_if_already_sent_2_days_ago(self, send_email):
-        self.alice.last_email_digest_date = timezone.now() - timedelta(days=2)
-        self.alice.save()
-        Post.objects.create(author=self.bob, title="Fresh thread", body="unrelated to alice")
+        self.user_1.last_email_digest_date = timezone.now() - timedelta(days=2)
+        self.user_1.save()
+        Post.objects.create(author=self.user_2, title="Fresh thread", body="unrelated to alice")
 
         call_command("send_forum_email_digests")
 
         send_email.assert_not_called()
 
     def test_body_contains_replies_and_posts_sections(self, send_email):
-        self.alice.last_email_digest_date = timezone.now() - timedelta(days=8)
-        self.alice.save()
-        followed = Post.objects.create(author=self.alice, title="My thread", body="body")
-        FollowedPost.objects.create(user=self.alice, post=followed)
-        Reply.objects.create(author=self.bob, post=followed, body="a reply")
-        Post.objects.create(author=self.bob, title="Fresh thread", body="unrelated")
+        self.user_1.last_email_digest_date = timezone.now() - timedelta(days=8)
+        self.user_1.save()
+        followed = Post.objects.create(author=self.user_1, title="My thread", body="body")
+        FollowedPost.objects.create(user=self.user_1, post=followed)
+        Reply.objects.create(author=self.user_2, post=followed, body="a reply")
+        Post.objects.create(author=self.user_2, title="Fresh thread", body="unrelated")
 
         call_command("send_forum_email_digests")
 
@@ -130,21 +133,21 @@ class SendForumDigestCommandTests(TestCase):
         self.assertIn("Fresh thread", body)
 
     def test_last_email_digest_date_is_updated(self, send_email):
-        post = Post.objects.create(author=self.alice, title="Hello", body="body")
-        FollowedPost.objects.create(user=self.alice, post=post)
-        Reply.objects.create(author=self.bob, post=post, body="reply!")
+        post = Post.objects.create(author=self.user_1, title="Hello", body="body")
+        FollowedPost.objects.create(user=self.user_1, post=post)
+        Reply.objects.create(author=self.user_2, post=post, body="reply!")
         before = timezone.now()
 
         call_command("send_forum_email_digests")
 
-        self.alice.refresh_from_db()
-        self.assertIsNotNone(self.alice.last_email_digest_date)
-        self.assertGreaterEqual(self.alice.last_email_digest_date, before)
+        self.user_1.refresh_from_db()
+        self.assertIsNotNone(self.user_1.last_email_digest_date)
+        self.assertGreaterEqual(self.user_1.last_email_digest_date, before)
 
     def test_notifications_off_url_in_email_disables_notifications(self, send_email):
-        post = Post.objects.create(author=self.alice, title="Hello", body="body")
-        FollowedPost.objects.create(user=self.alice, post=post)
-        Reply.objects.create(author=self.bob, post=post, body="reply!")
+        post = Post.objects.create(author=self.user_1, title="Hello", body="body")
+        FollowedPost.objects.create(user=self.user_1, post=post)
+        Reply.objects.create(author=self.user_2, post=post, body="reply!")
 
         call_command("send_forum_email_digests")
 
@@ -157,15 +160,15 @@ class SendForumDigestCommandTests(TestCase):
         response = self.client.post(parsed.path, params)
 
         self.assertEqual(response.status_code, 200)
-        self.alice.refresh_from_db()
-        self.assertFalse(self.alice.email_notifications)
+        self.user_1.refresh_from_db()
+        self.assertFalse(self.user_1.email_notifications)
 
     def test_disable_email_digests_skips_non_staff(self, send_email):
         with self.captureOnCommitCallbacks(execute=True):
             ForumAdminSettings(disable_email_digests=True).save()
-        post = Post.objects.create(author=self.alice, title="Hello", body="body")
-        FollowedPost.objects.create(user=self.alice, post=post)
-        Reply.objects.create(author=self.bob, post=post, body="reply!")
+        post = Post.objects.create(author=self.user_1, title="Hello", body="body")
+        FollowedPost.objects.create(user=self.user_1, post=post)
+        Reply.objects.create(author=self.user_2, post=post, body="reply!")
 
         call_command("send_forum_email_digests")
 
@@ -174,11 +177,11 @@ class SendForumDigestCommandTests(TestCase):
     def test_disable_email_digests_still_sends_to_staff(self, send_email):
         with self.captureOnCommitCallbacks(execute=True):
             ForumAdminSettings(disable_email_digests=True).save()
-        self.alice.is_staff = True
-        self.alice.save()
-        post = Post.objects.create(author=self.alice, title="Hello", body="body")
-        FollowedPost.objects.create(user=self.alice, post=post)
-        Reply.objects.create(author=self.bob, post=post, body="reply!")
+        self.user_1.is_staff = True
+        self.user_1.save()
+        post = Post.objects.create(author=self.user_1, title="Hello", body="body")
+        FollowedPost.objects.create(user=self.user_1, post=post)
+        Reply.objects.create(author=self.user_2, post=post, body="reply!")
 
         call_command("send_forum_email_digests")
 
@@ -187,10 +190,11 @@ class SendForumDigestCommandTests(TestCase):
 
 
 class UserTurnOffNotificationsViewTests(TestCase):
-    def setUp(self):
-        self.user = get_user_model().objects.create_user(username="alice", email_notifications=True)
-        self.token = get_follow_unfollow_token(self.user)
-        self.url = reverse("forum_turn_off_notifications")
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user(username="alice", email_notifications=True)
+        cls.token = get_follow_unfollow_token(cls.user)
+        cls.url = reverse("forum_turn_off_notifications")
 
     def test_get_renders_confirmation(self):
         response = self.client.get(self.url, {"user": "alice", "token": self.token})
@@ -225,13 +229,14 @@ class UserTurnOffNotificationsViewTests(TestCase):
 
 
 class PostUnfollowViewTests(TestCase):
-    def setUp(self):
-        self.user = get_user_model().objects.create_user(username="alice")
-        self.author = get_user_model().objects.create_user(username="bob")
-        self.post = Post.objects.create(author=self.author, title="Hello", body="body")
-        FollowedPost.objects.create(user=self.user, post=self.post)
-        self.token = get_follow_unfollow_token(self.user, self.post.pk)
-        self.url = reverse("forum_unfollow_post", args=[self.post.pk])
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user(username="alice")
+        cls.author = get_user_model().objects.create_user(username="bob")
+        cls.post = Post.objects.create(author=cls.author, title="Hello", body="body")
+        FollowedPost.objects.create(user=cls.user, post=cls.post)
+        cls.token = get_follow_unfollow_token(cls.user, cls.post.pk)
+        cls.url = reverse("forum_unfollow_post", args=[cls.post.pk])
 
     def test_post_with_valid_token_deletes_follow(self):
         response = self.client.post(self.url, {"user": "alice", "token": self.token})
@@ -267,9 +272,12 @@ class PostUnfollowViewTests(TestCase):
 
 
 class NewPostAutoFollowTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user(username="alice", password="pw")
+
     def test_creating_a_post_auto_follows_for_the_author(self):
-        user = get_user_model().objects.create_user(username="alice", password="pw")
-        self.client.force_login(user)
+        self.client.force_login(self.user)
 
         self.client.post(
             reverse("forum_new_post"),
@@ -277,11 +285,10 @@ class NewPostAutoFollowTests(TestCase):
         )
 
         post = Post.objects.get(title="Hello there")
-        self.assertTrue(FollowedPost.objects.filter(user=user, post=post).exists())
+        self.assertTrue(FollowedPost.objects.filter(user=self.user, post=post).exists())
 
     def test_creating_a_post_without_follow_does_not_create_a_follow(self):
-        user = get_user_model().objects.create_user(username="alice", password="pw")
-        self.client.force_login(user)
+        self.client.force_login(self.user)
 
         self.client.post(
             reverse("forum_new_post"),
@@ -289,4 +296,4 @@ class NewPostAutoFollowTests(TestCase):
         )
 
         post = Post.objects.get(title="Hello there")
-        self.assertFalse(FollowedPost.objects.filter(user=user, post=post).exists())
+        self.assertFalse(FollowedPost.objects.filter(user=self.user, post=post).exists())

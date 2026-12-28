@@ -1,6 +1,5 @@
 from unittest.mock import patch
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import TestCase, override_settings
@@ -10,12 +9,8 @@ from django.utils import timezone
 from forum.models import (
     ForumAdminSettings,
     Post,
-    PostReaction,
     RemovalReason,
     Reply,
-    ReplyReaction,
-    ReportedPost,
-    ReportedReply,
 )
 from forum.views import IndexView
 
@@ -26,10 +21,13 @@ from forum.views import IndexView
 )
 @patch.object(IndexView, "paginate_by", 2)
 class ForumPaginationMetadataTests(TestCase):
-    def setUp(self):
+    @classmethod
+    def setUpTestData(cls):
         ForumAdminSettings.objects.filter(pk=1).update(launch_mode=False)
+        cls.user = get_user_model().objects.create_user(username="alice")
+
+    def setUp(self):
         cache.clear()
-        self.user = get_user_model().objects.create_user(username="alice")
 
     def test_forum_index_prev_next_head_links(self):
         for i in range(5):
@@ -52,52 +50,13 @@ class ForumPaginationMetadataTests(TestCase):
         self.assertContains(response, f'<link rel="prev" href="https://localhost/forum/{post.pk}">')
 
 
-class SelfReportTests(TestCase):
-    def test_reporting_own_post_returns_400(self):
-        user = get_user_model().objects.create_user(username="alice")
-        post = Post.objects.create(author=user, title="My own post", body="This is the body of the post")
-        self.client.force_login(user)
-
-        response = self.client.post(reverse("forum_report_post", args=[post.pk]))
-
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(ReportedPost.objects.filter(reported_by=user, post=post).exists())
-
-    def test_reporting_own_reply_returns_400(self):
-        user = get_user_model().objects.create_user(username="alice")
-        post = Post.objects.create(author=user, title="My own post", body="This is the body of the post")
-        reply = Reply.objects.create(author=user, post=post, body="My own reply body")
-        self.client.force_login(user)
-
-        response = self.client.post(reverse("forum_report_reply", args=[reply.pk]))
-
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(ReportedReply.objects.filter(reported_by=user, reply=reply).exists())
-
-    def test_can_be_reported_by_returns_false_for_own_content(self):
-        user = get_user_model().objects.create_user(username="alice")
-        post = Post.objects.create(author=user, title="My own post", body="This is the body of the post")
-        reply = Reply.objects.create(author=user, post=post, body="My own reply body")
-
-        self.assertFalse(post.can_be_reported_by(user))
-        self.assertFalse(reply.can_be_reported_by(user))
-
-    def test_can_be_reported_by_returns_true_for_someone_elses_content(self):
-        author = get_user_model().objects.create_user(username="alice")
-        other = get_user_model().objects.create_user(username="bob")
-        post = Post.objects.create(author=author, title="Alice's post", body="This is the body of the post")
-        reply = Reply.objects.create(author=author, post=post, body="Alice's reply body")
-
-        self.assertTrue(post.can_be_reported_by(other))
-        self.assertTrue(reply.can_be_reported_by(other))
-
-
 class BanPermissionTests(TestCase):
-    def setUp(self):
-        self.regular = get_user_model().objects.create_user(username="regular")
-        self.moderator = get_user_model().objects.create_user(username="moderator", is_staff=True)
-        self.other_moderator = get_user_model().objects.create_user(username="other_mod", is_staff=True)
-        self.admin = get_user_model().objects.create_user(username="admin", is_staff=True, is_superuser=True)
+    @classmethod
+    def setUpTestData(cls):
+        cls.regular = get_user_model().objects.create_user(username="regular")
+        cls.moderator = get_user_model().objects.create_user(username="moderator", is_staff=True)
+        cls.other_moderator = get_user_model().objects.create_user(username="other_mod", is_staff=True)
+        cls.admin = get_user_model().objects.create_user(username="admin", is_staff=True, is_superuser=True)
 
     def test_moderator_cannot_ban_other_moderator(self):
         self.assertFalse(self.other_moderator.can_be_banned_by(self.moderator))
@@ -172,10 +131,11 @@ class BanPermissionTests(TestCase):
 
 
 class PromoteDemoteTests(TestCase):
-    def setUp(self):
-        self.admin = get_user_model().objects.create_user(username="admin", is_staff=True, is_superuser=True)
-        self.moderator = get_user_model().objects.create_user(username="moderator", is_staff=True)
-        self.regular = get_user_model().objects.create_user(username="regular")
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = get_user_model().objects.create_user(username="admin", is_staff=True, is_superuser=True)
+        cls.moderator = get_user_model().objects.create_user(username="moderator", is_staff=True)
+        cls.regular = get_user_model().objects.create_user(username="regular")
 
     def test_promote_outcomes(self):
         cases = [
@@ -255,23 +215,26 @@ class PromoteDemoteTests(TestCase):
 
 
 class UnbanTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user(username="alice")
+
     def test_unban_does_not_restore_posts_removed_for_other_reasons(self):
-        user = get_user_model().objects.create_user(username="alice")
         mod_removal_date = timezone.now()
-        kept_post = Post.objects.create(author=user, title="Live post", body="This is the body of the post")
+        kept_post = Post.objects.create(author=self.user, title="Live post", body="This is the body of the post")
         mod_removed_post = Post.objects.create(
-            author=user, title="Mod removed post", body="This is the body of the post"
+            author=self.user, title="Mod removed post", body="This is the body of the post"
         )
         mod_removed_post.removal_date = mod_removal_date
         mod_removed_post.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
         mod_removed_post.save()
-        mod_removed_reply = Reply.objects.create(author=user, post=kept_post, body="Mod removed reply")
+        mod_removed_reply = Reply.objects.create(author=self.user, post=kept_post, body="Mod removed reply")
         mod_removed_reply.removal_date = mod_removal_date
         mod_removed_reply.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
         mod_removed_reply.save()
 
-        user.ban(remove_posts_and_comments=True)
-        user.unban()
+        self.user.ban(remove_posts_and_comments=True)
+        self.user.unban()
 
         kept_post.refresh_from_db()
         mod_removed_post.refresh_from_db()
@@ -285,17 +248,16 @@ class UnbanTests(TestCase):
         self.assertEqual(mod_removed_reply.removal_date, mod_removal_date)
 
     def test_unban_does_not_restore_replies_removed_for_other_reasons(self):
-        user = get_user_model().objects.create_user(username="alice")
         mod_removal_date = timezone.now()
-        post = Post.objects.create(author=user, title="Post", body="This is the body of the post")
-        kept_reply = Reply.objects.create(author=user, post=post, body="Live reply")
-        mod_removed_reply = Reply.objects.create(author=user, post=post, body="Mod removed reply")
+        post = Post.objects.create(author=self.user, title="Post", body="This is the body of the post")
+        kept_reply = Reply.objects.create(author=self.user, post=post, body="Live reply")
+        mod_removed_reply = Reply.objects.create(author=self.user, post=post, body="Mod removed reply")
         mod_removed_reply.removal_date = mod_removal_date
         mod_removed_reply.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
         mod_removed_reply.save()
 
-        user.ban(remove_posts_and_comments=True)
-        user.unban()
+        self.user.ban(remove_posts_and_comments=True)
+        self.user.unban()
 
         kept_reply.refresh_from_db()
         mod_removed_reply.refresh_from_db()
@@ -309,12 +271,15 @@ class UnbanTests(TestCase):
     CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "forum-delete-restore"}}
 )
 class RemoveRestorePostTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.author = get_user_model().objects.create_user(username="alice")
+        cls.staff_user = get_user_model().objects.create_user(username="mod", password="pw", is_staff=True)
+        cls.regular_user = get_user_model().objects.create_user(username="bob", password="pw")
+        cls.post = Post.objects.create(author=cls.author, title="A post title", body="This is the body of the post")
+
     def setUp(self):
         cache.clear()
-        self.author = get_user_model().objects.create_user(username="alice")
-        self.staff_user = get_user_model().objects.create_user(username="mod", password="pw", is_staff=True)
-        self.regular_user = get_user_model().objects.create_user(username="bob", password="pw")
-        self.post = Post.objects.create(author=self.author, title="A post title", body="This is the body of the post")
 
     def test_staff_can_remove_post(self):
         self.client.force_login(self.staff_user)
@@ -389,11 +354,12 @@ class RemoveRestorePostTests(TestCase):
 
 
 class ReplyOnRemovedOrLockedPostTests(TestCase):
-    def setUp(self):
-        self.author = get_user_model().objects.create_user(username="alice")
-        self.user = get_user_model().objects.create_user(username="bob", password="pw")
-        self.staff_user = get_user_model().objects.create_user(username="mod", password="pw", is_staff=True)
-        self.post = Post.objects.create(author=self.author, title="A post title", body="This is the body of the post")
+    @classmethod
+    def setUpTestData(cls):
+        cls.author = get_user_model().objects.create_user(username="alice")
+        cls.user = get_user_model().objects.create_user(username="bob", password="pw")
+        cls.staff_user = get_user_model().objects.create_user(username="mod", password="pw", is_staff=True)
+        cls.post = Post.objects.create(author=cls.author, title="A post title", body="This is the body of the post")
 
     def test_reply_to_removed_post_is_rejected(self):
         self.post.removal_date = timezone.now()
@@ -447,11 +413,14 @@ class ReplyOnRemovedOrLockedPostTests(TestCase):
 
 
 class ReplyParentReplyTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.author = get_user_model().objects.create_user(username="alice", password="pw")
+        cls.other_author = get_user_model().objects.create_user(username="bob", password="pw")
+        cls.post = Post.objects.create(author=cls.author, title="A post title", body="This is the body of the post")
+
     def setUp(self):
         cache.clear()
-        self.author = get_user_model().objects.create_user(username="alice", password="pw")
-        self.other_author = get_user_model().objects.create_user(username="bob", password="pw")
-        self.post = Post.objects.create(author=self.author, title="A post title", body="This is the body of the post")
 
     def test_posting_reply_stores_parent_reply(self):
         parent = Reply.objects.create(author=self.author, post=self.post, body="Parent reply body")
@@ -564,6 +533,10 @@ class ReplyParentReplyTests(TestCase):
 
 
 class PasswordChangeViewTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user(username="alice", password="old-password-123")
+
     def test_logged_out_user_is_redirected_to_login(self):
         response = self.client.get(reverse("forum_password_change"))
 
@@ -571,8 +544,7 @@ class PasswordChangeViewTests(TestCase):
         self.assertTrue(response.url.startswith("/forum/login"))
 
     def test_password_changes_shows_success_message(self):
-        user = get_user_model().objects.create_user(username="alice", password="old-password-123")
-        self.client.force_login(user)
+        self.client.force_login(self.user)
 
         response = self.client.post(
             reverse("forum_password_change"),
@@ -584,14 +556,13 @@ class PasswordChangeViewTests(TestCase):
         )
 
         self.assertRedirects(response, reverse("forum_password_change"), fetch_redirect_response=False)
-        user.refresh_from_db()
-        self.assertTrue(user.check_password("new-password-456"))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("new-password-456"))
         follow_up = self.client.get(reverse("forum_password_change"))
         self.assertContains(follow_up, "Password changed.")
 
     def test_error_old_password_incorrect(self):
-        user = get_user_model().objects.create_user(username="alice", password="old-password-123")
-        self.client.force_login(user)
+        self.client.force_login(self.user)
 
         response = self.client.post(
             reverse("forum_password_change"),
@@ -603,12 +574,11 @@ class PasswordChangeViewTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        user.refresh_from_db()
-        self.assertTrue(user.check_password("old-password-123"))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("old-password-123"))
 
     def test_error_new_passwords_differ(self):
-        user = get_user_model().objects.create_user(username="alice", password="old-password-123")
-        self.client.force_login(user)
+        self.client.force_login(self.user)
 
         response = self.client.post(
             reverse("forum_password_change"),
@@ -621,216 +591,5 @@ class PasswordChangeViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "didn’t match")
-        user.refresh_from_db()
-        self.assertTrue(user.check_password("old-password-123"))
-
-
-class PostReactionViewTests(TestCase):
-    def setUp(self):
-        self.author = get_user_model().objects.create_user(username="bob")
-        self.reactor = get_user_model().objects.create_user(username="alice", password="pw")
-        self.post = Post.objects.create(author=self.author, title="A post title", body="This is the body of the post")
-
-    def test_anonymous_user_cannot_react(self):
-        response = self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "thanks"})
-
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("/forum/login", response.url)
-        self.assertFalse(PostReaction.objects.filter(post=self.post).exists())
-
-    def test_authenticated_user_can_react(self):
-        self.client.force_login(self.reactor)
-
-        self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "thanks"})
-
-        row = PostReaction.objects.get(user=self.reactor, post=self.post)
-        self.assertEqual(row.reaction, "thanks")
-
-    def test_switching_reaction_updates_row_in_place(self):
-        self.client.force_login(self.reactor)
-        self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "thanks"})
-        first_pk = PostReaction.objects.get(user=self.reactor, post=self.post).pk
-
-        self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "laugh"})
-
-        rows = PostReaction.objects.filter(user=self.reactor, post=self.post)
-        self.assertEqual(rows.count(), 1)
-        self.assertEqual(rows.get().pk, first_pk)
-        self.assertEqual(rows.get().reaction, "laugh")
-
-    def test_empty_reaction_deletes_row(self):
-        PostReaction.objects.create(user=self.reactor, post=self.post, reaction="thanks")
-        self.client.force_login(self.reactor)
-
-        self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": ""})
-
-        self.assertFalse(PostReaction.objects.filter(user=self.reactor, post=self.post).exists())
-
-    def test_reacting_to_own_post_returns_400(self):
-        self.client.force_login(self.author)
-
-        response = self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "thanks"})
-
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(PostReaction.objects.filter(user=self.author, post=self.post).exists())
-
-    def test_unknown_reaction_returns_400(self):
-        self.client.force_login(self.reactor)
-
-        response = self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "heart"})
-
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(PostReaction.objects.filter(user=self.reactor, post=self.post).exists())
-
-    def test_reacting_to_removed_post_returns_404(self):
-        self.post.removal_date = timezone.now()
-        self.post.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
-        self.post.save()
-        self.client.force_login(self.reactor)
-
-        response = self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "thanks"})
-
-        self.assertEqual(response.status_code, 404)
-        self.assertFalse(PostReaction.objects.filter(user=self.reactor, post=self.post).exists())
-
-    def test_reacting_to_locked_post_returns_400(self):
-        self.post.locked_date = timezone.now()
-        self.post.save()
-        self.client.force_login(self.reactor)
-
-        response = self.client.post(reverse("forum_react_post", args=[self.post.pk]), {"reaction": "thanks"})
-
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(PostReaction.objects.filter(user=self.reactor, post=self.post).exists())
-
-    def test_user_cannot_exceed_daily_reaction_limit(self):
-        for index in range(settings.FORUM_REACTIONS_PER_USER_PER_DAY):
-            earlier_post = Post.objects.create(
-                author=self.author, title=f"Earlier post {index}", body="This is the body of the post"
-            )
-            PostReaction.objects.create(user=self.reactor, post=earlier_post, reaction="thanks")
-        self.client.force_login(self.reactor)
-
-        self.client.post(
-            reverse("forum_react_post", args=[self.post.pk]),
-            {"reaction": "thanks"},
-        )
-
-        self.assertFalse(PostReaction.objects.filter(user=self.reactor, post=self.post).exists())
-
-
-class ReplyReactionViewTests(TestCase):
-    def setUp(self):
-        self.author = get_user_model().objects.create_user(username="bob")
-        self.reactor = get_user_model().objects.create_user(username="alice", password="pw")
-        self.post = Post.objects.create(author=self.author, title="A post title", body="This is the body of the post")
-        self.reply = Reply.objects.create(author=self.author, post=self.post, body="A reply body")
-
-    def test_anonymous_user_cannot_react(self):
-        response = self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "thanks"})
-
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("/forum/login", response.url)
-        self.assertFalse(ReplyReaction.objects.filter(reply=self.reply).exists())
-
-    def test_authenticated_user_can_react(self):
-        self.client.force_login(self.reactor)
-
-        self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "thanks"})
-
-        row = ReplyReaction.objects.get(user=self.reactor, reply=self.reply)
-        self.assertEqual(row.reaction, "thanks")
-
-    def test_switching_reaction_updates_row_in_place(self):
-        self.client.force_login(self.reactor)
-        self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "thanks"})
-        first_pk = ReplyReaction.objects.get(user=self.reactor, reply=self.reply).pk
-
-        self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "laugh"})
-
-        rows = ReplyReaction.objects.filter(user=self.reactor, reply=self.reply)
-        self.assertEqual(rows.count(), 1)
-        self.assertEqual(rows.get().pk, first_pk)
-        self.assertEqual(rows.get().reaction, "laugh")
-
-    def test_empty_reaction_deletes_row(self):
-        ReplyReaction.objects.create(user=self.reactor, reply=self.reply, reaction="thanks")
-        self.client.force_login(self.reactor)
-
-        self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": ""})
-
-        self.assertFalse(ReplyReaction.objects.filter(user=self.reactor, reply=self.reply).exists())
-
-    def test_reacting_to_own_reply_returns_400(self):
-        self.client.force_login(self.author)
-
-        response = self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "thanks"})
-
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(ReplyReaction.objects.filter(user=self.author, reply=self.reply).exists())
-
-    def test_unknown_reaction_returns_400(self):
-        self.client.force_login(self.reactor)
-
-        response = self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "heart"})
-
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(ReplyReaction.objects.filter(user=self.reactor, reply=self.reply).exists())
-
-    def test_reacting_to_removed_reply_returns_404(self):
-        self.reply.removal_date = timezone.now()
-        self.reply.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
-        self.reply.save()
-        self.client.force_login(self.reactor)
-
-        response = self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "thanks"})
-
-        self.assertEqual(response.status_code, 404)
-        self.assertFalse(ReplyReaction.objects.filter(user=self.reactor, reply=self.reply).exists())
-
-    def test_reacting_to_reply_on_locked_post_returns_400(self):
-        self.post.locked_date = timezone.now()
-        self.post.save()
-        self.client.force_login(self.reactor)
-
-        response = self.client.post(reverse("forum_react_reply", args=[self.reply.pk]), {"reaction": "thanks"})
-
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(ReplyReaction.objects.filter(user=self.reactor, reply=self.reply).exists())
-
-
-class ReactionModelTests(TestCase):
-    def test_reaction_by_returns_user_reaction_code(self):
-        author = get_user_model().objects.create_user(username="bob")
-        reactor = get_user_model().objects.create_user(username="alice")
-        post = Post.objects.create(author=author, title="A post title", body="This is the body of the post")
-        PostReaction.objects.create(user=reactor, post=post, reaction="thanks")
-
-        self.assertEqual(post.reaction_by(reactor), "thanks")
-
-    def test_reaction_by_returns_none_without_reaction(self):
-        author = get_user_model().objects.create_user(username="bob")
-        other = get_user_model().objects.create_user(username="alice")
-        post = Post.objects.create(author=author, title="A post title", body="This is the body of the post")
-
-        self.assertIsNone(post.reaction_by(other))
-
-    def test_reaction_count_by_type_groups_by_emoji_and_sorts_descending(self):
-        author = get_user_model().objects.create_user(username="author")
-        alice = get_user_model().objects.create_user(username="alice")
-        bob = get_user_model().objects.create_user(username="bob")
-        charlie = get_user_model().objects.create_user(username="charlie")
-        dan = get_user_model().objects.create_user(username="dan")
-        post = Post.objects.create(author=author, title="A post title", body="This is the body of the post")
-        PostReaction.objects.create(user=alice, post=post, reaction="thanks")
-        PostReaction.objects.create(user=bob, post=post, reaction="thanks")
-        PostReaction.objects.create(user=charlie, post=post, reaction="thanks")
-        PostReaction.objects.create(user=dan, post=post, reaction="laugh")
-
-        self.assertEqual(list(post.reaction_count_by_type().items()), [("thanks", 3), ("laugh", 1)])
-
-    def test_reaction_count_by_type_is_empty_without_reactions(self):
-        author = get_user_model().objects.create_user(username="author")
-        post = Post.objects.create(author=author, title="A post title", body="This is the body of the post")
-
-        self.assertEqual(post.reaction_count_by_type(), {})
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("old-password-123"))

@@ -15,12 +15,15 @@ from forum.views import IndexView
 )
 @patch.object(IndexView, "paginate_by", 2)
 class ForumCacheTests(TestCase):
-    def setUp(self):
+    @classmethod
+    def setUpTestData(cls):
         ForumAdminSettings.objects.filter(pk=1).update(launch_mode=False)
+        cls.user = get_user_model().objects.create_user(username="alice")
+        cls.post = Post.objects.create(author=cls.user, title="Original title", body="Original body")
+        cls.url = reverse("forum_post", args=[cls.post.pk])
+
+    def setUp(self):
         cache.clear()
-        self.user = get_user_model().objects.create_user(username="alice")
-        self.post = Post.objects.create(author=self.user, title="Original title", body="Original body")
-        self.url = reverse("forum_post", args=[self.post.pk])
 
     def test_anonymous_response_is_cached(self):
         first = self.client.get(self.url)
