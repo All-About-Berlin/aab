@@ -34,17 +34,17 @@ If you just [moved to Germany](/guides/moving-to-berlin), German classes can hel
 
 ### To study in Berlin
 
-Some German universities have programmes in English, but most are only in German. If you want to study in German, you must speak German at a B1 to C1 level. You might need an official language certificate[^0] to enrol in university.
+Some German universities have programmes in English, but most are only in German. To study in German, you must speak German at a [[B1]] to [[C1]] level. You might need an official language certificate[^0] to enrol in university.
 
 **Useful link:** [Search for university programmes in English](https://www2.daad.de/deutschland/studienangebote/international-programmes/en/) - DAAD
 
 ### To get your permanent residence
 
-To [apply for a permanent residence](/guides/permanent-residence), you need a B1 language test certificate.[^1] If you have a [[Blue Card]], you only need an A1 certificate.
+To [apply for a permanent residence](/guides/permanent-residence), you need a [[B1]] language test certificate.[^1] If you have a [[Blue Card]], you only need an [[A1]] certificate.
 
 ### To get German citizenship
 
-To apply for German citizenship, you need a B1 language test certificate. If you speak German at a C1 level, you can get German citizenship 2 years earlier.[^2]
+To apply for German citizenship, you need a [[B1]] language test certificate.
 
 ## How long does it take to learn German?
 
@@ -235,7 +235,6 @@ I use [DeepL](https://www.deepl.com/en/translator) to translate longer texts. It
 
 [^0]: [mygermanuniversity.com](https://www.mygermanuniversity.com/articles/language-requirements-german), [studying-in-germany.org](https://www.studying-in-germany.org/proof-of-language-proficiency-german-english/)
 [^1]: [berlin.de](https://service.berlin.de/dienstleistung/121864/)
-[^2]: [berlin.de](https://service.berlin.de/dienstleistung/318998/)
 [^3]: [coe.int](https://www.coe.int/en/web/common-european-framework-reference-languages/table-3-cefr-3.3-common-reference-levels-qualitative-aspects-of-spoken-language-use), [goethe.de](https://www.goethe.de/ins/gb/en/spr/kon/stu.html)
 [^4]: [Quora](https://www.quora.com/Do-all-native-speakers-speak-their-native-languages-at-C2-level)
 [^5]: [Wikipedia](https://de.wikipedia.org/wiki/Unterrichtseinheit)
