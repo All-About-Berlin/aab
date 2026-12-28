@@ -295,6 +295,7 @@ class Post(BaseEntry):
 
     class Meta:
         verbose_name_plural = "posts"
+        indexes = [models.Index(fields=["author", "creation_date"])]
 
 
 class Reply(BaseEntry):
@@ -341,6 +342,7 @@ class Reply(BaseEntry):
     class Meta:
         ordering = ["creation_date"]
         verbose_name_plural = "replies"
+        indexes = [models.Index(fields=["author", "creation_date"])]
 
 
 class FollowedPost(models.Model):
