@@ -258,6 +258,7 @@ constants:
       template: buzer
       law: EStG
       section: 24b
+      subsection: Absatz 2 Satz 1
       desired_value: the Entlastungsbetrag for single parents (Alleinerziehende) in euros
       last_verified: 2026-12-01
   ENTLASTUNGSBETRAG_ALLEINERZIEHENDE_EXTRA_CHILD:
@@ -267,6 +268,7 @@ constants:
       template: buzer
       law: EStG
       section: 24b
+      subsection: Absatz 2 Satz 2
       desired_value: the additional Entlastungsbetrag per extra child (Erhöhungsbetrag) in euros
       last_verified: 2026-12-01
   CAPITAL_GAINS_TAX_RATE:
