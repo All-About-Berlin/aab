@@ -15,6 +15,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordChangeForm as BasePasswordChangeForm
 from django.core import signing
+from django.forms.utils import ErrorDict
 
 from forum.models import (
     BODY_MAX_LENGTH,
@@ -50,22 +51,30 @@ class MinimumSubmissionTimeMixin:
             initial=signing.dumps(time.time()),
         )
 
-    def clean(self) -> dict | None:
-        cleaned_data = super().clean()  # type: ignore[misc]
-        if settings.MINIMUM_FORM_SUBMISSION_TIME is None:
-            return cleaned_data
+    def full_clean(self) -> None:
+        # Check submission time early, because some forms have really slow clean()
+        # methods (e.g. because of password hashing)
 
-        token = self.cleaned_data.get("form_rendered_at", "")  # type: ignore[attr-defined]
+        if (
+            self.is_bound  # type: ignore[attr-defined]
+            and settings.MINIMUM_FORM_SUBMISSION_TIME is not None
+            and self.was_submitted_too_fast()
+        ):
+            self._errors = ErrorDict(renderer=self.renderer)  # type: ignore[attr-defined]
+            self.cleaned_data = {}
 
-        # Deliberately vague errors. Don't tell bots how to get past this test
+            # Deliberately vague errors. Don't tell bots how to get past this test
+            self.add_error(None, "An error occured. Please try again.")
+            return
+        super().full_clean()  # type: ignore[misc]
+
+    def was_submitted_too_fast(self) -> bool:
+        token = self.data.get("form_rendered_at", "")  # type: ignore[attr-defined]
         try:
             rendered_at = signing.loads(token)
-        except signing.BadSignature as error:
-            raise forms.ValidationError("An error occured. Please try again.") from error
-        submission_duration = timedelta(seconds=time.time() - rendered_at)
-        if submission_duration < settings.MINIMUM_FORM_SUBMISSION_TIME:
-            raise forms.ValidationError("An error occured. Please try again.")
-        return cleaned_data
+        except signing.BadSignature:
+            return True
+        return timedelta(seconds=time.time() - rendered_at) < settings.MINIMUM_FORM_SUBMISSION_TIME
 
 
 class LoginForm(MinimumSubmissionTimeMixin, StripPlaceholdersMixin, BaseLoginForm):
