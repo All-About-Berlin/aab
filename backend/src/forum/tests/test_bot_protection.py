@@ -110,8 +110,8 @@ class IpLocationTests(TestCase):
         self.client.post(
             reverse("account_signup"),
             {
-                "email": "alice@example.com",
-                "username": "alice",
+                "email": "newcomer@example.com",
+                "username": "newcomer",
                 "password1": "abc123",
                 "password2": "abc123",
             },
@@ -119,16 +119,18 @@ class IpLocationTests(TestCase):
             HTTP_CF_IPCOUNTRY="TR",
         )
 
-        user = get_user_model().objects.get(username="alice")
+        user = get_user_model().objects.get(username="newcomer")
         self.assertEqual(user.signup_ip_location, "TR")
 
     def test_login_saves_cloudflare_country_as_last_login_ip_location(self):
-        user = get_user_model().objects.create_user(username="alice", email="alice@example.com", password="abc123")
-        EmailAddress.objects.create(user=user, email="alice@example.com", verified=True, primary=True)
+        user = get_user_model().objects.create_user(
+            username="loginuser", email="loginuser@example.com", password="abc123"
+        )
+        EmailAddress.objects.create(user=user, email="loginuser@example.com", verified=True, primary=True)
 
         self.client.post(
             reverse("account_login"),
-            {"login": "alice", "password": "abc123"},
+            {"login": "loginuser", "password": "abc123"},
             HTTP_X_REAL_IP="2.3.4.5",
             HTTP_CF_IPCOUNTRY="IN",
         )
@@ -391,7 +393,7 @@ class RateLimitTests(TestCase):
             {"title": "One more post", "category": "other", "body": "This is the body of the post"},
         )
 
-        self.assertContains(response, f"You can post {limit} times per day.")
+        self.assertContains(response, f"You can post {limit} times per day.", status_code=429)
         self.assertEqual(Post.objects.filter(author=user).count(), limit)
 
     def test_user_daily_post_limit_resets_after_24_hours(self):
@@ -422,7 +424,7 @@ class RateLimitTests(TestCase):
             {"title": "One more post", "category": "other", "body": "This is the body of the post"},
         )
 
-        self.assertContains(response, "New users can post once per hour.")
+        self.assertContains(response, "New users can post once per hour.", status_code=429)
         self.assertEqual(Post.objects.filter(author=user).count(), limit)
 
     def test_new_user_hourly_post_limit_resets_after_1_hour(self):
@@ -453,7 +455,7 @@ class RateLimitTests(TestCase):
             {"title": "One more post", "category": "other", "body": "This is the body of the post"},
         )
 
-        self.assertContains(response, f"New users can post {limit} times a day.")
+        self.assertContains(response, f"New users can post {limit} times a day.", status_code=429)
         self.assertEqual(Post.objects.filter(author=user).count(), limit)
 
     def test_new_user_daily_post_limit_resets_after_24_hours(self):
@@ -490,7 +492,7 @@ class RateLimitTests(TestCase):
             {"body": "One more reply from alice"},
         )
 
-        self.assertContains(response, f"You can reply {daily_limit} times per day.")
+        self.assertContains(response, f"You can reply {daily_limit} times per day.", status_code=429)
         self.assertEqual(Reply.objects.filter(author=user).count(), daily_limit)
 
     def test_user_daily_reply_limit_resets_after_24_hours(self):
@@ -529,7 +531,7 @@ class RateLimitTests(TestCase):
             {"body": "One more reply from alice"},
         )
 
-        self.assertContains(response, f"New users can reply {hourly_limit} times per hour.")
+        self.assertContains(response, f"New users can reply {hourly_limit} times per hour.", status_code=429)
         self.assertEqual(Reply.objects.filter(author=user).count(), hourly_limit)
 
     def test_new_user_hourly_reply_limit_resets_after_1_hour(self):

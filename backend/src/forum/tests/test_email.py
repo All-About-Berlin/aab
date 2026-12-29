@@ -19,6 +19,7 @@ from forum.views import get_follow_unfollow_token
 class SendForumDigestCommandTests(TestCase):
     @classmethod
     def setUpTestData(cls):
+        Post.objects.all().delete()  # Post created by one of the migrations
         cls.user_1 = get_user_model().objects.create_user(username="alice", email="alice@example.com")
         cls.user_2 = get_user_model().objects.create_user(username="bob", email="bob@example.com")
 
