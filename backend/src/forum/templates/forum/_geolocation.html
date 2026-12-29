@@ -10,6 +10,6 @@
 {% if user.is_staff and country and country.code != 'DE' %}
 	<span title="{{ prefix }} {{ country.name }}. IP address: {{ ip }}">
 		<i class="icon location" aria-hidden="true"></i>
-		{{ country.code if compact else country.name }}
+		{{ country.code if compact|default else country.name }}
 	</span>
 {% endif %}
