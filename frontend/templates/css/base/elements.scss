@@ -98,6 +98,8 @@ h1 + .article-body{
     border-top: var(--b-box);
 }
 .article-body{
+    overflow-wrap: anywhere;
+
     > :last-child{margin-bottom: 0}
 
     > * + h2{
