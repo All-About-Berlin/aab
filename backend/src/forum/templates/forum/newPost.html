@@ -20,6 +20,7 @@
 	{% if user.can_post() %}
 		<form method="post" action="{{ url('forum_new_post') }}">
 			{{ csrf_input }}
+			{% for field in form.hidden_fields() %}{{ field }}{% endfor %}
 			{% for error in form.non_field_errors() %}
 				<p class="notice error" role="alert">{{ error }}</p>
 			{% endfor %}

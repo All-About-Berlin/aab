@@ -16,6 +16,7 @@
 		</nav>
 	</div>
 	{{ csrf_input }}
+	{% for field in form.hidden_fields() %}{{ field }}{% endfor %}
 	{% include "forum/_messages.html" %}
 	<div class="form-group">
 		<label for="{{ form.email.id_for_label }}">Email address</label>

@@ -1,6 +1,9 @@
+import time
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core import signing
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -353,6 +356,7 @@ class RemoveRestorePostTests(TestCase):
         self.assertEqual(anonymous_view.status_code, 410)
 
 
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=None)
 class ReplyOnRemovedOrLockedPostTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -412,6 +416,7 @@ class ReplyOnRemovedOrLockedPostTests(TestCase):
         self.assertContains(response, "This post was removed by a moderator.")
 
 
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=None)
 class ReplyParentReplyTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -531,7 +536,20 @@ class ReplyParentReplyTests(TestCase):
         self.assertContains(response, f'id="reply-{child.pk}"')
         self.assertContains(response, "This reply was removed by a moderator.")
 
+    @override_settings(MINIMUM_FORM_SUBMISSION_TIME=timedelta(milliseconds=300))
+    def test_fast_submissions_rejected(self):
+        self.client.force_login(self.other_author)
 
+        response = self.client.post(
+            reverse("forum_post", args=[self.post.pk]),
+            {"body": "This is a reply", "form_rendered_at": signing.dumps(time.time())},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Reply.objects.filter(post=self.post, author=self.other_author).exists())
+
+
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=None)
 class PasswordChangeViewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -593,3 +611,43 @@ class PasswordChangeViewTests(TestCase):
         self.assertContains(response, "didn’t match")
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("old-password-123"))
+
+    @override_settings(MINIMUM_FORM_SUBMISSION_TIME=timedelta(milliseconds=300))
+    def test_fast_submissions_rejected(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("forum_password_change"),
+            {
+                "old_password": "old-password-123",
+                "new_password1": "new-password-456",
+                "new_password2": "new-password-456",
+                "form_rendered_at": signing.dumps(time.time()),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("old-password-123"))
+
+
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=timedelta(milliseconds=300))
+class UserFlairSubmissionTimeTests(TestCase):
+    def test_fast_submissions_rejected(self):
+        admin = get_user_model().objects.create_user(username="admin", is_staff=True, is_superuser=True)
+        target = get_user_model().objects.create_user(username="bob", full_name="")
+        self.client.force_login(admin)
+
+        self.client.post(
+            reverse("forum_edit_user_flair", args=["bob"]),
+            {
+                "full_name": "Robert",
+                "flair": "",
+                "flair_url": "",
+                "description": "",
+                "form_rendered_at": signing.dumps(time.time()),
+            },
+        )
+
+        target.refresh_from_db()
+        self.assertEqual(target.full_name, "")

@@ -1,3 +1,6 @@
+import time
+from datetime import timedelta
+
 from allauth.account import app_settings as allauth_account_settings
 from allauth.account.forms import (
     LoginForm as BaseLoginForm,
@@ -8,8 +11,10 @@ from allauth.account.forms import (
 from allauth.account.models import EmailAddress
 from disposable_email_domains import blocklist
 from django import forms
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordChangeForm as BasePasswordChangeForm
+from django.core import signing
 
 from forum.models import (
     BODY_MAX_LENGTH,
@@ -30,11 +35,44 @@ class StripPlaceholdersMixin:
             field.widget.attrs.pop("placeholder", None)
 
 
-class LoginForm(StripPlaceholdersMixin, BaseLoginForm):
+class MinimumSubmissionTimeMixin:
+    """
+    Rejects forms that are submitted too fast
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if settings.MINIMUM_FORM_SUBMISSION_TIME is None:
+            return
+        self.fields["form_rendered_at"] = forms.CharField(  # type: ignore[attr-defined]
+            widget=forms.HiddenInput(),
+            required=False,
+            initial=signing.dumps(time.time()),
+        )
+
+    def clean(self) -> dict | None:
+        cleaned_data = super().clean()  # type: ignore[misc]
+        if settings.MINIMUM_FORM_SUBMISSION_TIME is None:
+            return cleaned_data
+
+        token = self.cleaned_data.get("form_rendered_at", "")  # type: ignore[attr-defined]
+
+        # Deliberately vague errors. Don't tell bots how to get past this test
+        try:
+            rendered_at = signing.loads(token)
+        except signing.BadSignature as error:
+            raise forms.ValidationError("An error occured. Please try again.") from error
+        submission_duration = timedelta(seconds=time.time() - rendered_at)
+        if submission_duration < settings.MINIMUM_FORM_SUBMISSION_TIME:
+            raise forms.ValidationError("An error occured. Please try again.")
+        return cleaned_data
+
+
+class LoginForm(MinimumSubmissionTimeMixin, StripPlaceholdersMixin, BaseLoginForm):
     pass
 
 
-class SignupForm(StripPlaceholdersMixin, BaseSignupForm):
+class SignupForm(MinimumSubmissionTimeMixin, StripPlaceholdersMixin, BaseSignupForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         password_min_length = allauth_account_settings.PASSWORD_MIN_LENGTH
@@ -57,15 +95,15 @@ class SignupForm(StripPlaceholdersMixin, BaseSignupForm):
         return email
 
 
-class ResetPasswordForm(StripPlaceholdersMixin, BaseResetPasswordForm):
+class ResetPasswordForm(MinimumSubmissionTimeMixin, StripPlaceholdersMixin, BaseResetPasswordForm):
     pass
 
 
-class ResetPasswordKeyForm(StripPlaceholdersMixin, BaseResetPasswordKeyForm):
+class ResetPasswordKeyForm(MinimumSubmissionTimeMixin, StripPlaceholdersMixin, BaseResetPasswordKeyForm):
     pass
 
 
-class PasswordChangeForm(BasePasswordChangeForm):
+class PasswordChangeForm(MinimumSubmissionTimeMixin, BasePasswordChangeForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["old_password"].label = "Current password"
@@ -76,7 +114,7 @@ class PasswordChangeForm(BasePasswordChangeForm):
 BODY_WIDGET_ATTRS = {"minlength": BODY_MIN_LENGTH, "maxlength": BODY_MAX_LENGTH}
 
 
-class ReplyForm(forms.ModelForm):
+class ReplyForm(MinimumSubmissionTimeMixin, forms.ModelForm):
     follow_post = forms.BooleanField(required=False, initial=True)
 
     class Meta:
@@ -91,7 +129,7 @@ class ReplyForm(forms.ModelForm):
         }
 
 
-class PostForm(forms.ModelForm):
+class PostForm(MinimumSubmissionTimeMixin, forms.ModelForm):
     follow_post = forms.BooleanField(required=False, initial=True)
 
     class Meta:
@@ -106,7 +144,7 @@ class PostForm(forms.ModelForm):
         self.fields["category"].choices = sorted(self.fields["category"].choices, key=lambda choice: str(choice[1]))
 
 
-class SettingsForm(forms.ModelForm):
+class SettingsForm(MinimumSubmissionTimeMixin, forms.ModelForm):
     email = forms.EmailField(required=True)
 
     class Meta:
@@ -127,14 +165,14 @@ class SettingsForm(forms.ModelForm):
         return email
 
 
-class UserFlairForm(forms.ModelForm):
+class UserFlairForm(MinimumSubmissionTimeMixin, forms.ModelForm):
     class Meta:
         model = get_user_model()
         fields = ["full_name", "flair", "flair_url", "description"]
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
 
-class AdminSettingsForm(forms.ModelForm):
+class AdminSettingsForm(MinimumSubmissionTimeMixin, forms.ModelForm):
     class Meta:
         model = ForumAdminSettings
         fields = [

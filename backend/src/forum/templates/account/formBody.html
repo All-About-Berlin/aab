@@ -1,7 +1,8 @@
 {% for error in form.non_field_errors() %}
 	<p class="notice error" role="alert">{{ error }}</p>
 {% endfor %}
-{% for field in form %}
+{% for field in form.hidden_fields() %}{{ field }}{% endfor %}
+{% for field in form.visible_fields() %}
 	<div class="form-group {% if field.errors %}show-errors{% endif %}">
 		{% if field.field.widget.input_type == "checkbox" %}
 			<label class="checkbox">

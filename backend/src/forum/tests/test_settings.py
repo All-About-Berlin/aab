@@ -1,6 +1,9 @@
+import time
 from datetime import timedelta
 
+from allauth.account.models import EmailAddress
 from django.contrib.auth import get_user_model
+from django.core import signing
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -34,6 +37,7 @@ class ForumAdminSettingsSingletonTests(TestCase):
 
 @override_settings(
     CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "admin-settings-view"}},
+    MINIMUM_FORM_SUBMISSION_TIME=None,
 )
 class AdminSettingsViewTests(TestCase):
     @classmethod
@@ -95,6 +99,18 @@ class AdminSettingsViewTests(TestCase):
         self.assertFalse(settings_row.readonly_new_users)
         self.assertFalse(settings_row.disable_email_digests)
 
+    @override_settings(MINIMUM_FORM_SUBMISSION_TIME=timedelta(milliseconds=300))
+    def test_fast_submissions_rejected(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.post(
+            reverse("forum_admin_settings"),
+            {"disable_signup": "on", "form_rendered_at": signing.dumps(time.time())},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(ForumAdminSettings.objects.filter(disable_signup=True).exists())
+
 
 class AdminSettingsLinkVisibilityTests(TestCase):
     @classmethod
@@ -140,6 +156,7 @@ class AdminSettingsLinkVisibilityTests(TestCase):
     CACHES={
         "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "lockdown-enforcement"}
     },
+    MINIMUM_FORM_SUBMISSION_TIME=None,
 )
 class LockdownEnforcementTests(TestCase):
     @classmethod
@@ -270,3 +287,24 @@ class LockdownEnforcementTests(TestCase):
         )
 
         self.assertFalse(get_user_model().objects.filter(username="dave").exists())
+
+
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=timedelta(milliseconds=300))
+class UserSettingsSubmissionTimeTests(TestCase):
+    def test_fast_submissions_rejected(self):
+        user = get_user_model().objects.create_user(username="alice", email="alice@example.com", password="pw")
+        EmailAddress.objects.create(user=user, email="alice@example.com", verified=True, primary=True)
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("forum_settings"),
+            {
+                "email": "new-email@example.com",
+                "email_notifications": True,
+                "form_rendered_at": signing.dumps(time.time()),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        user.refresh_from_db()
+        self.assertEqual(user.email, "alice@example.com")

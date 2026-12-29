@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 import os
 import sys
@@ -100,6 +100,8 @@ FORUM_SIGNUPS_PER_IP_PER_HOUR = 3
 FORUM_SIGNUPS_PER_IP_PER_DAY = 5
 FORUM_REPORTS_PER_USER_PER_DAY = 10
 FORUM_REACTIONS_PER_USER_PER_DAY = 30
+
+MINIMUM_FORM_SUBMISSION_TIME = timedelta(milliseconds=1500)
 
 AUTH_USER_MODEL = "forum.User"
 

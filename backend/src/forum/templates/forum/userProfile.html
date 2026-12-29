@@ -66,6 +66,7 @@
 	<form class="section" method="post" action="{{ url('forum_edit_user_flair', profile_user.username) }}">
 		<h2>Edit profile</h2>
 		{{ csrf_input }}
+		{% for field in flair_form.hidden_fields() %}{{ field }}{% endfor %}
 		{% include "forum/_messages.html" %}
 		<div class="form-group">
 			<label for="{{ flair_form.full_name.id_for_label }}">Full name</label>

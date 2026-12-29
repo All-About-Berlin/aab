@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlparse
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -271,6 +271,7 @@ class PostUnfollowViewTests(TestCase):
         self.assertFalse(FollowedPost.objects.filter(user=self.user, post=self.post).exists())
 
 
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=None)
 class NewPostAutoFollowTests(TestCase):
     @classmethod
     def setUpTestData(cls):

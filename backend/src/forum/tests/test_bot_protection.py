@@ -1,16 +1,20 @@
+import time
 from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core import signing
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from allauth.account.models import EmailAddress
 
+from forum.forms import ResetPasswordKeyForm
 from forum.models import Post, Reply, ReportedPost, ReportedReply
 
 
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=None)
 class AuthorIpTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -43,6 +47,7 @@ class AuthorIpTests(TestCase):
         self.assertEqual(reply.author_ip, "5.6.7.8")
 
 
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=None)
 class IpLocationTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -132,6 +137,7 @@ class IpLocationTests(TestCase):
         self.assertEqual(user.last_login_ip_location, "IN")
 
 
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=None)
 class SignupAndLoginIpTests(TestCase):
     def test_signup_saves_signup_ip(self):
         self.client.post(
@@ -173,7 +179,21 @@ class SignupAndLoginIpTests(TestCase):
         self.assertEqual(user.last_login_ip, "9.9.9.9")
         self.assertEqual(user.signup_ip, "1.2.3.4")
 
+    @override_settings(MINIMUM_FORM_SUBMISSION_TIME=timedelta(milliseconds=300))
+    def test_fast_submissions_rejected(self):
+        user = get_user_model().objects.create_user(username="alice", email="alice@example.com", password="abc123")
+        EmailAddress.objects.create(user=user, email="alice@example.com", verified=True, primary=True)
 
+        response = self.client.post(
+            reverse("account_login"),
+            {"login": "alice", "password": "abc123", "form_rendered_at": signing.dumps(time.time())},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=None)
 class BannedUserLoginTests(TestCase):
     def test_banned_user_login_shows_error_on_login_page(self):
         user = get_user_model().objects.create_user(username="alice", email="alice@example.com", password="abc123")
@@ -189,6 +209,7 @@ class BannedUserLoginTests(TestCase):
         self.assertContains(response, "This account has been banned.")
 
 
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=None)
 class SignupRateLimitTests(TestCase):
     test_users = [
         {"username": "alice", "email": "alice@example.com", "password": "abc123"},
@@ -306,7 +327,24 @@ class SignupRateLimitTests(TestCase):
 
         self.assertTrue(get_user_model().objects.filter(username=self.test_users[0]["username"]).exists())
 
+    @override_settings(MINIMUM_FORM_SUBMISSION_TIME=timedelta(milliseconds=300))
+    def test_fast_submissions_rejected(self):
+        response = self.client.post(
+            reverse("account_signup"),
+            {
+                "email": "alice@example.com",
+                "username": "alice",
+                "password1": "abc123",
+                "password2": "abc123",
+                "form_rendered_at": signing.dumps(time.time()),
+            },
+        )
 
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(get_user_model().objects.filter(username="alice").exists())
+
+
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=None)
 class DisposableEmailSignupTests(TestCase):
     def test_signup_with_disposable_email_fails(self):
         response = self.client.post(
@@ -334,6 +372,7 @@ class DisposableEmailSignupTests(TestCase):
         self.assertTrue(get_user_model().objects.filter(username="alice").exists())
 
 
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=None)
 class RateLimitTests(TestCase):
     def test_user_cannot_exceed_daily_post_limit(self):
         limit = settings.FORUM_POSTS_PER_USER_PER_DAY
@@ -615,3 +654,54 @@ class RateLimitTests(TestCase):
         self.client.post(reverse("forum_report_post", args=[post_to_report.pk]))
 
         self.assertTrue(ReportedPost.objects.filter(reported_by=reporter, post=post_to_report).exists())
+
+    @override_settings(MINIMUM_FORM_SUBMISSION_TIME=timedelta(milliseconds=300))
+    def test_fast_submissions_rejected(self):
+        user = get_user_model().objects.create_user(username="alice", password="pw")
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("forum_new_post"),
+            {
+                "title": "Hello there",
+                "category": "other",
+                "body": "This is the body of the post",
+                "form_rendered_at": signing.dumps(time.time()),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Post.objects.filter(title="Hello there").exists())
+
+
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=timedelta(milliseconds=300))
+class ResetPasswordSubmissionTimeTests(TestCase):
+    def test_fast_submissions_rejected(self):
+        user = get_user_model().objects.create_user(username="alice", email="alice@example.com", password="abc123")
+        EmailAddress.objects.create(user=user, email="alice@example.com", verified=True, primary=True)
+
+        response = self.client.post(
+            reverse("account_reset_password"),
+            {"email": "alice@example.com", "form_rendered_at": signing.dumps(time.time())},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "An error occured")
+
+
+@override_settings(MINIMUM_FORM_SUBMISSION_TIME=timedelta(milliseconds=300))
+class ResetPasswordKeySubmissionTimeTests(TestCase):
+    def test_fast_submissions_rejected(self):
+        user = get_user_model().objects.create_user(username="alice", password="old-password-123")
+
+        form = ResetPasswordKeyForm(
+            user=user,
+            data={
+                "password1": "new-password-456",
+                "password2": "new-password-456",
+                "form_rendered_at": signing.dumps(time.time()),
+            },
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("An error occured", form.errors["__all__"][0])
