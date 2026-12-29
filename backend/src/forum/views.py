@@ -533,13 +533,44 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         reply.save()
         if form.cleaned_data["follow_post"]:
             FollowedPost.objects.get_or_create(user=self.request.user, post=self.object)
-        last_page = Paginator(self.object.replies.all(), settings.RESULTS_PER_PAGE).num_pages
-        url = (
-            reverse("forum_post_page", args=[self.object.pk, last_page])
-            if last_page > 1
-            else reverse("forum_post", args=[self.object.pk])
-        )
-        return redirect(f"{url}#reply-{reply.pk}")
+        return redirect(reply.get_absolute_url())
+
+
+class ReplyPermalinkView(View):
+    """
+    Post replies are paginated. This redirects to the reply on the correct page
+    of a post.
+
+    We use a redirect to avoid calculating the page number of a reply every time
+    we link to it.
+
+    Redirects are cached forever, until the forum cache is cleared.
+    """
+
+    http_method_names = ["get"]
+
+    def get_reply(self, post_pk: int, reply_pk: int):
+        return Reply.objects.filter(pk=reply_pk, post_id=post_pk).only("post_id", "creation_date").first()
+
+    def get(self, request: HttpRequest, pk: int, reply_pk: int) -> HttpResponse:
+        cache_key = f"forum_reply_permalink:{pk}:{reply_pk}"
+        url = cache.get(cache_key)
+        if url is None:
+            reply = self.get_reply(pk, reply_pk)
+            if reply is None:
+                raise Http404
+
+            # Removed replies still count in RESULTS_PER_PAGE: they render as a "reply removed" row.
+            earlier_replies = Reply.objects.filter(post_id=reply.post_id, creation_date__lt=reply.creation_date).count()
+            page = earlier_replies // settings.RESULTS_PER_PAGE + 1
+            post_url = (
+                reverse("forum_post_page", args=[reply.post_id, page])
+                if page > 1
+                else reverse("forum_post", args=[reply.post_id])
+            )
+            url = f"{post_url}#reply-{reply.pk}"
+            cache.set(cache_key, url, timeout=None)
+        return redirect(url, permanent=True)
 
 
 class PostLockView(StaffRequiredMixin, View):

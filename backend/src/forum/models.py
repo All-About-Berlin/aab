@@ -330,14 +330,7 @@ class Reply(BaseEntry):
     objects = ReplyQuerySet.as_manager()
 
     def get_absolute_url(self) -> str:
-        # Note: removed replies still count in RESULTS_PER_PAGE, because they're shown as a "reply removed" message
-        earlier_replies = Reply.objects.filter(post=self.post, creation_date__lt=self.creation_date).count()
-        page = earlier_replies // settings.RESULTS_PER_PAGE + 1
-        if page > 1:
-            url = reverse("forum_post_page", args=[self.post.pk, page])
-        else:
-            url = reverse("forum_post", args=[self.post.pk])
-        return f"{url}#reply-{self.pk}"
+        return reverse("forum_reply_permalink", args=[self.post_id, self.pk])
 
     class Meta:
         ordering = ["creation_date"]

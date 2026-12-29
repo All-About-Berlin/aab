@@ -471,55 +471,6 @@ class ReplyParentReplyTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertFalse(Reply.objects.filter(author=self.other_author).exists())
 
-    @override_settings(RESULTS_PER_PAGE=2)
-    def test_parent_reply_permalink_on_different_page(self):
-        first_page_parent = Reply.objects.create(author=self.author, post=self.post, body="Parent reply body")
-        for index in range(4):
-            Reply.objects.create(
-                author=self.other_author,
-                post=self.post,
-                body=f"Filler reply body number {index}",
-            )
-        last_page_child = Reply.objects.create(
-            author=self.other_author,
-            post=self.post,
-            body="Child reply body",
-            parent_reply=first_page_parent,
-        )
-
-        self.assertEqual(
-            first_page_parent.get_absolute_url(),
-            f"/forum/{self.post.pk}#reply-{first_page_parent.pk}",
-        )
-        self.assertEqual(
-            last_page_child.get_absolute_url(),
-            f"/forum/{self.post.pk}/page-3#reply-{last_page_child.pk}",
-        )
-
-    @override_settings(RESULTS_PER_PAGE=2)
-    def test_reply_permalink_counts_removed_replies(self):
-        # The thread page paginates over ALL replies (removed ones render as placeholder rows),
-        # so get_absolute_url must count the same way. Otherwise the URL points at a page
-        # that does not contain the reply.
-        for index in range(3):
-            removed = Reply.objects.create(
-                author=self.other_author,
-                post=self.post,
-                body=f"Removed reply body number {index}",
-            )
-            removed.removal_date = timezone.now()
-            removed.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
-            removed.save()
-        target = Reply.objects.create(author=self.author, post=self.post, body="Target reply body")
-
-        self.assertEqual(
-            target.get_absolute_url(),
-            f"/forum/{self.post.pk}/page-2#reply-{target.pk}",
-        )
-
-        response = self.client.get(reverse("forum_post_page", args=[self.post.pk, 2]))
-        self.assertContains(response, f'id="reply-{target.pk}"')
-
     def test_reply_visible_if_parent_reply_is_removed(self):
         parent = Reply.objects.create(author=self.author, post=self.post, body="Parent reply body")
         child = Reply.objects.create(
@@ -547,6 +498,104 @@ class ReplyParentReplyTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Reply.objects.filter(post=self.post, author=self.other_author).exists())
+
+
+@override_settings(
+    CACHES={
+        "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "reply-permalink-tests"}
+    },
+    RESULTS_PER_PAGE=2,
+    MINIMUM_FORM_SUBMISSION_TIME=None,
+)
+class ReplyPermalinkViewTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.author = get_user_model().objects.create_user(username="alice")
+        cls.post = Post.objects.create(author=cls.author, title="A post title", body="This is the body of the post")
+        cls.first_page_reply = Reply.objects.create(author=cls.author, post=cls.post, body="First reply body")
+        for index in range(3):
+            Reply.objects.create(author=cls.author, post=cls.post, body=f"Filler reply body {index}")
+        cls.third_page_reply = Reply.objects.create(author=cls.author, post=cls.post, body="Last reply body")
+
+    def setUp(self):
+        cache.clear()
+
+    def test_redirect_to_first_page(self):
+        response = self.client.get(reverse("forum_reply_permalink", args=[self.post.pk, self.first_page_reply.pk]))
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response.url, f"/forum/{self.post.pk}#reply-{self.first_page_reply.pk}")
+
+    def test_redirect_to_third_page(self):
+        response = self.client.get(reverse("forum_reply_permalink", args=[self.post.pk, self.third_page_reply.pk]))
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response.url, f"/forum/{self.post.pk}/page-3#reply-{self.third_page_reply.pk}")
+
+    def test_redirect_to_removed_post_returns_401(self):
+        self.post.removal_date = timezone.now()
+        self.post.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
+        self.post.save()
+        response = self.client.get(
+            reverse("forum_reply_permalink", args=[self.post.pk, self.first_page_reply.pk]),
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 410)
+
+    def test_redirect_to_removed_reply_works_for_anonymous(self):
+        self.first_page_reply.removal_date = timezone.now()
+        self.first_page_reply.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
+        self.first_page_reply.save()
+
+        response = self.client.get(
+            reverse("forum_reply_permalink", args=[self.post.pk, self.first_page_reply.pk]),
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'id="reply-{self.first_page_reply.pk}"')
+
+    def test_redirect_to_removed_post_works_for_staff(self):
+        self.post.removal_date = timezone.now()
+        self.post.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
+        self.post.save()
+        staff_user = get_user_model().objects.create_user(username="mod", is_staff=True)
+        self.client.force_login(staff_user)
+
+        response = self.client.get(
+            reverse("forum_reply_permalink", args=[self.post.pk, self.first_page_reply.pk]),
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'id="reply-{self.first_page_reply.pk}"')
+
+    def test_invalid_reply_id_returns_404(self):
+        response = self.client.get(reverse("forum_reply_permalink", args=[self.post.pk, 999999]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_invalid_post_id_returns_404(self):
+        response = self.client.get(reverse("forum_reply_permalink", args=[999999, self.first_page_reply.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_reply_id_under_wrong_post_id_returns_404(self):
+        other_post = Post.objects.create(author=self.author, title="Another post title", body="Another post body")
+        response = self.client.get(reverse("forum_reply_permalink", args=[other_post.pk, self.first_page_reply.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_removed_replies_count_toward_pagination(self):
+        # Removed replies render as placeholder rows on the post page, so they must count
+        # in RESULTS_PER_PAGE. Otherwise the redirect lands on a page that does not contain the reply.
+        extra_post = Post.objects.create(author=self.author, title="Another post title", body="Another post body")
+        for index in range(3):
+            removed = Reply.objects.create(author=self.author, post=extra_post, body=f"Removed body {index}")
+            removed.removal_date = timezone.now()
+            removed.removal_reason = RemovalReason.REMOVED_BY_MODERATOR
+            removed.save()
+        target = Reply.objects.create(author=self.author, post=extra_post, body="Target reply body")
+
+        response = self.client.get(reverse("forum_reply_permalink", args=[extra_post.pk, target.pk]))
+
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response.url, f"/forum/{extra_post.pk}/page-2#reply-{target.pk}")
 
 
 @override_settings(MINIMUM_FORM_SUBMISSION_TIME=None)

@@ -16,17 +16,17 @@
 				</li>
 			{% else %}
 				<li class="h-entry reply{% if reply.is_removed %} removed{% endif %}" id="reply-{{ reply.pk }}"{% if not reply.is_removed %} itemprop="comment" itemscope itemtype="https://schema.org/Comment"{% endif %}>
-					<link itemprop="url" href="{{ SITE_URL }}{{ url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}">
+					<link itemprop="url" href="{{ SITE_URL }}{{ reply.get_absolute_url() }}">
 					<div class="post-meta">
 						{% if show_post_title|default %}
-							<a class="post-title" href="{{ SITE_URL }}{{ url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}">{{ reply.post.title }}</a>
+							<a class="post-title" href="{{ SITE_URL }}{{ reply.get_absolute_url() }}">{{ reply.post.title }}</a>
 						{% else %}
 							{% with user = reply.author %}{% include "forum/_username.html" %}{% endwith %}
 						{% endif %}
 						{% with obj = reply %}{% include "forum/_geolocation.html" %}{% endwith %}
 						{% if show_actions|default(True) %}
 							{% call reactions.reaction_menu('forum_react_reply', reply, 'Reply menu') %}
-								<a class="u-url" href="{{ SITE_URL }}{{ url('forum_post_page', reply.post.pk, page_obj.number) if page_obj.number > 1 else url('forum_post', reply.post.pk) }}#reply-{{ reply.pk }}" role="menuitem">
+								<a class="u-url" href="{{ SITE_URL }}{{ reply.get_absolute_url() }}" role="menuitem">
 									Link to reply
 								</a>
 

@@ -57,6 +57,11 @@ urlpatterns = [
     ),
     path("forum/<int:pk>", views.PostView.as_view(), name="forum_post"),
     path("forum/<int:pk>/page-<int:page>", views.PostView.as_view(), name="forum_post_page"),
+    path(
+        "forum/<int:pk>/reply-<int:reply_pk>",
+        views.ReplyPermalinkView.as_view(),
+        name="forum_reply_permalink",
+    ),
     path("forum/<int:pk>/follow", views.PostFollowToggleView.as_view(), name="forum_follow_toggle"),
     path("forum/<int:pk>/lock", views.PostLockView.as_view(), name="forum_lock_post"),
     path("forum/<int:pk>/report", views.PostReportView.as_view(), name="forum_report_post"),
