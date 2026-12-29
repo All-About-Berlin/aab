@@ -24,7 +24,7 @@ def select_place(page, suggestion_form, query="Tierarztpraxis Anne Gamalski"):
 def test_place_selection(page, suggestion_form, test_screenshot):
     test_screenshot(page, suggestion_form, multiple_screen_sizes=True)
     select_place(page, suggestion_form)
-    expect(suggestion_form.locator(".input-instructions").first).to_be_visible()
+    expect(suggestion_form.locator(".input-instructions").first).to_contain_text("Greifenhagener")
     test_screenshot(page, suggestion_form, multiple_screen_sizes=True)
 
 
