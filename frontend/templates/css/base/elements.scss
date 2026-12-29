@@ -58,7 +58,7 @@ small{
 }
 code{
     font-family: monospace;
-    background:var(--c-bg-image);
+    background:var(--c-bg-widget-opaque);
 }
 
 a, .button.link{
@@ -186,7 +186,17 @@ h1 + .article-body{
     }
 
     :is(blockquote, pre){
-        @include text-block-quote;
+        @include text-block;
+        background: var(--c-bg-widget);
+        border-radius: var(--b-radius);
+        padding: var(--l-relative) var(--m);
+
+        > :first-child{margin-top: 0;}
+        > :last-child{margin-bottom: 0;}
+
+        @include only-print{
+            border: var(--b-box);
+        }
     }
     pre{
         font-family:monospace;
