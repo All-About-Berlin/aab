@@ -16,14 +16,27 @@
 		{% if not nested and reply.parent_reply %}
 			<details class="parent">
 				<summary>Replying to {{ reply.parent_reply.author.display_username }}</summary>
-				{% if reply.parent_reply.can_be_viewed_by(user) %}
-					{{ visible_reply(reply.parent_reply, nested=True) }}
-				{% else %}
-					{{ removal_reason_message(reply) }}
-				{% endif %}
+				<div class="h-entry reply">
+					<div class="post-meta">
+						{% with user = reply.parent_reply.author %}{% include "forum/_username.html" %}{% endwith %}
+						<div class="date" title="Posted on {{ reply.parent_reply.creation_date|date('F j, Y') }}">
+							<i class="icon calendar no-mobile" aria-hidden="true"></i>
+							<time class="dt-published" datetime="{{ reply.parent_reply.creation_date.isoformat() }}">
+								{{ reply.parent_reply.creation_date|short_datetime }}
+							</time>
+						</div>
+					</div>
+					{% if reply.parent_reply.can_be_viewed_by(user) %}
+						{{ visible_reply(reply.parent_reply, nested=True) }}
+					{% else %}
+						{{ removal_reason_message(reply.parent_reply) }}
+					{% endif %}
+				</div>
 			</details>
 		{% endif %}
+
 		<link itemprop="url" href="{{ SITE_URL }}{{ reply.get_absolute_url() }}">
+
 		{% if not nested %}
 			<div class="post-meta">
 				{% if show_post_title|default %}
@@ -111,24 +124,33 @@
 			{% endif %}
 			{{ reply.body|safe_markdown }}
 		</div>
-		{% if not nested and reply.child_replies.all() %}
-			<ul class="replies">
-				{% for child in reply.child_replies.all() %}
-					<li>
-						<a href="{{ child.get_absolute_url() }}">
+		{% set child_replies = reply.child_replies.all()|list %}
+		{% if not nested and child_replies %}
+			<details class="children">
+				<summary>
+					{% if child_replies|length == 1 %}
+						1 reply by {{ child_replies[0].author.display_username }}
+					{% else %}
+						{{ child_replies|length }} replies
+					{% endif %}
+				</summary>
+				<ul>
+					{% for child_reply in child_replies %}
+						<li class="h-entry reply">
 							<div class="post-meta">
-								<span class="username p-author">{{ child.author.display_username }}</span>
-								{% with obj = child %}{% include "forum/_geolocation.html" %}{% endwith %}
-								<div class="date" title="Posted on {{ child.creation_date|date('F j, Y') }}">
+								{% with user = child_reply.author %}{% include "forum/_username.html" %}{% endwith %}
+								<div class="date" title="Posted on {{ child_reply.creation_date|date('F j, Y') }}">
 									<i class="icon calendar no-mobile" aria-hidden="true"></i>
-									<time class="dt-published" datetime="{{ child.creation_date.isoformat() }}">{{ child.creation_date|short_datetime }}</time>
+									<time class="dt-published" datetime="{{ child_reply.creation_date.isoformat() }}">
+										{{ child_reply.creation_date|short_datetime }}
+									</time>
 								</div>
 							</div>
-							<div class="article-body e-content">{{ child.body|safe_markdown|striptags }}</div>
-						</a>
-					</li>
-				{% endfor %}
-			</ul>
+							{{ visible_reply(child_reply, nested=True) }}
+						</li>
+					{% endfor %}
+				</ul>
+			</details>
 		{% endif %}
 {% endmacro %}
 

@@ -106,22 +106,29 @@
 
         &:has(.parent){
             grid-template-areas: "meta" "parent" "message";
+        }
 
-            > .parent{
-                area: "parent";
-
-                summary{
-                    font-size: var(--f-s);
-                    color: var(--c-text-light);
-                }
-
-                .article-body{
-                    padding: var(--s) var(--l);
-                    margin-top: var(--xs);
-                    border: var(--b-box);
-                    border-radius: var(--b-radius);
-                }
+        .parent{
+            area: "parent";
+            > div{
+                margin-top: var(--xs); // Space below username
             }
+        }
+
+        :is(.parent, .children) > summary{
+            font-size: var(--f-s);
+            color: var(--c-text-light);
+        }
+
+        .children > ul{
+            display: grid;
+            gap: var(--s);
+        }
+
+        :is(.parent > div, .children > ul > .reply){
+            padding: var(--s) var(--l);
+            border: var(--b-box);
+            border-radius: var(--b-radius);
         }
     }
 
@@ -130,7 +137,6 @@
         align-items: flex-start;
 
         gap: var(--s) var(--m);
-        grid-auto-flow: column;
 
         &:not(:first-child){
             border-top: var(--b-box);
