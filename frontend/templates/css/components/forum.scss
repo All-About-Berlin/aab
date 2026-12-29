@@ -103,6 +103,26 @@
             grid-template-areas: none;
             text-align: center;
         }
+
+        &:has(.parent){
+            grid-template-areas: "meta" "parent" "message";
+
+            > .parent{
+                area: "parent";
+
+                summary{
+                    font-size: var(--f-s);
+                    color: var(--c-text-light);
+                }
+
+                .article-body{
+                    padding: var(--s) var(--l);
+                    margin-top: var(--xs);
+                    border: var(--b-box);
+                    border-radius: var(--b-radius);
+                }
+            }
+        }
     }
 
     :is(.post, .reply){

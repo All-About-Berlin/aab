@@ -1,115 +1,152 @@
 {% import "forum/_reactionMenu.html" as reactions with context %}
+
+{% macro removal_reason_message(reply) %}
+	{% if reply.removal_reason == 'user_banned' %}
+		This reply was removed because its author was banned.
+	{% elif reply.removal_reason == 'removed_by_moderator' %}
+		This reply was removed by a moderator.
+	{% elif reply.removal_reason == 'removed_by_user' %}
+		This reply was removed by its author.
+	{% else %}
+		This reply was removed.
+	{% endif %}
+{% endmacro %}
+
+{% macro visible_reply(reply, nested=False) %}
+		{% if not nested and reply.parent_reply %}
+			<details class="parent">
+				<summary>Replying to {{ reply.parent_reply.author.display_username }}</summary>
+				{% if reply.parent_reply.can_be_viewed_by(user) %}
+					{{ visible_reply(reply.parent_reply, nested=True) }}
+				{% else %}
+					{{ removal_reason_message(reply) }}
+				{% endif %}
+			</details>
+		{% endif %}
+		<link itemprop="url" href="{{ SITE_URL }}{{ reply.get_absolute_url() }}">
+		{% if not nested %}
+			<div class="post-meta">
+				{% if show_post_title|default %}
+					<a class="post-title" href="{{ SITE_URL }}{{ reply.get_absolute_url() }}">{{ reply.post.title }}</a>
+				{% else %}
+					{% with user = reply.author %}{% include "forum/_username.html" %}{% endwith %}
+				{% endif %}
+				{% with obj = reply %}{% include "forum/_geolocation.html" %}{% endwith %}
+				{% if not nested and show_actions|default(True) %}
+					{% call reactions.reaction_menu('forum_react_reply', reply, 'Reply menu') %}
+						<a class="u-url" href="{{ SITE_URL }}{{ reply.get_absolute_url() }}" role="menuitem">
+							Link to reply
+						</a>
+
+						{% if reply.reports_can_be_dismissed_by(user) and not user.is_staff %}
+							<button type="submit" formaction="{{ url('forum_dismiss_reported_reply', reply.pk) }}" role="menuitem">
+								Undo report
+							</button>
+						{% elif reply.can_be_reported_by(user) %}
+							<button type="submit" formaction="{{ url('forum_report_reply', reply.pk) }}" role="menuitem">
+								Report
+							</button>
+						{% endif %}
+
+						{% if user.is_staff %}
+							<hr role="separator">
+							{% if reply.has_reports_dismissable_by(user) %}
+								<button type="submit" formaction="{{ url('forum_dismiss_reported_reply', reply.pk) }}" role="menuitem">
+									<i class="icon moderator" aria-hidden="true"></i>
+									Dismiss {{ reply.report_count }} report{{ reply.report_count|pluralize }}
+								</button>
+							{% endif %}
+							{% if reply.can_be_restored_by(user) %}
+								<button type="submit" formaction="{{ url('forum_restore_reply', reply.pk) }}" role="menuitem">
+									<i class="icon moderator" aria-hidden="true"></i>
+									Restore
+								</button>
+							{% else %}
+								<button type="submit" formaction="{{ url('forum_remove_reply', reply.pk) }}" role="menuitem">
+									<i class="icon moderator" aria-hidden="true"></i>
+									Remove
+								</button>
+							{% endif %}
+						{% endif %}
+					{% endcall %}
+				{% endif %}
+				<div class="date" title="Posted on {{ reply.creation_date|date('F j, Y') }}" aria-label="Reply date">
+					<i class="icon calendar no-mobile" aria-hidden="true"></i>
+					<time class="dt-published" itemprop="datePublished" datetime="{{ reply.creation_date.isoformat() }}">{{ reply.creation_date|short_datetime }}</time>
+				</div>
+			</div>
+		{% endif %}
+		<div class="article-body e-content" itemprop="text">
+			{% if not nested and user.is_staff %}
+				{% if reply.can_be_restored_by(user) %}
+					<form class="notice warning" method="post" action="{{ url('forum_restore_reply', reply.pk) }}">
+						{{ csrf_input }}
+						<button type="submit" class="button link">
+							<i class="icon moderator" aria-hidden="true"></i>
+							Restore
+						</button>
+						{{ removal_reason_message(reply) }}
+						Users can't see it.
+					</form>
+				{% elif reply.has_reports_dismissable_by(user) %}
+					<form class="notice error" method="post" action="{{ url('forum_dismiss_reported_reply', reply.pk) }}">
+						{{ csrf_input }}
+						<button type="submit" class="button link">
+							<i class="icon moderator" aria-hidden="true"></i>
+							Dismiss
+						</button>
+						Reported by {% with user = reply.reports.all()[0].reported_by %}{% include "forum/_username.html" %}{% endwith %}
+						{% if reply.report_count > 1 %}
+							and {{ reply.report_count - 1 }} other user{{(reply.report_count - 1)|pluralize}}
+						{% endif %}
+					</form>
+				{% endif %}
+			{% endif %}
+			{% if not nested and reply.reports_can_be_dismissed_by(user) and not reply.is_removed %}
+				<form class="notice warning" method="post" action="{{ url('forum_dismiss_reported_reply', reply.pk) }}">
+					{{ csrf_input }}
+					<button type="submit" class="button link">Undo</button>
+					You have reported this reply.
+				</form>
+			{% endif %}
+			{{ reply.body|safe_markdown }}
+		</div>
+		{% if not nested and reply.child_replies.all() %}
+			<ul class="replies">
+				{% for child in reply.child_replies.all() %}
+					<li>
+						<a href="{{ child.get_absolute_url() }}">
+							<div class="post-meta">
+								<span class="username p-author">{{ child.author.display_username }}</span>
+								{% with obj = child %}{% include "forum/_geolocation.html" %}{% endwith %}
+								<div class="date" title="Posted on {{ child.creation_date|date('F j, Y') }}">
+									<i class="icon calendar no-mobile" aria-hidden="true"></i>
+									<time class="dt-published" datetime="{{ child.creation_date.isoformat() }}">{{ child.creation_date|short_datetime }}</time>
+								</div>
+							</div>
+							<div class="article-body e-content">{{ child.body|safe_markdown|striptags }}</div>
+						</a>
+					</li>
+				{% endfor %}
+			</ul>
+		{% endif %}
+{% endmacro %}
+
 {% if replies %}
 	<ol class="h-feed">
 		{% for reply in replies %}
 			{% if not reply.can_be_viewed_by(user) %}
 				<li class="reply removed" id="reply-{{ reply.pk }}">
-					{% if reply.removal_reason == 'user_banned' %}
-						This reply was removed because its author was banned.
-					{% elif reply.removal_reason == 'removed_by_moderator' %}
-						This reply was removed by a moderator.
-					{% elif reply.removal_reason == 'removed_by_user' %}
-						This reply was removed by its author.
-					{% else %}
-						This reply was removed.
-					{% endif %}
+					{{ removal_reason_message(reply) }}
 				</li>
 			{% else %}
-				<li class="h-entry reply{% if reply.is_removed %} removed{% endif %}" id="reply-{{ reply.pk }}"{% if not reply.is_removed %} itemprop="comment" itemscope itemtype="https://schema.org/Comment"{% endif %}>
-					<link itemprop="url" href="{{ SITE_URL }}{{ reply.get_absolute_url() }}">
-					<div class="post-meta">
-						{% if show_post_title|default %}
-							<a class="post-title" href="{{ SITE_URL }}{{ reply.get_absolute_url() }}">{{ reply.post.title }}</a>
-						{% else %}
-							{% with user = reply.author %}{% include "forum/_username.html" %}{% endwith %}
-						{% endif %}
-						{% with obj = reply %}{% include "forum/_geolocation.html" %}{% endwith %}
-						{% if show_actions|default(True) %}
-							{% call reactions.reaction_menu('forum_react_reply', reply, 'Reply menu') %}
-								<a class="u-url" href="{{ SITE_URL }}{{ reply.get_absolute_url() }}" role="menuitem">
-									Link to reply
-								</a>
-
-								{% if reply.reports_can_be_dismissed_by(user) and not user.is_staff %}
-									<button type="submit" formaction="{{ url('forum_dismiss_reported_reply', reply.pk) }}" role="menuitem">
-										Undo report
-									</button>
-								{% elif reply.can_be_reported_by(user) %}
-									<button type="submit" formaction="{{ url('forum_report_reply', reply.pk) }}" role="menuitem">
-										Report
-									</button>
-								{% endif %}
-
-								{% if user.is_staff %}
-									<hr role="separator">
-									{% if reply.has_reports_dismissable_by(user) %}
-										<button type="submit" formaction="{{ url('forum_dismiss_reported_reply', reply.pk) }}" role="menuitem">
-											<i class="icon moderator" aria-hidden="true"></i>
-											Dismiss {{ reply.report_count }} report{{ reply.report_count|pluralize }}
-										</button>
-									{% endif %}
-									{% if reply.can_be_restored_by(user) %}
-										<button type="submit" formaction="{{ url('forum_restore_reply', reply.pk) }}" role="menuitem">
-											<i class="icon moderator" aria-hidden="true"></i>
-											Restore
-										</button>
-									{% else %}
-										<button type="submit" formaction="{{ url('forum_remove_reply', reply.pk) }}" role="menuitem">
-											<i class="icon moderator" aria-hidden="true"></i>
-											Remove
-										</button>
-									{% endif %}
-								{% endif %}
-							{% endcall %}
-						{% endif %}
-						<div class="date" title="Posted on {{ reply.creation_date|date('F j, Y') }}" aria-label="Reply date">
-							<i class="icon calendar no-mobile" aria-hidden="true"></i>
-							<time class="dt-published" itemprop="datePublished" datetime="{{ reply.creation_date.isoformat() }}">{{ reply.creation_date|short_datetime }}</time>
-						</div>
-					</div>
-					<div class="article-body e-content" itemprop="text">
-						{% if user.is_staff %}
-							{% if reply.can_be_restored_by(user) %}
-								<form class="notice warning" method="post" action="{{ url('forum_restore_reply', reply.pk) }}">
-									{{ csrf_input }}
-									<button type="submit" class="button link">
-										<i class="icon moderator" aria-hidden="true"></i>
-										Restore
-									</button>
-									{% if reply.removal_reason == 'user_banned' %}
-										This reply was removed because its author was banned.
-									{% elif reply.removal_reason == 'removed_by_moderator' %}
-										This reply was removed by a moderator.
-									{% elif reply.removal_reason == 'removed_by_user' %}
-										This reply was removed by its author.
-									{% else %}
-										This reply was removed.
-									{% endif %}
-									Users can't see it.
-								</form>
-							{% elif reply.has_reports_dismissable_by(user) %}
-								<form class="notice error" method="post" action="{{ url('forum_dismiss_reported_reply', reply.pk) }}">
-									{{ csrf_input }}
-									<button type="submit" class="button link">
-										<i class="icon moderator" aria-hidden="true"></i>
-										Dismiss
-									</button>
-									Reported by {% with user = reply.reports.all()[0].reported_by %}{% include "forum/_username.html" %}{% endwith %}
-									{% if reply.report_count > 1 %}
-										and {{ reply.report_count - 1 }} other user{{(reply.report_count - 1)|pluralize}}
-									{% endif %}
-								</form>
-							{% endif %}
-						{% endif %}
-						{% if reply.reports_can_be_dismissed_by(user) and not reply.is_removed %}
-							<form class="notice warning" method="post" action="{{ url('forum_dismiss_reported_reply', reply.pk) }}">
-								{{ csrf_input }}
-								<button type="submit" class="button link">Undo</button>
-								You have reported this reply.
-							</form>
-						{% endif %}
-						{{ reply.body|safe_markdown }}
-					</div>
+				<li
+					class="h-entry reply{% if reply.is_removed %} removed{% endif %}"
+					id="reply-{{ reply.pk }}"
+					{% if not reply.is_removed %}
+						itemprop="comment" itemscope itemtype="https://schema.org/Comment"
+					{% endif %}>
+					{{ visible_reply(reply) }}
 				</li>
 			{% endif %}
 		{% endfor %}

@@ -721,10 +721,12 @@
       "replies": [
         {
           "author": "wei_zhang",
+          "id": "steuer_mechanics",
           "body": "III/V and IV+Faktor give the exact same tax at the end of the year. The difference is only monthly cashflow and how the withholding is split between you."
         },
         {
           "author": "sofia_ramos",
+          "quotes": "steuer_mechanics",
           "body": "IV+Faktor is my recommendation for most couples. The lower earner is not disadvantaged in their monthly net and you avoid the big surprise reconciliation."
         }
       ]
@@ -1330,14 +1332,17 @@
       "replies": [
         {
           "author": "gabriela_p",
+          "id": "ticket_regional",
           "body": "For regional trains alone it's worth it. One trip to Rostock or Dresden pays for the month."
         },
         {
           "author": "emilia_j",
+          "quotes": "ticket_regional",
           "body": "If you WFH 4 days a week and bike, no. Just buy Einzelfahrscheine when you need them, or a 4-Fahrten-Karte."
         },
         {
           "author": "gabriela_p",
+          "quotes": "ticket_regional",
           "body": "58 a month vs occasional single tickets, the break even is at like 20 rides a month. Most WFH people don't hit that."
         },
         {
@@ -2404,10 +2409,12 @@
       "replies": [
         {
           "author": "linh_nguyen",
+          "id": "warmmiete_components",
           "body": "Warmmiete = Kaltmiete + Nebenkosten (heating, water, garbage, building maintenance, sometimes cable). Electricity is almost never included. You sign a separate contract with an electricity provider."
         },
         {
           "author": "zara_ali",
+          "quotes": "warmmiete_components",
           "body": "Also internet is your own contract. In Germany you generally get: 1) rent to landlord (Warmmiete), 2) electricity contract, 3) internet contract, 4) TV/radio fee to GEZ."
         },
         {
@@ -2416,10 +2423,13 @@
         },
         {
           "author": "emilia_j",
+          "quotes": "warmmiete_components",
+          "id": "electricity_takeover",
           "body": "When you move in, you take over the electricity contract from the previous tenant or sign a new one. Otherwise you default to the Grundversorger which is more expensive."
         },
         {
           "author": "ade_okon",
+          "quotes": "electricity_takeover",
           "body": "Compare prices on Verivox or Check24 and switch. Grundversorger is easily 30% more than a chosen provider."
         },
         {
@@ -2672,14 +2682,17 @@
       "replies": [
         {
           "author": "giulia-r",
+          "id": "au_electronic",
           "body": "The AU-Bescheinigung is now sent electronically from the doctor directly to your Kasse and employer. You just need to see or call the doctor."
         },
         {
           "author": "mehmet-y",
+          "quotes": "au_electronic",
           "body": "Telemedizin services like Teleclinic or Zava can issue an AU for common cold symptoms. Legal, quick, done from your bed."
         },
         {
           "author": "aylin_t",
+          "quotes": "au_electronic",
           "body": "Some Kassen offer Videosprechstunde in their app. TK does. AU comes through the same day."
         },
         {
@@ -2688,6 +2701,7 @@
         },
         {
           "author": "mehmet-y",
+          "quotes": "au_electronic",
           "body": "The 'sick from day 3 needs AU' rule is federal minimum. Your employer's policy might differ - many require AU from day 1. Check your contract."
         },
         {
@@ -3413,10 +3427,12 @@
       "replies": [
         {
           "author": "rahul_k",
+          "id": "snake_plant",
           "body": "Sansevieria (snake plant). Water once every 3-4 weeks. Basically indestructible."
         },
         {
           "author": "giulia-r",
+          "quotes": "snake_plant",
           "body": "ZZ plant. Same story. Very forgiving."
         },
         {
@@ -3425,10 +3441,12 @@
         },
         {
           "author": "mai_pham",
+          "id": "self_watering",
           "body": "Self-watering pots with a reservoir buy you 2-3 weeks. Great for pothos or philodendron."
         },
         {
           "author": "sofia_ramos",
+          "quotes": "self_watering",
           "body": "Blumfeldt makes those pot inserts with wicks. Combine with a large water reservoir and you can leave for a month."
         },
         {
@@ -3529,10 +3547,12 @@
       "replies": [
         {
           "author": "gabriela_p",
+          "id": "noncompete_pay",
           "body": "Post-contract non-compete (nachvertragliches Wettbewerbsverbot) is enforceable but the employer MUST pay you at least 50% of your salary for the duration."
         },
         {
           "author": "kenji-t",
+          "quotes": "noncompete_pay",
           "body": "If they didn't include the compensation clause, the non-compete is void."
         },
         {
@@ -3545,10 +3565,12 @@
         },
         {
           "author": "linh_nguyen",
+          "quotes": "noncompete_pay",
           "body": "6 months is the maximum allowed. Anything longer is void."
         },
         {
           "author": "isabela_c",
+          "quotes": "noncompete_pay",
           "body": "Also, non-compete must be geographically and industry-specifically reasonable. A blanket 'you cannot work in any tech company' would not hold up."
         },
         {
