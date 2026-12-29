@@ -189,6 +189,10 @@ def compare_results(actual: dict, expected: dict, tax_calculator_params: dict):
         pytest.fail(f"PARAMS:{params}\n\nDIFF:{errors}", pytrace=False)
 
 
+@pytest.mark.skipif(
+    date.today() < date(2027, 2, 1),
+    reason="Skipped until income tax formula is known.",
+)
 @pytest.mark.parametrize("age", [21, 23, 31])
 @pytest.mark.parametrize("income", [10000, 20000, 50000, 110000, 500000])
 @pytest.mark.parametrize("children_count", [0, 1, 2, 6])
