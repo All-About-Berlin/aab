@@ -47,8 +47,16 @@
 				{% with obj = reply %}{% include "forum/_geolocation.html" %}{% endwith %}
 				{% if not nested and show_actions|default(True) %}
 					{% call reactions.reaction_menu('forum_react_reply', reply, 'Reply menu') %}
+						{% if reply.post.can_be_replied_to_by(user) %}
+							<button type="button" role="menuitem"
+								data-reply-id="{{ reply.pk }}"
+								data-reply-author="{{ reply.author.display_username }}"
+								popovertarget="--forum_react_reply-{{ reply.pk }}" popovertargetaction="hide">
+								Reply
+							</button>
+						{% endif %}
 						<a class="u-url" href="{{ SITE_URL }}{{ reply.get_absolute_url() }}" role="menuitem">
-							Link to reply
+							Direct link
 						</a>
 
 						{% if reply.reports_can_be_dismissed_by(user) and not user.is_staff %}

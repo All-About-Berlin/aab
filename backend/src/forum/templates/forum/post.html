@@ -192,20 +192,31 @@
 </article>
 {% if post.can_be_replied_to_by(user) %}
 	<form id="reply" class="section" method="post" action="{{ url('forum_post', post.pk) }}#reply">
-		<h2>Reply to this post</h2>
+		<h2>{% if parent_reply %}Reply to comment{% else %}Reply to this post{% endif %}</h2>
 		<hr>
 		{{ csrf_input }}
 		{% for field in form.hidden_fields() %}{{ field }}{% endfor %}
 		{% for error in form.non_field_errors() %}
 			<p class="notice error" role="alert">{{ error }}</p>
 		{% endfor %}
-		<div class="form-group">
+		<div class="form-group parent-reply" {% if not parent_reply %}hidden{% endif %}>
+			<span class="label">Parent reply</span>
+			<span class="form-text">
+				You are replying to <a title="Go to parent comment" class="parent-link"><span class="parent-author">{{ parent_reply.author.display_username if parent_reply else '' }}</span>'s comment</a>
+			</span>
+			<div class="input-instructions">
+				<button type="button" class="button link close-button" aria-label="Reply to the post, not to this comment">
+					Reply to everyone
+				</button>
+			</div>
+		</div>
+		<div class="form-group {% if form.body.errors %}show-errors{% endif %}">
 			<label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
 			{{ form.body }}
 			{% include "forum/_bodyInstructions.html" %}
 		</div>
 		{% if user.email_notifications %}
-			<div class="form-group">
+			<div class="form-group {% if form.follow_post.errors %}show-errors{% endif %}">
 				<span class="label">Notifications</span>
 				<label class="checkbox">
 					<input type="checkbox" name="follow_post" {% if form.follow_post.value() %}checked{% endif %}>
@@ -226,6 +237,38 @@
 			</button>
 		</div>
 	</form>
+	<script>
+		(() => {
+			const form = document.getElementById('reply');
+			const parentReplyFormGroup = form.querySelector('.parent-reply');
+			const parentReplyInput = form.querySelector('input[name="parent_reply"]');
+			const parentReplyAuthorLabel = form.querySelector('.parent-author');
+			const parentReplyLink = form.querySelector('.parent-link');
+			const formTitle = form.getElementsByTagName('h2')[0];
+			const clearButton = form.querySelector('.close-button');
+			const body = form.querySelector('textarea[name="body"]');
+
+			document.querySelectorAll('[data-reply-id]').forEach(replyToButton => {
+				replyToButton.addEventListener('click', () => {
+					parentReplyInput.value = replyToButton.dataset.replyId;
+					parentReplyAuthorLabel.textContent = replyToButton.dataset.replyAuthor;
+					parentReplyLink.href = `#reply-${replyToButton.dataset.replyId}`;
+					formTitle.textContent = `Reply to ${replyToButton.dataset.replyAuthor}`;
+					parentReplyFormGroup.hidden = false;
+					location.hash = 'reply';
+					body.focus();
+				});
+			});
+
+			clearButton.addEventListener('click', () => {
+				parentReplyInput.value = '';
+				parentReplyAuthorLabel.textContent = '';
+				parentReplyLink.href = '';
+				formTitle.textContent = 'Reply to this post';
+				parentReplyFormGroup.hidden = true;
+			});
+		})();
+	</script>
 {% endif %}
 {% endblock %}
 

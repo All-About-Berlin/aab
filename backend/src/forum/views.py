@@ -502,6 +502,8 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         if self.request.user.is_authenticated:
             context["is_following"] = FollowedPost.objects.filter(user=self.request.user, post=self.object).exists()
             context["forum_settings"] = ForumAdminSettings.load()
+        form = context["form"]
+        context["parent_reply"] = form.cleaned_data.get("parent_reply") if hasattr(form, "cleaned_data") else None
         return context
 
     @method_decorator(login_required)
