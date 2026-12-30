@@ -436,7 +436,7 @@ When you are self-employed, the cost of public health insurance is based on your
 - [ ] **[Become an organ donor](/guides/organ-donor)**{{ RECOMMENDED }}  
     It's really easy. It can save another person's life.
 - [ ] **Get [job disability insurance](/glossary/Berufsunfähigkeitsversicherung)**  
-    It gives you an income if you can't work anymore because of a disability. It's recommended if you have a family or a mortgage. It costs €50 to €150 per month.{{[^36] fail_on('2028') }}
+    It gives you an income if you can't work anymore because of a disability. It's recommended if you have a family or a mortgage. It costs €50 to €150 per month.[^36]{{ fail_on('2028') }}
 
 ## Need help?
 
