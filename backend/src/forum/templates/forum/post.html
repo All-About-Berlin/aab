@@ -50,7 +50,6 @@
 				<button type="submit" formaction="{{ url('forum_dismiss_reported_post', post.pk) }}" role="menuitem">Undo report</button>
 			{% elif post.can_be_reported_by(user) %}
 				<button type="submit" formaction="{{ url('forum_report_post', post.pk) }}" role="menuitem">
-					{% include "forum/emojis/report.svg" %}
 					Report
 				</button>
 			{% endif %}
@@ -220,11 +219,9 @@
 				<span class="label">Notifications</span>
 				<label class="checkbox">
 					<input type="checkbox" name="follow_post" {% if form.follow_post.value() %}checked{% endif %}>
-					Follow this post
+					Get notified when someone replies
 				</label>
-				<span class="input-instructions">
-					Get notified when someone replies. See your <a href="{{ url('forum_settings') }}#notifications">notification settings</a>.
-				</span>
+				<a href="{{ url('forum_settings') }}#notifications" target="_blank" class="input-instructions">Notification settings</a>
 			</div>
 		{% else %}
 			<hr>

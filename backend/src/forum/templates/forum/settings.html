@@ -34,8 +34,9 @@
 			Receive email notifications
 		</label>
 		{% if followed_posts %}
+			<span class="input-instructions">Get at most one email per day about the posts you follow.</span>
 			<details class="input-instructions article-body">
-				<summary>Get at most one email per day about the posts you follow. You follow {{ followed_posts|length }} {{ followed_posts|length|pluralize('post,posts') }}</summary>
+				<summary>You follow {{ followed_posts|length }} {{ followed_posts|length|pluralize('post,posts') }}</summary>
 				<ul>
 					{% for post in followed_posts %}
 						<li><a href="{{ url('forum_post', post.pk) }}">{{ post.title }}</a></li>
