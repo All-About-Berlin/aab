@@ -15,7 +15,7 @@ Hi, I'm [Nicolas](/about). You can contact me to…
 - **Add your business to a list**  
     To amend a list of English-speaking businesses, click the "Add a place" button next to the map.
 - **Advertise your business**  
-    I work with advertisers, but never at my readers' expense. I don't sell ad space, favourable mentions or guest posts. There are other ways we can work together.
+    I work with advertisers, but never at my readers' expense. I don't sell ad space, favourable mentions or guest posts. I don't promote vibe-coded tools. There are other ways we can work together.
 
 ## Contact information
 
