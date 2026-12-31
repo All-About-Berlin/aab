@@ -28,30 +28,37 @@ def get_admin_url(model) -> str | None:
 
 
 def get_daily_digest_models(since: datetime) -> list[dict[str, Any]]:
-    return [
-        {
-            "name": model._meta.verbose_name_plural.capitalize(),
-            "url": get_admin_url(model),
-            "last_created": (
-                latest.creation_date if (latest := model.objects.order_by("-creation_date").first()) else None
-            ),
-            "instances": [
-                {
-                    "name": str(instance),
-                    "url": get_admin_instance_url(instance),
-                    "fields": OrderedDict(
-                        [
-                            (instance._meta.get_field(field).verbose_name.capitalize(), getattr(instance, field, None))
-                            for field in instance.daily_digest_fields
-                        ]
-                    ),
-                }
-                for instance in model.objects.filter(creation_date__gte=since)
-            ],
-        }
-        for model in apps.get_models()
-        if hasattr(model, "daily_digest_fields")
-    ]
+    digests = []
+    for model in apps.get_models():
+        if not hasattr(model, "daily_digest_fields"):
+            continue
+        field_names = {field.name for field in model._meta.get_fields()}
+        date_field = "creation_date" if "creation_date" in field_names else "date_joined"
+        latest = model.objects.order_by(f"-{date_field}").first()
+        digests.append(
+            {
+                "name": model._meta.verbose_name_plural.capitalize(),
+                "url": get_admin_url(model),
+                "last_created": getattr(latest, date_field) if latest else None,
+                "instances": [
+                    {
+                        "name": str(instance),
+                        "url": get_admin_instance_url(instance),
+                        "fields": OrderedDict(
+                            [
+                                (
+                                    instance._meta.get_field(field).verbose_name.capitalize(),
+                                    getattr(instance, field, None),
+                                )
+                                for field in instance.daily_digest_fields
+                            ]
+                        ),
+                    }
+                    for instance in model.objects.filter(**{f"{date_field}__gte": since})
+                ],
+            }
+        )
+    return digests
 
 
 def get_newsletter_subscribers(since: datetime) -> dict[str, Any]:

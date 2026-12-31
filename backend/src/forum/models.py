@@ -28,6 +28,8 @@ class User(AbstractUser):
     full_name = models.CharField(max_length=100, blank=True)
     description = models.TextField(blank=True)
 
+    daily_digest_fields = ["username", "signup_ip", "signup_ip_location"]
+
     @property
     def display_username(self) -> str:
         return self.full_name or f"@{self.username}"
