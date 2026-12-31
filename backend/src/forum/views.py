@@ -440,7 +440,7 @@ class SitemapView(CacheControlMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         page_size = settings.RESULTS_PER_PAGE
-        paginator = Paginator(Post.objects.visible(), page_size)
+        paginator = Paginator(Post.objects.visible().order_by("-modification_date"), page_size)
         context["forum_index_page_numbers"] = list(range(2, paginator.num_pages + 1))
 
         post_rows = (
