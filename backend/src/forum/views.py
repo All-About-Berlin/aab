@@ -918,9 +918,7 @@ class AdminSettingsView(CacheControlMixin, AdminRequiredMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["moderators"] = list(
-            get_user_model().objects.filter(is_staff=True, is_superuser=False).order_by("username")
-        )
+        context["moderators"] = list(get_user_model().objects.filter(is_staff=True).order_by("username"))
         return context
 
     def form_valid(self, form) -> HttpResponse:
