@@ -4,13 +4,13 @@ description: Price increases, tax changes, AfD victory, and many small changes
 date_created: 2026-12-31
 ---
 
-Happy new year, dear readers. I'm glad we've made it through 2026. There are a lot of big changes coming in effect, so this newsletter is a long one.
+Happy new year, dear readers. Congratulations for making it through 2026. Many big changes come in effect on January 1^st^, including a few nice surprises.
 
 ![“Unter den Linden im Regen” by Lesser Ury](/images/lesser-ury-unter-den-linden-im-regen.jpg "“Unter den Linden im Regen” by Lesser Ury")
 
 ## What changes on January 1
 
-I have added a lot of new, important things to my [list of what changes in 2027](/guides/2027). Give it a look, even if you have seen it before.
+There are many important updates to my [list of what changes in 2027](/guides/2027). Give it a look, even if you have seen it before.
 
 This is what changes on January 1:
 
@@ -71,19 +71,19 @@ A few months later, this will change:{{fail_on('2027-02')}}
 
 These last two changes are *really* exciting, because they might put an end to two of the most common [housing scams](/guides/housing-scams). The Berlin rent registry will also help, [when it actually works](https://www.mietervereinigung-berlin.de/news/mietenkataster-berlin.html).
 
-### AfD in power
-
-On December 8, AfD politician Ulrich Siegmund became *Ministerpräsident* of Saxony-Anhalt. This is the first time a far-right party heads a federal state since 1945.[^2] Their [election program](https://afd-regierungsprogramm.de/) is makes their anti-immigrant stance clear.
-
 ### Internet surveillance
 
-Starting mid-2027, your internet provider must log your IP address and save it for 3 months. This will allow law enforcement to connect your IP address to you. Your web searches and the websites you visit will not be logged.[^6]
+Starting mid-2027, your internet provider will log your IP address and save it for 3 months. This will allow law enforcement to connect your IP address to you. The websites you visit will not be logged.[^6]
 
-The goal is to help cybercrime investigations, but tax authorities, customs and intelligence agencies can also use this data.[^7] This information could be dangerous in the hands of the wrong government.
+The goal is to help cybercrime investigations, but tax authorities, customs and intelligence agencies can also use this data.[^7] This kind of surveillance could be dangerous in the hands of the wrong government.
+
+### AfD in power
+
+On December 8, AfD politician Ulrich Siegmund became *Ministerpräsident* of Saxony-Anhalt. This is the first time a far-right party heads a federal state since 1945.[^2] Their [election program](https://afd-regierungsprogramm.de/) makes their anti-immigrant stance quite clear.
 
 ### New banknotes
 
-The European Central Bank has settled on [gorgeous new designs](https://www.ecb.europa.eu/euro/banknotes/future_banknotes/selected-design/html/index.en.html) for Euro banknotes. The new banknotes should enter circulation around 2030.[^3]
+The European Central Bank has chosen a [gorgeous new design](https://www.ecb.europa.eu/euro/banknotes/future_banknotes/selected-design/html/index.en.html) for Euro banknotes. The redesigned banknotes should enter circulation around 2030.[^3]
 
 ### Digital wallet
 
@@ -96,23 +96,23 @@ Since November 2026, the [i-Kfz-App](https://www.kba.de/EN/Themen_en/ZentraleReg
 
 ## What's new on All About Berlin
 
-### Forum
+### New forum
 
-The forum is here! We are testing things and gathering feedback before a general release on February 1st. You should come help us!
+The forum is finally here! I will test it and gather feedback for a month. You should come help us! The general release is on February 1^st^.
 
-**[Join the community ➞](/forum)**
+**[Go to the forum ➞](/forum)**
 
 ### New calculators
 
-My [health insurance calculator](/tools/health-insurance-calculator) shows 2027 prices for public, private and expat health insurance.
+My [health insurance calculator](/tools/health-insurance-calculator) shows accurate 2027 prices for public, private and expat health insurance.
 
-My tax calculator also has a new [comparison mode](/guides/2027#taxes-and-social-contributions). It shows cost differences between 2026 and 2027. For 2027, it shows the *proposed* calculation. Politicians could not agree on the 2027 tax rules, then they went on vacation.
+My tax calculator has a new [comparison mode](/guides/2027#taxes-and-social-contributions). It shows how the differences between 2026 and 2027. For 2027, it uses the *proposed* calculation, because our politicians could not agree on the 2027 tax rules before their Christmas break.
 
 ![German tax calculator with comparison mode](/images/tax-calculator-comparison.png)
 
 ### Improved search
 
-I have built a snappy new [search function](/search). It returns forum posts and replies, and it searches *inside* guides.
+I have completely rebuilt the [search function](/search). It's as fast as before, but it returns forum posts and searches *inside* guides.
 
 [^2]: [dw.com](https://www.dw.com/de/erstmals-seit-1945-extrem-rechter-afd-ministerpr%C3%A4sident-gew%C3%A4hlt/a-80167624) (December 2026)
 [^3]: [en.wikipedia.org](https://en.wikipedia.org/wiki/Third_series_euro_redesign) (December 2026)
