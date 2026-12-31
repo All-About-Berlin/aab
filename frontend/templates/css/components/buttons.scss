@@ -56,6 +56,7 @@
         background: var(--c-bg-widget-opaque);
         position-anchor: #{"attr(id type(<custom-ident>))"};
         inset: auto;
+        height: auto;
         top: calc(anchor(bottom) + var(--s));
         right: anchor(right);
         font-size: var(--m)!important;
@@ -66,6 +67,7 @@
             color: var(--c-text);
             background: transparent;
             text-align: left;
+            display: flex;
 
             &:hover{
                 cursor: pointer;
@@ -165,7 +167,7 @@
     background: transparent;
 
     .icon{
-        vertical-align: center;
+        vertical-align: middle;
     }
 }
 
