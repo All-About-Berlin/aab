@@ -45,16 +45,13 @@ export default {
 			recipientGender: 'man',
 			recipientFirstName: '',
 			recipientLastName: '',
+			recipientType: 'company',
+			recipientCompanyName: '',
+			recipientAddress: '',
+
 			askForDepositReturn: false,
 			bankAccountName: '',
 			bankAccountIBAN: '',
-
-			recipientType: 'company',
-			recipientCompanyName: '',
-			recipientGender: 'man',
-			recipientFirstName: '',
-			recipientLastName: '',
-			recipientAddress: '',
 
 			currentDate: new Date(),
 			customMoveOutDate: false,
