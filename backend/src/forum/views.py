@@ -189,6 +189,36 @@ def get_list_unsubscribe_headers(user: User) -> dict[str, str]:
     }
 
 
+class CacheControlMixin:
+    """
+    Set different cache headers for anonymous and logged-in users. These headers
+    affect how Cloudflare caches forum pages.
+    """
+
+    anonymous_user_cache_ttl: int = 60
+    authenticated_user_cache_ttl: int | None = None
+
+    def get_anonymous_user_cache_ttl(self, request: HttpRequest) -> int:
+        return self.anonymous_user_cache_ttl
+
+    def get_authenticated_user_cache_ttl(self, request: HttpRequest) -> int | None:
+        return self.authenticated_user_cache_ttl
+
+    def get_cache_control_header(self, request: HttpRequest) -> str:
+        if request.user.is_authenticated:
+            ttl = self.get_authenticated_user_cache_ttl(request)
+            if ttl is None:
+                return "private, no-store"
+            return f"private, max-age={ttl}"
+        return f"public, s-maxage={self.get_anonymous_user_cache_ttl(request)}"
+
+    def dispatch(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        response = super().dispatch(request, *args, **kwargs)
+        if request.method in ("GET", "HEAD"):
+            response["Cache-Control"] = self.get_cache_control_header(request)
+        return response
+
+
 class VersionedCacheMixin:
     """
     Serves a cached page to anonymous GET and HEAD requests. No cache for logged-in users.
@@ -286,10 +316,14 @@ class AdminRequiredMixin(LoginRequiredMixin):
         return super().dispatch(request, *args, **kwargs)
 
 
-class IndexView(VersionedCacheMixin, ListView):
+class IndexView(CacheControlMixin, VersionedCacheMixin, ListView):
     template_name = "forum/index.html"
     paginate_by = settings.RESULTS_PER_PAGE
     cache_querystring_params = ("category",)
+
+    def get_anonymous_user_cache_ttl(self, request: HttpRequest) -> int:
+        # Cache the first page for a shorter time
+        return self.anonymous_user_cache_ttl if self.kwargs.get("page", 1) == 1 else 300
 
     def get_template_names(self) -> list[str]:
         forum_settings = ForumAdminSettings.load()
@@ -377,15 +411,21 @@ class IndexRssView(IndexView):
         return IndexRssFeed(queryset)(request, *args, **kwargs)
 
 
-class RulesView(TemplateView):
+class RulesView(CacheControlMixin, TemplateView):
     template_name = "forum/rules.html"
+    anonymous_user_cache_ttl = 60 * 60 * 24
+
+    def get_cache_control_header(self, request: HttpRequest) -> str:
+        # Also cache for signed-in users
+        return f"public, s-maxage={self.get_anonymous_user_cache_ttl(request)}"
 
 
-class SitemapView(TemplateView):
+class SitemapView(CacheControlMixin, TemplateView):
     template_name = "forum/sitemap.xml"
     content_type = "application/xml"
     cache_key = "forum-sitemap"
-    cache_ttl = 60 * 60 * 24
+    server_cache_ttl = 60 * 60 * 24
+    anonymous_user_cache_ttl = 60 * 60 * 24
 
     def dispatch(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         cached_response = cache.get(self.cache_key)
@@ -394,7 +434,7 @@ class SitemapView(TemplateView):
         response = super().dispatch(request, *args, **kwargs)
         if hasattr(response, "render") and not response.is_rendered:
             response.render()
-        cache.set(self.cache_key, response, self.cache_ttl)
+        cache.set(self.cache_key, response, self.server_cache_ttl)
         return response
 
     def get_context_data(self, **kwargs):
@@ -431,7 +471,7 @@ class SitemapView(TemplateView):
         return context
 
 
-class PostCreateView(LoginRequiredMixin, CreateView):
+class PostCreateView(CacheControlMixin, LoginRequiredMixin, CreateView):
     form_class = PostForm
     template_name = "forum/newPost.html"
 
@@ -460,7 +500,7 @@ class PostCreateView(LoginRequiredMixin, CreateView):
         return self.object.get_absolute_url()
 
 
-class PostView(VersionedCacheMixin, FormMixin, DetailView):
+class PostView(CacheControlMixin, VersionedCacheMixin, FormMixin, DetailView):
     model = Post
     template_name = "forum/post.html"
     form_class = ReplyForm
@@ -538,7 +578,7 @@ class PostView(VersionedCacheMixin, FormMixin, DetailView):
         return redirect(reply.get_absolute_url())
 
 
-class ReplyPermalinkView(View):
+class ReplyPermalinkView(CacheControlMixin, View):
     """
     Post replies are paginated. This redirects to the reply on the correct page
     of a post.
@@ -657,7 +697,7 @@ class PostFollowToggleView(LoginRequiredMixin, View):
         return redirect(post)
 
 
-class PostUnfollowView(View):
+class PostUnfollowView(CacheControlMixin, View):
     """
     The URL requires an unguessable HMAC hash to prevent one user from
     unfollowing a post on behalf of another.
@@ -778,7 +818,7 @@ class BaseEntryRestoreView(StaffRequiredMixin, View):
         return redirect(obj)
 
 
-class ConfirmAccountCreationView(BaseConfirmEmailView):
+class ConfirmAccountCreationView(CacheControlMixin, BaseConfirmEmailView):
     template_name = "account/account_creation_confirm.html"
 
     def get(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
@@ -795,15 +835,15 @@ class ConfirmAccountCreationView(BaseConfirmEmailView):
         return response
 
 
-class ConfirmEmailChangeView(BaseConfirmEmailView):
+class ConfirmEmailChangeView(CacheControlMixin, BaseConfirmEmailView):
     template_name = "account/email_change_confirm.html"
 
 
-class AccountCreationEmailSentView(BaseEmailVerificationSentView):
+class AccountCreationEmailSentView(CacheControlMixin, BaseEmailVerificationSentView):
     template_name = "account/account_creation_email_sent.html"
 
 
-class UserSignupView(BaseSignupView):
+class UserSignupView(CacheControlMixin, BaseSignupView):
     def closed(self) -> HttpResponse:
         return self.render_to_response(self.get_context_data(signup_closed=True))
 
@@ -818,7 +858,7 @@ class UserSignupView(BaseSignupView):
         return super().form_valid(form)
 
 
-class UserSettingsView(LoginRequiredMixin, UpdateView):
+class UserSettingsView(CacheControlMixin, LoginRequiredMixin, UpdateView):
     model = User
     form_class = SettingsForm
     template_name = "forum/settings.html"
@@ -858,7 +898,7 @@ class UserSettingsView(LoginRequiredMixin, UpdateView):
         return reverse("forum_settings")
 
 
-class PasswordChangeView(DjangoPasswordChangeView):
+class PasswordChangeView(CacheControlMixin, DjangoPasswordChangeView):
     form_class = PasswordChangeForm
     template_name = "forum/password_change.html"
     success_url = reverse_lazy("forum_password_change")
@@ -868,7 +908,7 @@ class PasswordChangeView(DjangoPasswordChangeView):
         return super().form_valid(form)
 
 
-class AdminSettingsView(AdminRequiredMixin, UpdateView):
+class AdminSettingsView(CacheControlMixin, AdminRequiredMixin, UpdateView):
     model = ForumAdminSettings
     form_class = AdminSettingsForm
     template_name = "forum/admin_settings.html"
@@ -891,7 +931,7 @@ class AdminSettingsView(AdminRequiredMixin, UpdateView):
         return reverse("forum_admin_settings")
 
 
-class UserProfileView(LoginRequiredMixin, DetailView):
+class UserProfileView(CacheControlMixin, LoginRequiredMixin, DetailView):
     model = get_user_model()
     template_name = "forum/userProfile.html"
     slug_field = "username"
@@ -994,7 +1034,7 @@ class UserDemoteView(AdminRequiredMixin, View):
 
 
 @method_decorator(csrf_exempt, name="dispatch")
-class UserTurnOffNotificationsView(View):
+class UserTurnOffNotificationsView(CacheControlMixin, View):
     """
     The URL requires an unguessable HMAC hash to prevent one user from
     turning off notifications for another. CSRF-exempt so Gmail's one-click
