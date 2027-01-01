@@ -94,7 +94,7 @@ constants:
       section: 39b
       subsection: Absatz 2 Satz 7
       desired_value: the first and lowest of the 3 income tax thresholds (for Steuerklassen V and VI), in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   INCOME_TAX_CLASS_56_LIMIT_2:
     value: 34939
     unit: euros
@@ -104,7 +104,7 @@ constants:
       section: 39b
       subsection: Absatz 2 Satz 7
       desired_value: the amount associated with the '42 Prozent' tax bracket, in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   INCOME_TAX_CLASS_56_LIMIT_3:
     value: 222260
     unit: euros
@@ -114,7 +114,7 @@ constants:
       section: 39b
       subsection: Absatz 2 Satz 7
       desired_value: the third and highest of the 3 income tax thresholds (for Steuerklassen V and VI), in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   INCOME_TAX_MAX_RATE:
     value: 47
     unit: percent
@@ -147,7 +147,7 @@ constants:
       section: '3'
       subsection: Absatz 3.2
       desired_value: the minimum income tax to collect solidarity tax (in anderen Fällen), in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   SOLIDARITY_TAX_MILDERUNGSZONE_RATE:
     value: '0.119'
     unit: percent
@@ -158,7 +158,7 @@ constants:
       section: '4'
       subsection: Satz 2
       desired_value: the Solidaritätszuschlag, as a decimal (for example '12.4 Prozent' -> '0.124')
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   SOLIDARITY_TAX_MAX_RATE:
     value: '0.055'
     unit: percent
@@ -169,7 +169,7 @@ constants:
       section: '4'
       subsection: Satz 1
       desired_value: the Solidaritätszuschlag, as a decimal (for example '2.4 Prozent' -> '0.024')
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   WERBUNGSKOSTEN_PAUSCHALE:
     value: 1430
     unit: euros
@@ -189,7 +189,7 @@ constants:
       section: 39b
       subsection: Absatz 2.3.e
       desired_value: the amount the Teilbetrag must not exceed, in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   VORSORGEPAUSCHAL_MIN_TAX_CLASS_3:
     value: 3000
     unit: euros
@@ -211,7 +211,7 @@ constants:
       law: EStG
       section: 10c
       desired_value: the Sonderausgaben-Pauschbetrag amount in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   ARBEITSLOSENVERSICHERUNG_RATE:
     value: 2.6
     unit: percent
@@ -250,7 +250,7 @@ constants:
       section: '32'
       subsection: Absatz 6 Satz 1
       desired_value: the Freibetrag for 'Betreuungs- und Erziehungs- oder Ausbildungsbedarf des Kindes' in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   ENTLASTUNGSBETRAG_ALLEINERZIEHENDE:
     value: 4260
     unit: euros
@@ -260,7 +260,7 @@ constants:
       section: 24b
       subsection: Absatz 2 Satz 1
       desired_value: the Entlastungsbetrag for single parents (Alleinerziehende) in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   ENTLASTUNGSBETRAG_ALLEINERZIEHENDE_EXTRA_CHILD:
     value: 240
     unit: euros
@@ -270,7 +270,7 @@ constants:
       section: 24b
       subsection: Absatz 2 Satz 2
       desired_value: the additional Entlastungsbetrag per extra child (Erhöhungsbetrag) in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   CAPITAL_GAINS_TAX_RATE:
     value: 25
     unit: percent
@@ -279,7 +279,7 @@ constants:
       law: EStG
       section: 32d
       desired_value: the flat tax rate for capital gains as a percentage
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   CAPITAL_GAINS_FREIBETRAG:
     value: 1000
     unit: euros
@@ -289,7 +289,7 @@ constants:
       section: '20'
       subsection: Absatz 9
       desired_value: the Sparer-Pauschbetrag (capital gains tax-free allowance) in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GEWERBESTEUER_FREIBETRAG:
     value: 24500
     unit: euros
@@ -298,7 +298,7 @@ constants:
       law: GewStG
       section: '11'
       desired_value: the Gewerbesteuer Freibetrag amount in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GEWERBESTEUER_RATE:
     value: 3.5
     unit: percent
@@ -307,7 +307,7 @@ constants:
       law: GewStG
       section: '11'
       desired_value: the Gewerbesteuer Steuermesszahl as a percentage
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GEWERBESTEUER_TAX_CREDIT:
     value: 4
     unit: percent
@@ -319,7 +319,7 @@ constants:
       subsection: Absatz 1.1
       desired_value: the Steuerermäßigung multiplier (the number before 'fache des Gewerbesteuermessbetrags') as a decimal
         number
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GEWERBESTEUER_HEBESATZ_BERLIN:
     value: 410
     unit: percent
@@ -339,7 +339,7 @@ constants:
       subsection: Absatz 1 Satz 1
       desired_value: the maximum annual revenue threshold for Kleinunternehmerregelung in the preceding calendar year, in
         euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   KLEINUNTERNEHMER_MAX_INCOME:
     value: 100000
     unit: euros
@@ -349,7 +349,7 @@ constants:
       section: '19'
       subsection: Absatz 1 Satz 1
       desired_value: the maximum annual revenue threshold for Kleinunternehmerregelung in the current calendar year, in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   DOUBLE_ENTRY_MIN_REVENUE:
     value: 800000
     unit: euros
@@ -358,7 +358,7 @@ constants:
       law: HGB
       section: 241a
       desired_value: the revenue threshold (Umsatzerlöse) above which double-entry bookkeeping is required, in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   DOUBLE_ENTRY_MIN_INCOME:
     value: 80000
     unit: euros
@@ -367,7 +367,7 @@ constants:
       law: HGB
       section: 241a
       desired_value: the profit threshold (Jahresüberschuss) above which double-entry bookkeeping is required, in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   VAT_RATE:
     value: 19
     unit: percent
@@ -377,7 +377,7 @@ constants:
       section: '12'
       subsection: Absatz 1
       desired_value: the standard VAT rate (Umsatzsteuer) as a percentage
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   VAT_RATE_REDUCED:
     value: 7
     unit: percent
@@ -387,7 +387,7 @@ constants:
       section: '12'
       subsection: Absatz 2
       desired_value: the reduced VAT rate (ermäßigter Steuersatz) as a percentage
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   EU_VAT_SCHWELLENWERT:
     value: 10000
     unit: euros
@@ -402,7 +402,7 @@ constants:
       section: '18'
       subsection: Absatz 2 Satz 3
       desired_value: the maximum monthly income according, in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   VAT_MIN_MONTHLY_AMOUNT:
     value: 9000
     unit: euros
@@ -412,7 +412,7 @@ constants:
       section: '18'
       subsection: Absatz 2 Satz 2
       desired_value: the minimum amount that requires monthly VAT filing, in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   MIDIJOB_MAX_INCOME:
     value: 2000
     unit: euros
@@ -445,7 +445,7 @@ constants:
       law: SGB_V
       section: '241'
       desired_value: the general GKV contribution rate (allgemeiner Beitragssatz) as a percentage
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GKV_BASE_RATE_SELF_PAY:
     value: 14
     unit: percent
@@ -454,7 +454,7 @@ constants:
       law: SGB_V
       section: '243'
       desired_value: the reduced GKV contribution rate (ermäßigter Beitragssatz) as a percentage
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GKV_MAX_INCOME_MONTHLY:
     value: 6375
     unit: euros
@@ -470,7 +470,7 @@ constants:
       subsection: Absatz 3
       desired_value: the monthly income threshold for Auszubildende (trainees) above which the employer pays social insurance
         contributions, in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   GKV_VERSICHERUNGSPFLICHTGRENZE_MONTHLY:
     value: 7012.5
     unit: euros
@@ -586,7 +586,7 @@ constants:
       section: '13'
       subsection: Absatz 1.2
       desired_value: the monthly Grundbedarf for Höheren Fachschulen, Akademien und Hochschulen in euros per month
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   BAFOG_BEDARFSSATZ_13_ABS_2_2:
     value: 380
     unit: euros
@@ -596,7 +596,7 @@ constants:
       section: '13'
       subsection: Absatz 2.2
       desired_value: the Wohnpauschale for students living away from parents in euros per month
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   SPERRKONTO_SURCHARGE_INSURANCE:
     value: 102
     unit: euros
@@ -606,7 +606,7 @@ constants:
       section: 13a
       subsection: Absatz 1 Satz 1
       desired_value: the monthly Bedarf für Krankenkenversicherungsbeitrag, in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   SPERRKONTO_SURCHARGE_OTHER:
     value: 35
     unit: euros
@@ -616,7 +616,7 @@ constants:
       section: 13a
       subsection: Absatz 3 Satz 3
       desired_value: the monthly surcharge for other expenses (sonstige Aufwendungen) in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   PFLEGEVERSICHERUNG_BASE_RATE:
     value: 3.6
     unit: percent
@@ -626,7 +626,7 @@ constants:
       url: https://www.barmer.de/firmenkunden/sozialversicherung/beitraege/pflegeversicherung-beitraege-arbeitgeber
       prompt: Read this table. Return the Beitragssatz für 1 Kind, as a percentage.
       css_selector: table
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   PFLEGEVERSICHERUNG_BASE_RATE_MAX_AGE:
     value: 22
     unit: integer
@@ -636,16 +636,17 @@ constants:
       section: '55'
       subsection: Absatz 3 Satz 1
       desired_value: the age at which the Beitragssatz increases (one year before the number in Satz 1)
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   PFLEGEVERSICHERUNGS_SURCHARGE:
-    value: 0.6
+    value: 0.9
     unit: percent
     monitor:
       template: buzer
       law: SGB_11
       section: '55'
+      subsection: Absatz 3
       desired_value: the Beitragszuschlag für Kinderlose as a percentage
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   PFLEGEVERSICHERUNG_DISCOUNT_PER_CHILD:
     value: 0.25
     unit: percent
@@ -655,7 +656,7 @@ constants:
       section: '55'
       subsection: Absatz 3 Satz 4
       desired_value: the Pflegeversicherung discount per child (Abschlag je Kind) as a percentage
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   PFLEGEVERSICHERUNG_DISCOUNT_MIN_CHILDREN:
     value: 2
     unit: integer
@@ -666,7 +667,7 @@ constants:
       section: '55'
       subsection: Absatz 3
       desired_value: the minimum number of children required to receive the Pflegeversicherung discount (Abschlag)
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   PFLEGEVERSICHERUNG_DISCOUNT_MAX_CHILDREN:
     value: 5
     unit: integer
@@ -678,7 +679,7 @@ constants:
       subsection: Absatz 3
       desired_value: the ordinal of the last child in the range for which the Abschlag applies (e.g. 'zweite bis vierte Kind'
         → 4). Return the number as written; do not add 1.
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   RV_BASE_RATE:
     value: 18.6
     unit: percent
@@ -752,7 +753,7 @@ constants:
       formatting_instructions: Return only the country codes as a comma-separated list without spaces. If the codes are not
         in the supplied text, only return ERROR.
       every: quarter
-      last_verified: 2026-10-26
+      last_verified: 2027-01-01
   BVG_AB_TICKET:
     value: 4
     unit: euros
@@ -787,7 +788,7 @@ constants:
       section: '46'
       subsection: Absatz 2 Satz 1
       desired_value: the category D visa fee in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   NATIONAL_VISA_FEE:
     value: 100
     unit: euros
@@ -797,7 +798,7 @@ constants:
       section: '45'
       subsection: Absatz 1.a
       desired_value: the fee for issuing an Aufenthaltserlaubnis in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   NATIONAL_VISA_RENEWAL_FEE:
     value: 93
     unit: euros
@@ -807,7 +808,7 @@ constants:
       section: '45'
       subsection: Absatz 2.b
       desired_value: the fee for renewing or extending an Aufenthaltserlaubnis in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   RESIDENCE_PERMIT_REPLACEMENT_FEE:
     value: 67
     unit: euros
@@ -816,7 +817,7 @@ constants:
       law: AufenthV
       section: 45c
       desired_value: the fee for replacing a residence permit (e.g. after a passport change) in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   MIN_PERMANENT_RESIDENCE_FEE:
     value: 37
     unit: euros
@@ -830,7 +831,7 @@ constants:
       law: AufenthV
       section: '44'
       desired_value: the maximum fee for a permanent residence permit (Niederlassungserlaubnis) in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   FAST_TRACK_FEE:
     value: 411
     unit: euros
@@ -839,7 +840,7 @@ constants:
       law: AufenthV
       section: '47'
       desired_value: the fee for the fast-track visa procedure (beschleunigtes Fachkräfteverfahren) in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   FREELANCE_VISA_MIN_MONTHLY_PENSION:
     value: 1612.53
     unit: euros
@@ -897,9 +898,9 @@ constants:
       section: '3'
       subsection: Absatz 1
       desired_value: the minimum annual income threshold for KSK membership (Geringfügigkeitsgrenze) in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   KSK_MIN_HEALTH_INSURANCE_INCOME:
-    value: 7910
+    value: 8260
     unit: euros
     description: KSK Mindestbeitragsberechnungsgrundlage (€/y)
     monitor:
@@ -907,7 +908,7 @@ constants:
       url: https://www.kuenstlersozialkasse.de/service-und-medien/ksk-in-zahlen
       prompt: Read this page. Return the Mindestbeitragsberechnungsgrundlage (minimum income for health insurance calculation)
         in euros per year.
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   ORDNUNGSAMT_DANGEROUS_DOG_FEE:
     value: 30
     unit: euros
@@ -991,7 +992,7 @@ constants:
       template: default
       url: https://www.vonengelhardt.com/en/helpnowen
       prompt: Read this page. Return the cost per minute for the legal hotline, in euros.
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   LEGAL_INSURANCE_MIN_COST:
     value: 15
     unit: euros
@@ -1014,7 +1015,7 @@ constants:
     monitor:
       template: residence_permit_wait_time
       residence_permit_type: BLUE_CARD
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   WAIT_TIME_CITIZENSHIP:
     value: 5 to 13 months
     unit: text
@@ -1024,7 +1025,7 @@ constants:
       crawler: json
       url: https://allaboutberlin.com/api/forms/citizenship-feedback.json?page=1&count=1
       json_path: stats.start_to_finish.last_12_months.readable_range
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   WAIT_TIME_FAMILY_REUNION_VISA:
     value: 2 to 5 months
     unit: text
@@ -1032,23 +1033,23 @@ constants:
     monitor:
       template: residence_permit_wait_time
       residence_permit_type: FAMILY_REUNION_VISA
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   WAIT_TIME_FREELANCE_VISA:
-    value: 3 weeks to 5 months
+    value: 3 weeks to 3 months
     unit: text
     description: Freelance visa wait time (last 12 months)
     monitor:
       template: residence_permit_wait_time
       residence_permit_type: FREELANCE_VISA
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   WAIT_TIME_JOB_SEEKER_VISA:
-    value: 3 to 6 months
+    value: 2 to 6 months
     unit: text
     description: Job seeker visa wait time (last 12 months)
     monitor:
       template: residence_permit_wait_time
       residence_permit_type: JOB_SEEKER_VISA
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   WAIT_TIME_PERMANENT_RESIDENCE:
     value: 3 to 6 months
     unit: text
@@ -1056,15 +1057,15 @@ constants:
     monitor:
       template: residence_permit_wait_time
       residence_permit_type: PERMANENT_RESIDENCE
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   WAIT_TIME_STUDENT_VISA:
-    value: 3 to 5 months
+    value: 3 to 6 months
     unit: text
     description: Student visa wait time (last 12 months)
     monitor:
       template: residence_permit_wait_time
       residence_permit_type: STUDENT_VISA
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   WAIT_TIME_WORK_VISA:
     value: 2 to 5 months
     unit: text
@@ -1072,7 +1073,7 @@ constants:
     monitor:
       template: residence_permit_wait_time
       residence_permit_type: WORK_VISA
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   WAIT_TIME_RESIDENCE_PERMIT:
     value: 3 to 6 months
     unit: text
@@ -1080,7 +1081,7 @@ constants:
     monitor:
       template: residence_permit_wait_time
       residence_permit_type: ''
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   HEALTH_INSURANCE_MIN_COST:
     value: 90
     unit: euros
@@ -1140,7 +1141,7 @@ constants:
       section: 19
       subsection: Absatz 1 Satz 1
       desired_value: the deposit amount (Pfand) for batteries in euros
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   BESCHV_26_1_COUNTRIES:
     value: AD,AU,CA,GB,IL,JP,KR,MC,NZ,SM,US
     unit: countries
@@ -1153,7 +1154,7 @@ constants:
       desired_value: a comma-separated list of two-letter ISO 3166-1 alpha-2 country codes
       formatting_instructions: Return only the country codes as a comma-separated list without spaces. If the codes are not
         in the supplied text, only return ERROR.
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   BESCHV_26_2_COUNTRIES:
     value: AL,BA,ME,MK,RS,XK
     unit: countries
@@ -1166,7 +1167,7 @@ constants:
       desired_value: a comma-separated list of two-letter ISO 3166-1 alpha-2 country codes
       formatting_instructions: Return only the country codes as a comma-separated list without spaces. If the codes are not
         in the supplied text, only return ERROR.
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   AUFENTHG_21_2_COUNTRIES:
     value: DO,ID,JP,LK,PH
     unit: countries
@@ -1185,7 +1186,7 @@ constants:
       desired_value: a sorted, comma-separated list of two-letter ISO 3166-1 alpha-2 country codes
       formatting_instructions: Return only the country codes as a comma-separated list without spaces. If the codes are not
         in the supplied text, only return ERROR.
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   AUFENTHV_41_2_COUNTRIES:
     value: AD,BR,HN,MC,SM,SV
     unit: countries
@@ -1198,7 +1199,7 @@ constants:
       desired_value: a sorted, comma-separated list of two-letter ISO 3166-1 alpha-2 country codes
       formatting_instructions: Return only the country codes as a comma-separated list without spaces. If the codes are not
         in the supplied text, only return ERROR.
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
   EU_COUNTRIES_COUNT:
     value: 27
     unit: integer
@@ -1208,7 +1209,7 @@ constants:
       crawler: json
       url: https://api.worldbank.org/v2/region/EUU/country?format=json&per_page=100
       json_path: '[0].total'
-      last_verified: 2026-12-01
+      last_verified: 2027-01-01
 templates:
   residence_permit_wait_time:
     template: default
