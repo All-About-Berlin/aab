@@ -15,7 +15,7 @@
 {% macro visible_reply(reply, nested=False) %}
 		{% if not nested and reply.parent_reply %}
 			<details class="parent">
-				<summary>Replying to {{ reply.parent_reply.author.display_username }}</summary>
+				<summary>In reply to {{ reply.parent_reply.author.display_username }}</summary>
 				<div class="h-entry reply">
 					<div class="post-meta">
 						{% with user = reply.parent_reply.author %}{% include "forum/_username.html" %}{% endwith %}
