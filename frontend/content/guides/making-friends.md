@@ -42,10 +42,14 @@ It's easier to meet people around a shared hobby like chess or bouldering. Meeti
 
 - **[Bumble BFF](https://bumble.com/en/bff)**  
     A dating app, but for making friends.
-- **[/r/berlinsocialclub](https://www.reddit.com/r/berlinsocialclub)**  
-    A subreddit for making friends in Berlin. English speakers are welcome.
+- **[Nomadtable](https://nomadtable.app/)**  
+    Make plans with people nearby. Mostly for travellers.
 
 ### Communities
+
+- **[Our forum](/forum)**{{RECOMMENDED}}
+- **[/r/berlinsocialclub](https://www.reddit.com/r/berlinsocialclub)**  
+    A subreddit for making friends in Berlin. English speakers are welcome.
 
 If you are a student, go to orientation week, and join your school's Erasmus community. They organise many activities for international students.
 
