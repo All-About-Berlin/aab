@@ -10,13 +10,13 @@
 							{{ post.pending_report_count }}
 						</a>
 					{% endif %}
-					{% with obj = post, compact = True %}{% include "forum/_geolocation.html" %}{% endwith %}
+					{% with obj = post %}{% include "forum/_geolocation.html" %}{% endwith %}
 					<div aria-label="{{ post.reply_count }} repl{{ post.reply_count|pluralize('y,ies') }}" title="{{ post.reply_count }} repl{{ post.reply_count|pluralize('y,ies') }}">
 						<i class="icon bubble" aria-hidden="true"></i> {{ post.reply_count }}
 					</div>
 					<div class="date" title="Last activity on {{ post.last_activity_date|date('F j, H:i') }}" aria-label="Last activity">
 						<i class="icon calendar" aria-hidden="true"></i>
-						<time class="dt-updated" datetime="{{ post.last_activity_date.isoformat() }}">{{ post.last_activity_date|short_datetime }}</time>
+						<time class="dt-updated" datetime="{{ post.last_activity_date.isoformat() }}">{{ post.last_activity_date|short_datetime(show_time=user.is_authenticated) }}</time>
 					</div>
 				</div>
 				{% if post.can_be_restored_by(user) %}

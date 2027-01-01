@@ -82,7 +82,7 @@
 		{% endcall %}
 		<div class="date">
 			<i class="icon calendar" aria-hidden="true"></i>
-			<time class="dt-published" itemprop="datePublished" datetime="{{ post.creation_date.isoformat() }}">{{ post.creation_date|short_datetime }}</time>
+			<time class="dt-published" itemprop="datePublished" datetime="{{ post.creation_date.isoformat() }}">{{ post.creation_date|short_datetime(show_time=user.is_authenticated) }}</time>
 		</div>
 	</div>
 	{% if user.is_staff %}

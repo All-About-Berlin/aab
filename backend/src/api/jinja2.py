@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 
 import markdown
 import nh3
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.humanize.templatetags import humanize
 from django.contrib.staticfiles.storage import staticfiles_storage
@@ -93,15 +94,16 @@ def safe_markdown(value: str) -> str:
     return mark_safe(cleaned)
 
 
-def short_datetime(value):
-    """Time if today, drop year if this year, otherwise full date."""
+def short_datetime(value, show_time=False):
+    """Shows the time for today's dates when `show_time` is set, otherwise the date.
+    The year is dropped for dates within the past 9 months."""
     if value is None:
         return ""
     local = timezone.localtime(value)
     today = timezone.localdate()
-    if local.date() == today:
-        return local.strftime("%b %-d, %k:%M")
-    if local.year == today.year:
+    if show_time and local.date() == today:
+        return local.strftime("%H:%M")
+    if local.date() >= today - relativedelta(months=9):
         return local.strftime("%b %-d")
     return local.strftime("%b %-d, %Y")
 
