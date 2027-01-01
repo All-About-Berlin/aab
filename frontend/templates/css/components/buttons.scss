@@ -59,6 +59,8 @@
         height: auto;
         top: calc(anchor(bottom) + var(--s));
         right: anchor(right);
+        position-try-fallbacks: flip-inline;
+        max-width: calc(100vw - 2 * var(--s));
         font-size: var(--m)!important;
         display: none!important;
 

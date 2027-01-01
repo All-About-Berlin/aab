@@ -111,7 +111,7 @@ def send_email(
     reply_to: str = "contact@allaboutberlin.com",
     session: requests.Session | None = None,
     headers: dict[str, str] | None = None,
-    allow_tracking: bool = True,
+    allow_tracking: bool = False,
 ):
     if settings.IS_RUNNING_TESTS or settings.DEBUG:
         if settings.DEBUG_EMAILS:
