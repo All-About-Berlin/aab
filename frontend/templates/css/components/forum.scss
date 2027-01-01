@@ -196,16 +196,17 @@
         }
     }
 
-    &:has(.flair) a{
+    &:has(.flair) .profile-link{
         color: var(--c-text-success);
     }
 
-    &.staff a{
+    &.staff .profile-link{
         color: var(--c-text-error);
     }
 
     .flair{
         font-weight: normal;
+        color: var(--c-text-light)!important;
         &:before{
             content: ' | ';
             opacity: 0.7;
