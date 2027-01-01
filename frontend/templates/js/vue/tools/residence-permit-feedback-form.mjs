@@ -454,8 +454,12 @@ export default {
 					<div class="form-group">
 						<label :for="uid('notes')">Notes and advice</label>
 						<textarea placeholder=" " v-model="notes" :id="uid('notes')"></textarea>
-						<span class="input-instructions">Add information about your situation and give advice to other people. Do not ask questions here; ask on <a href="/forum">our forum</a>.</span>
+						<span class="input-instructions">Add information about your situation and give advice to other people. Do not ask questions here; <a href="/forum">ask on our forum</a>.</span>
 					</div>
+				</template>
+				<template v-if="!showRestOfForm">
+					<hr>
+					<p>If you need help with your application, <a href="/forum">ask on our forum</a>.</p>
 				</template>
 			</template>
 			<template v-if="stage === 'email'">
