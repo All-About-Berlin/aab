@@ -44,7 +44,6 @@
 				{% else %}
 					{% with user = reply.author %}{% include "forum/_username.html" %}{% endwith %}
 				{% endif %}
-				{% with obj = reply %}{% include "forum/_geolocation.html" %}{% endwith %}
 				{% if not nested and show_actions|default(True) %}
 					{% call reactions.reaction_menu('forum_react_reply', reply, 'Reply menu') %}
 						{% if reply.post.can_be_replied_to_by(user) %}
@@ -90,6 +89,9 @@
 							{% endif %}
 						{% endif %}
 					{% endcall %}
+				{% endif %}
+				{% if not nested %}
+					{% with obj = reply %}{% include "forum/_geolocation.html" %}{% endwith %}
 				{% endif %}
 				<div class="date" title="Posted on {{ reply.creation_date|date('F j, Y') }}" aria-label="Reply date">
 					<i class="icon calendar no-mobile" aria-hidden="true"></i>
