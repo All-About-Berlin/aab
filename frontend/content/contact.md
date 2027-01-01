@@ -7,7 +7,7 @@ date_created: 2022-01-27
 Hi, I'm [Nicolas](/about). You can contact me to…
 
 - **Ask a question**  
-    Please [ask on the forum](/forum) or [ask an expert](/guides/help) first.
+    [Ask on the forum](/forum) or [ask an expert](/guides/help) first.
 - **Give feedback**  
     Send me your fixes and suggestions. You can also [make a pull request](https://github.com/All-About-Berlin/aab).
 - **Say thanks**  
