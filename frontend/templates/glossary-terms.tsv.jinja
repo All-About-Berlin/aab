@@ -1,0 +1,4 @@
+{# Passes the list of terms to the forum to render links in posts and replies #}
+{%- for entry in get_entries('glossary') -%}
+{{ entry.german_term }}	{{ entry.url.removeprefix(SITE_URL) }}
+{% endfor -%}

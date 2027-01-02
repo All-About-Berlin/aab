@@ -71,9 +71,15 @@ Pay the rent and the deposit by [bank transfer](/glossary/SEPA-%C3%9Cberweisung)
 
 ### Pay the rent
 
-You must pay the rent **before your lease starts**. You don't have to pay immediately after you sign the lease. Paying later helps you avoid [scams](/guides/housing-scams).
+**The first rent** is due before your lease starts. You don't have to pay immediately after you sign the lease. Paying later helps you avoid [scams](/guides/housing-scams).
 
-You only need to pay rent if you can actually live there. For example, if your lease starts on January 1, but you only get the keys on January 15, you don't pay rent from January 1 to January 15.[^9]
+If you can't move in, you don't pay rent. For example, if your lease starts on January 1, but you get the keys on January 15, you pay no rent from January 1 to January 15.[^9]
+
+**After you move in**, you must pay rent *before* the 4th [working day](/glossary/Werktag) of the month.[^18] For example, the February rent is due before February 4. If February 1 is a Saturday, rent is due before February 6. You must *send* the money before that deadline. It's okay if your landlord receives it later.[^19]
+
+{% tool "rent-due-calculator" %}
+
+To avoid problems, schedule an automatic [bank transfer](/glossary/SEPA-Überweisung) on the first day of the month.
 
 ### Get an electricity contract
 
@@ -298,3 +304,5 @@ German apartments rarely have air conditioning. They can get really hot in the s
 [^15]: [reddit.com/r/berlin](https://old.reddit.com/r/berlin/comments/dm65o5/adding_co_to_the_anmeldung/f6lq399/), [mietrecht.org](https://www.mietrecht.org/mietvertrag/namen-briefkasten-klingel/#I)
 [^16]: [haufe.de](https://www.haufe.de/immobilien/verwaltung/mietrecht-kosten-fuer-namensschilder-sind-keine-betriebskosten_258_91986.html) (2012)
 [^17]: [vermietet.de](https://www.vermietet.de/magazin/kuddelmuddel-am-klingelschild-wer-ist-fuer-das-anbringen-von-namensschildern-verantwortlich/#:~:text=vermieter%20hat%20recht%20auf%20entfernung%20) (2022)
+[^18]: [§ 556b Abs. 1 BGB](https://www.buzer.de/556b_BGB.htm) (January 2027), [§ 188 Abs. 1 BGB](https://www.buzer.de/188_BGB.htm) (January 2027)
+[^19]: [fachanwalt.de](https://www.fachanwalt.de/magazin/mietrecht/mietzahlung-verzug#:~:text=%20genugt%20grundsatzlich%2C%20dass%20der%20mieter%20den%20auftrag%20bis%20zum%20dritten%20werktag%20erteilt) (January 2027)

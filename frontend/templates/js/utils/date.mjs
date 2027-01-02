@@ -1,3 +1,28 @@
+import { publicHolidaysByDate } from '/js/utils/constants.mjs';
+
+export function isPublicHoliday(date) {
+	return publicHolidaysByDate.map(dateFromString).some(holiday =>
+		holiday.getFullYear() === date.getFullYear() &&
+		holiday.getMonth() === date.getMonth() &&
+		holiday.getDate() === date.getDate()
+	);
+}
+
+export function getNthWorkingDay(year, zeroBasedMonth, n, includeSaturdays){
+	const date = new Date(year, zeroBasedMonth, 1);
+	let workingDaysFound = 0;
+	while(workingDaysFound < n){
+		date.setDate(date.getDate() + 1);
+
+		const isSunday = date.getDay() === 0;
+		const isSaturday = date.getDay() === 6;
+		if(!isSunday && (includeSaturdays || !isSaturday) && !isPublicHoliday(date)){
+			workingDaysFound++;
+		}
+	}
+	return date;
+}
+
 export function dateFromString(str) {
 	if(str.match(/\d\d\d\d-\d\d-\d\d/)){
 		const [year, month, day] = str.split('-').map(n => parseInt(n, 10));
