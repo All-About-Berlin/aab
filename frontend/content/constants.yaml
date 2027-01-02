@@ -482,21 +482,21 @@ constants:
     description: Minimum income (€/y) for private health insurance
     fail_on: 2027-01-31
   GKV_MIN_ZUSATZBEITRAG:
-    value: 2.5
+    value: 2.59
     unit: percent
     monitor:
       template: zusatzbeitrag
       prompt: Read this HTML text. Return the numeric value as a percentage.
       css_selector: .a11y-table:first-of-type tr:first-of-type td:nth-child(2)
-      last_verified: 2026-12-01
+      last_verified: 2027-01-02
   GKV_MAX_ZUSATZBEITRAG:
-    value: 4.39
+    value: 4.3
     unit: percent
     monitor:
       template: zusatzbeitrag
       prompt: Read this HTML text. Return the numeric value as a percentage.
       css_selector: .a11y-table:first-of-type tr:last-of-type td:nth-child(2)
-      last_verified: 2026-12-01
+      last_verified: 2027-01-02
   GKV_AVG_ZUSATZBEITRAG:
     value: 2.9
     unit: percent
