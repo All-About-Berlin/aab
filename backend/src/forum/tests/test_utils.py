@@ -1,6 +1,6 @@
 from django.test import SimpleTestCase, override_settings
 
-from api.jinja2 import safe_markdown
+from api.jinja2 import make_safe_markdown
 from forum.management.commands.send_forum_email_digests import get_digest_email_subject
 
 
@@ -46,10 +46,13 @@ class SafeMarkdownTests(SimpleTestCase):
         ("[click](javascript:alert(1))", "<p><a>click</a></p>"),
     ]
 
+    def setUp(self):
+        self.safe_markdown = make_safe_markdown()
+
     def test_safe_markdown(self):
         for markdown, expected in self.cases:
             with self.subTest(markdown=markdown):
-                self.assertEqual(safe_markdown(markdown), expected)
+                self.assertEqual(self.safe_markdown(markdown), expected)
 
 
 class DigestEmailSubjectTests(SimpleTestCase):

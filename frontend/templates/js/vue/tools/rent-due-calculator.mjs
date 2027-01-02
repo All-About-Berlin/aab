@@ -69,7 +69,7 @@ export default {
 			</div>
 			<template v-if="formattedRentDueDeadline">
 				<hr>
-				Your rent is due <strong>before {{ formattedRentDueDeadline }}</strong>. You must send the money to your landlord before that date.
+				Your rent is due <strong>before {{ formattedRentDueDeadline }}</strong>. Send the money to your landlord before that date.
 			</template>
 		</collapsible>
 	`,

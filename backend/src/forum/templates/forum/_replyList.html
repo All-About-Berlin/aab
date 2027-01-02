@@ -99,7 +99,7 @@
 				</div>
 			</div>
 		{% endif %}
-		<div class="article-body e-content" itemprop="text">
+		<div class="article-body e-content glossary-links" itemprop="text">
 			{% if not nested and user.is_staff %}
 				{% if reply.can_be_restored_by(user) %}
 					<form class="notice warning" method="post" action="{{ url('forum_restore_reply', reply.pk) }}">

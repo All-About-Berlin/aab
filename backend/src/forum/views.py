@@ -36,7 +36,7 @@ from django.views.generic import CreateView, DetailView, ListView, TemplateView,
 from django.views.generic.edit import FormMixin
 from django_countries import countries
 
-from api.jinja2 import safe_markdown
+from api.jinja2 import make_safe_markdown
 from forum.forms import AdminSettingsForm, PasswordChangeForm, PostForm, ReplyForm, SettingsForm, UserFlairForm
 from forum.models import (
     Category,
@@ -390,6 +390,7 @@ class IndexRssFeed(Feed):
 
     def __init__(self, queryset) -> None:
         self.queryset = queryset
+        self.safe_markdown = make_safe_markdown()
 
     def items(self) -> list[Post]:
         return list(self.queryset[:50])
@@ -398,7 +399,7 @@ class IndexRssFeed(Feed):
         return item.title
 
     def item_description(self, item: Post) -> str:
-        return safe_markdown(item.body)
+        return self.safe_markdown(item.body)
 
     def item_pubdate(self, item: Post) -> datetime:
         return item.last_activity_date

@@ -1,11 +1,7 @@
-"""Jinja2 environment for the Django Jinja2 template backend.
-
-Sets StrictUndefined so template bugs raise instead of silently rendering as
-empty strings, and registers the filters and globals the templates need.
-"""
-
 import re
+from pathlib import Path
 from urllib.parse import urlparse
+from xml.etree.ElementTree import Element
 
 import markdown
 import nh3
@@ -21,6 +17,8 @@ from django.utils.safestring import mark_safe
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PrefixLoader, StrictUndefined
 from markdown.extensions import Extension
 from markdown.treeprocessors import Treeprocessor
+
+FRONTEND_OUTPUT_DIR = Path("/var/frontend-output")
 
 
 class Jinja2Templates(Jinja2):
@@ -62,7 +60,19 @@ def is_external_url(href: str) -> bool:
     return parsed.hostname not in settings.ALLOWED_HOSTS
 
 
+def load_glossary_terms(tsv_path: Path) -> dict[str, str]:
+    """Read the TSV file mapping German glossary terms to their URLs."""
+    lines = tsv_path.read_text().splitlines()
+    return dict(line.split("\t", 1) for line in lines if line.strip())
+
+
 class LinkProcessor(Treeprocessor):
+    """
+    Makes external links nofollow.
+
+    Adds domain to domainless absolute URLs.
+    """
+
     def run(self, root):
         for el in root.iter("a"):
             href = el.get("href", "")
@@ -77,21 +87,107 @@ class LinkExtension(Extension):
         md.treeprocessors.register(LinkProcessor(md), "links", 15)
 
 
-def safe_markdown(value: str) -> str:
-    if not value:
-        return mark_safe("")
+class GlossaryLinksProcessor(Treeprocessor):
+    """
+    Replaces the first mention of each glossary term with a link to the glossary
+    page.
+    """
 
-    html = markdown.markdown(
-        value,
-        extensions=["fenced_code", "nl2br", "sane_lists", "tables", LinkExtension()],
+    IGNORED_TAGS = {"a", "code", "pre"}
+
+    def run(self, root: Element) -> None:
+        terms_to_urls = load_glossary_terms(FRONTEND_OUTPUT_DIR / "glossary-terms.tsv")
+        terms_sorted_by_length = sorted(terms_to_urls.keys(), key=len, reverse=True)
+        all_terms_regex = re.compile(r"\b(" + "|".join(re.escape(term) for term in terms_sorted_by_length) + r")\b")
+
+        # Only wrap the first occurrence of a term in a link
+        already_linked_terms: set[str] = set()
+
+        def highlight_glossary_terms_in_fragment(text: str) -> tuple[str, list[Element]]:
+            """
+            Replaces glossary terms in a plaintext fragment with glossary links.
+
+            Returns the text before the first occurrence, then a list of <a> tags.
+            The text between <a> tags is in the <a> tags' .tail attribute. ElementTree
+            is weird like that.
+            """
+            a_tags: list[Element] = []
+            text_before_first_link = text
+            previous_match_end = 0
+            for term_match in all_terms_regex.finditer(text):
+                term = term_match.group()
+                if term in already_linked_terms:
+                    continue
+                already_linked_terms.add(term)
+
+                if a_tags:
+                    a_tags[-1].tail = text[previous_match_end : term_match.start()]
+                else:
+                    text_before_first_link = text[: term_match.start()]
+
+                a_tag = Element("a", {"href": terms_to_urls[term]})
+                a_tag.text = term
+                a_tags.append(a_tag)
+                previous_match_end = term_match.end()
+            if a_tags:
+                a_tags[-1].tail = text[previous_match_end:]
+            return text_before_first_link, a_tags
+
+        def highlight_glossary_terms(element: Element) -> None:
+            if element.tag in self.IGNORED_TAGS:
+                return
+
+            if element.text:
+                element.text, a_tags = highlight_glossary_terms_in_fragment(element.text)
+                for position, a_tag in enumerate(a_tags):
+                    element.insert(position, a_tag)
+
+            for child in list(element):
+                highlight_glossary_terms(child)
+                if child.tail:
+                    child.tail, a_tags = highlight_glossary_terms_in_fragment(child.tail)
+                    child_position = list(element).index(child)
+                    for offset, a_tag in enumerate(a_tags):
+                        element.insert(child_position + 1 + offset, a_tag)
+
+        highlight_glossary_terms(root)
+
+
+class GlossaryLinksExtension(Extension):
+    def extendMarkdown(self, md):
+        md.treeprocessors.register(GlossaryLinksProcessor(md), "glossary_links", 20)
+
+
+def make_safe_markdown():
+    """
+    Reuse the Markdown instance between safe_markdown calls to save on initialization cost.
+    """
+    markdown_instance = markdown.Markdown(
+        extensions=[
+            "fenced_code",
+            "nl2br",
+            "sane_lists",
+            "tables",
+            LinkExtension(),
+            GlossaryLinksExtension(),
+        ],
     )
-    cleaned = nh3.clean(
-        html,
-        tags=SAFE_MARKDOWN_TAGS,
-        attributes=SAFE_MARKDOWN_ATTRIBUTES,
-        link_rel=None,
-    )
-    return mark_safe(cleaned)
+
+    def safe_markdown(value: str) -> str:
+        if not value:
+            return mark_safe("")
+
+        markdown_instance.reset()
+        html = markdown_instance.convert(value)
+        cleaned = nh3.clean(
+            html,
+            tags=SAFE_MARKDOWN_TAGS,
+            attributes=SAFE_MARKDOWN_ATTRIBUTES,
+            link_rel=None,
+        )
+        return mark_safe(cleaned)
+
+    return safe_markdown
 
 
 def short_datetime(value, show_time=False):
@@ -131,7 +227,7 @@ def environment(**options):
     # `forum/layout.html` lives in Ursus output; scope the loader so unrelated
     # files there (404.html, about.html, etc.) can't be picked up as templates.
     app_loader = options.pop("loader")
-    frontend_loader = PrefixLoader({"forum": FrontendLayoutLoader("/var/frontend-output/forum")})
+    frontend_loader = PrefixLoader({"forum": FrontendLayoutLoader(str(FRONTEND_OUTPUT_DIR / "forum"))})
     options["loader"] = ChoiceLoader([app_loader, frontend_loader])
     env = Environment(**options)
     env.globals.update(
@@ -143,7 +239,7 @@ def environment(**options):
     )
     env.filters.update(
         {
-            "safe_markdown": safe_markdown,
+            "safe_markdown": make_safe_markdown(),  # Reuses Markdown instance across safe_markdown calls
             "short_datetime": short_datetime,
             "date": defaultfilters.date,
             "pluralize": defaultfilters.pluralize,

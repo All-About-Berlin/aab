@@ -1,4 +1,5 @@
 {# Passes the list of terms to the forum to render links in posts and replies #}
+{# Also removes soft hyphens from the terms #}
 {%- for entry in get_entries('glossary') -%}
-{{ entry.german_term }}	{{ entry.url.removeprefix(SITE_URL) }}
+{{ entry.german_term.replace('\u00ad', '') }}	{{ entry.url }}
 {% endfor -%}

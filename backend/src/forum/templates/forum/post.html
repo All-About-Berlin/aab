@@ -129,7 +129,7 @@
 			You have reported this post.
 		</form>
 	{% endif %}
-	<div class="article-body e-content" itemprop="articleBody">{{ post.body|safe_markdown }}</div>
+	<div class="article-body e-content glossary-links" itemprop="articleBody">{{ post.body|safe_markdown }}</div>
 	{% if user.is_authenticated %}
 		<hr>
 		{% if not post.is_locked or user.is_staff %}
