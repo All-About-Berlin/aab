@@ -1,5 +1,5 @@
 disposable-email-domains~=0.0
-django-allauth~=65.19
+django-allauth~=65.23
 django_countries~=9.1
 djangorestframework~=3.18
 django~=6.1
