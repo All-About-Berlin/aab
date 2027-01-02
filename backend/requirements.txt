@@ -6,7 +6,7 @@ django~=6.1
 email-validator~=2.4
 gunicorn~=27.0
 Jinja2~=3.1
-Markdown==3.10.3
+Markdown==3.11.5
 meilisearch~=0.43
 nh3==0.3.8
 python-dateutil~=4.0
